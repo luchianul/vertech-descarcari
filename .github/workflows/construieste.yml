@@ -22,6 +22,7 @@ jobs:
     outputs:
       sha: ${{ steps.s.outputs.sha }}
       n: ${{ steps.s.outputs.n }}
+      nume: ${{ steps.s.outputs.nume }}
     steps:
       - uses: actions/checkout@v4
       - id: s
@@ -30,6 +31,7 @@ jobs:
           [ -n "$SHA" ] || SHA=main
           echo "sha=$SHA" >> $GITHUB_OUTPUT
           echo "n=$(( ${{ github.run_number }} + OFFSET ))" >> $GITHUB_OUTPUT
+          N=$(( ${{ github.run_number }} + OFFSET )); echo "nume=$(( N / 100 )).$(printf '%02d' $(( N % 100 )))" >> $GITHUB_OUTPUT   # afișat: 202 → 2.02 (tag-ul rămâne versiunea-202, pentru actualizări)
 
   teste:
     needs: pregatire
@@ -91,7 +93,7 @@ jobs:
         with:
           repository: ${{ github.repository }}
           tag_name: versiunea-${{ needs.pregatire.outputs.n }}
-          name: Versiunea ${{ needs.pregatire.outputs.n }}
+          name: Versiunea ${{ needs.pregatire.outputs.nume }}
           files: |
             dist/VerTech2-Setup.exe
             dist/latest.yml
@@ -125,7 +127,7 @@ jobs:
         with:
           repository: ${{ github.repository }}
           tag_name: versiunea-${{ needs.pregatire.outputs.n }}
-          name: Versiunea ${{ needs.pregatire.outputs.n }}
+          name: Versiunea ${{ needs.pregatire.outputs.nume }}
           files: VerTech2-${{ needs.pregatire.outputs.n }}.apk
       - name: Păstrează doar ultimele 5 versiuni
         continue-on-error: true
