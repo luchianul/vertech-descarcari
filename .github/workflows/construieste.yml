@@ -61,7 +61,7 @@ jobs:
       - name: Pagina pentru iPad / iPhone
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          node tools/build.js
+          ETICHETE=$([ -n '${{ needs.pregatire.outputs.canal }}' ] && echo 1 || echo 0) node tools/build.js
           mkdir -p site && cp app/vertech.html site/index.html && cp pwa/* site/
           V=$(git rev-parse HEAD | cut -c1-12)
           sed -i "s/const WEB_VER = '';/const WEB_VER = '$V';/" site/index.html
@@ -86,7 +86,7 @@ jobs:
       - shell: bash
         run: |
           N=${{ needs.pregatire.outputs.n }}
-          mkdir -p www && node tools/build.js www/index.html
+          mkdir -p www && ETICHETE=$([ -n '${{ needs.pregatire.outputs.canal }}' ] && echo 1 || echo 0) node tools/build.js www/index.html
           sed -i "s#const UPD_REPO = 'luchianul/vertech2'#const UPD_REPO = 'luchianul/vertech-descarcari'#" www/index.html
           sed -i 's#"repo": "vertech2"#"repo": "vertech-descarcari"#' package.json
           CANAL='${{ needs.pregatire.outputs.canal }}'; if [ -n "$CANAL" ]; then sed -i "s#const UPD_FEED = '';#const UPD_FEED = 'https://github.com/${{ github.repository }}/releases/download/canal-$CANAL/';#" electron/main.js; grep -q "canal-$CANAL" electron/main.js; fi
@@ -131,7 +131,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: |
           N=${{ needs.pregatire.outputs.n }}
-          mkdir -p www && node tools/build.js www/index.html
+          mkdir -p www && ETICHETE=$([ -n '${{ needs.pregatire.outputs.canal }}' ] && echo 1 || echo 0) node tools/build.js www/index.html
           sed -i "s#const UPD_REPO = 'luchianul/vertech2'#const UPD_REPO = 'luchianul/vertech-descarcari'#" www/index.html
           sed -i "s/const APP_BUILD = 0;/const APP_BUILD = $N;/" www/index.html
           CANAL='${{ needs.pregatire.outputs.canal }}'; if [ -n "$CANAL" ]; then sed -i "s/const UPD_CH = '';/const UPD_CH = '$CANAL';/" www/index.html; grep -q "UPD_CH = '$CANAL'" www/index.html; fi
