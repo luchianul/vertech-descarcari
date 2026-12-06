@@ -23,12 +23,14 @@ jobs:
       sha: ${{ steps.s.outputs.sha }}
       n: ${{ steps.s.outputs.n }}
       nume: ${{ steps.s.outputs.nume }}
+      canal: ${{ steps.s.outputs.canal }}
     steps:
       - uses: actions/checkout@v4
       - id: s
         run: |
           SHA=$(tr -dc '0-9a-f' < cere-construire.txt | cut -c1-40)
           [ -n "$SHA" ] || SHA=main
+          CANAL=$(awk 'NR==1{print $2}' cere-construire.txt | tr -dc 'a-z0-9'); echo "canal=$CANAL" >> $GITHUB_OUTPUT   # al doilea cuvânt (ex. „gabriel”) = versiune doar pentru acel canal
           echo "sha=$SHA" >> $GITHUB_OUTPUT
           echo "n=$(( ${{ github.run_number }} + OFFSET ))" >> $GITHUB_OUTPUT
           N=$(( ${{ github.run_number }} + OFFSET )); echo "nume=$(( N / 100 )).$(printf '%02d' $(( N % 100 )))" >> $GITHUB_OUTPUT   # afișat: 202 → 2.02 (tag-ul rămâne versiunea-202, pentru actualizări)
@@ -66,9 +68,12 @@ jobs:
           echo "{\"v\":\"$V\"}" > site/version.json
           DV=$(git rev-list --count HEAD); sed -i "s/const DATA_VER = 0;/const DATA_VER = $DV;/" site/index.html
           touch site/.nojekyll
-          cd site && git init -q -b gh-pages && git config user.name github-actions && git config user.email actions@github.com
-          git add -A && git commit -q -m "Unifil web ${{ needs.pregatire.outputs.n }}"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages
+          CANAL='${{ needs.pregatire.outputs.canal }}'
+          git clone -q --depth 1 -b gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" pages || { mkdir pages && git -C pages init -q -b gh-pages; }
+          if [ -n "$CANAL" ]; then rm -rf "pages/$CANAL"; mkdir -p "pages/$CANAL"; cp -r site/. "pages/$CANAL/"; rm -f "pages/$CANAL/.nojekyll"; touch "pages/$CANAL/.canal"; touch pages/.nojekyll
+          else find pages -mindepth 1 -maxdepth 1 ! -name .git | while read d; do [ -f "$d/.canal" ] || rm -rf "$d"; done; cp -r site/. pages/; fi
+          cd pages && git config user.name github-actions && git config user.email actions@github.com
+          git add -A && git commit -q -m "Unifil web ${{ needs.pregatire.outputs.n }} ${CANAL}" && git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages
 
   windows:
     needs: [pregatire, teste]
@@ -84,12 +89,27 @@ jobs:
           mkdir -p www && node tools/build.js www/index.html
           sed -i "s#const UPD_REPO = 'luchianul/vertech2'#const UPD_REPO = 'luchianul/vertech-descarcari'#" www/index.html
           sed -i 's#"repo": "vertech2"#"repo": "vertech-descarcari"#' package.json
+          CANAL='${{ needs.pregatire.outputs.canal }}'; if [ -n "$CANAL" ]; then sed -i "s#const UPD_FEED = '';#const UPD_FEED = 'https://github.com/${{ github.repository }}/releases/download/canal-$CANAL/';#" electron/main.js; grep -q "canal-$CANAL" electron/main.js; fi
           sed -i "s/const APP_BUILD = 0;/const APP_BUILD = $N;/" www/index.html
           DV=$(git rev-list --count HEAD); sed -i "s/const DATA_VER = 0;/const DATA_VER = $DV;/" www/index.html
           npm version 1.0.$N --no-git-tag-version --allow-same-version
           npm install --no-audit --no-fund
           npx electron-builder --win --x64 --publish never
       - uses: softprops/action-gh-release@v2
+        if: ${{ needs.pregatire.outputs.canal != '' }}
+        with:
+          repository: ${{ github.repository }}
+          tag_name: canal-${{ needs.pregatire.outputs.canal }}
+          name: Canal ${{ needs.pregatire.outputs.canal }} – versiunea ${{ needs.pregatire.outputs.nume }}
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: |
+            dist/VerTech2-Setup.exe
+            dist/latest.yml
+            dist/VerTech2-Setup.exe.blockmap
+      - uses: softprops/action-gh-release@v2
+        if: ${{ needs.pregatire.outputs.canal == '' }}
         with:
           repository: ${{ github.repository }}
           tag_name: versiunea-${{ needs.pregatire.outputs.n }}
@@ -114,6 +134,7 @@ jobs:
           mkdir -p www && node tools/build.js www/index.html
           sed -i "s#const UPD_REPO = 'luchianul/vertech2'#const UPD_REPO = 'luchianul/vertech-descarcari'#" www/index.html
           sed -i "s/const APP_BUILD = 0;/const APP_BUILD = $N;/" www/index.html
+          CANAL='${{ needs.pregatire.outputs.canal }}'; if [ -n "$CANAL" ]; then sed -i "s/const UPD_CH = '';/const UPD_CH = '$CANAL';/" www/index.html; grep -q "UPD_CH = '$CANAL'" www/index.html; fi
           DV=$(git rev-list --count HEAD); sed -i "s/const DATA_VER = 0;/const DATA_VER = $DV;/" www/index.html
           npm install --no-audit --no-fund --ignore-scripts
           npx cap add android
@@ -124,6 +145,23 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk ../VerTech2-$N.apk
           cd .. && keytool -printcert -jarfile VerTech2-$N.apk | grep -q "78:BA:60:CC:FF:D8:0F:F3:67:11:6A:D2:01:A3:04:58:82:3D:F3:38:84:DB:3B:89:F5:E9:EF:74:77:0D:C9:09"
       - uses: softprops/action-gh-release@v2
+        if: ${{ needs.pregatire.outputs.canal != '' }}
+        with:
+          repository: ${{ github.repository }}
+          tag_name: canal-${{ needs.pregatire.outputs.canal }}
+          name: Canal ${{ needs.pregatire.outputs.canal }} – versiunea ${{ needs.pregatire.outputs.nume }}
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: VerTech2-${{ needs.pregatire.outputs.n }}.apk
+      - name: Canal propriu – păstrează doar ultimele 2 fișiere .apk
+        if: ${{ needs.pregatire.outputs.canal != '' }}
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api "repos/${{ github.repository }}/releases/tags/canal-${{ needs.pregatire.outputs.canal }}" -q '.assets[] | select(.name|test("^VerTech2-[0-9]+\\.apk$")) | "\(.name|ltrimstr("VerTech2-")|rtrimstr(".apk")) \(.id)"' | sort -rn | tail -n +3 | while read n id; do gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id" || true; done
+      - uses: softprops/action-gh-release@v2
+        if: ${{ needs.pregatire.outputs.canal == '' }}
         with:
           repository: ${{ github.repository }}
           tag_name: versiunea-${{ needs.pregatire.outputs.n }}
