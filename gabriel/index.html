@@ -1514,6 +1514,8 @@ html body.rul #c { cursor: crosshair !important; }
 #tpov .ccrow .etibtn2 { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #c9d6e6; border-radius: 10px; background: #fff; color: #14304f; font-size: 14px; font-weight: 700; cursor: pointer; }
 #tpov .ccrow .etibtn2 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #tpov .ccrow .etibtn2 + .ccdel { margin-left: 0; }
+/* Tablou: rândurile lungi (până la 48 de module) se micșorează ca să încapă pe ecran */
+#tablou .tb > svg { max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
@@ -3004,7 +3006,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 219;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 220;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3064,7 +3066,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '997c41be519a';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'edb6f10533a3';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -3748,7 +3750,7 @@ function tabRows(M, D, RM) {                       // rândurile: automat din un
   return rows.filter(r => r.length);
 }
 function tabSvg(sel) {                            // tabloul ca în realitate: șine rotunjite, aparate albe, eticheta galbenă jos (ca în proba „Tablou”)
-  const M = tabModel(), D = tabDevs(M), RM = Math.max(8, Math.min(24, +tabCfg.rm || 12)), MW = 34, X0 = 74, ROWH = 186, e = escH;
+  const M = tabModel(), D = tabDevs(M), RM = Math.max(8, Math.min(48, +tabCfg.rm || 12)), MW = 34, X0 = 74, ROWH = 186, e = escH;
   const rows0 = tabRows(M, D, RM), PRE = rows0.flat().filter(k => k === 'M:brk'), rows = rows0.map(r => r.filter(k => k !== 'M:brk')).filter(r => r.length);   // disjunctorul general (înainte de contor) stă deasupra tabloului
   const OY = PRE.length ? 196 : 0, TOP = 78 + OY, bw = RM * MW, RX = X0 - 54, RW = bw + 54 + 70, W = RX + RW + 20, geo = [], parts = [];
   const half = Math.floor(bw / 2);                 // sus: barele de nul și pământ (neschimbate)
@@ -3880,11 +3882,11 @@ function closeTablou() {
   document.getElementById('t1').classList.toggle('active', currentPage === 1); document.getElementById('t2').classList.toggle('active', currentPage === 2);
 }
 function tabModuls() {                            // ⚙ setările tabloului: module pe șină, lățimea 2P, câte circuite pe un diferențial
-  dlg('⚙ ' + T('Setări tablou'), '<label>' + T('Module pe un rând (8–24):') + '<input class="trm" type="number" min="8" max="24" value="' + (tabCfg.rm || 12) + '"></label>' +
+  dlg('⚙ ' + T('Setări tablou'), '<label>' + T('Module pe un rând (8–48):') + '<input class="trm" type="number" min="8" max="48" value="' + (tabCfg.rm || 12) + '"></label>' +
     '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" class="tp2"' + (tabCfg.p2w !== false ? ' checked' : '') + '> ' + T('Disjunctor 2P = 2 module (debifat: 1 modul)') + '</label>' +
     '<label>' + T('Câte circuite pe un diferențial de 30 mA, până la avertisment:') + '<input class="tmx" type="number" min="1" max="30" value="' + (+tabCfg.maxc || 8) + '"></label>', o => {
     const n = parseInt(o.querySelector('.trm').value, 10), m = parseInt(o.querySelector('.tmx').value, 10);
-    if (n >= 8 && n <= 24) tabCfg.rm = n; tabCfg.p2w = o.querySelector('.tp2').checked; if (m >= 1 && m <= 30) tabCfg.maxc = m; save(); tabDraw(); });
+    if (n >= 8 && n <= 48) tabCfg.rm = n; tabCfg.p2w = o.querySelector('.tp2').checked; if (m >= 1 && m <= 30) tabCfg.maxc = m; save(); tabDraw(); });
 }
 function tabPng() {
   const r = tabSvg(''), img = new Image(), sc = 2;
@@ -7993,7 +7995,7 @@ Object.assign(TT, {
   'Fără diferențial propriu (doar cel general)': ['Sans différentiel propre (seulement le général)', 'Zonder eigen verliesstroomschakelaar (alleen de algemene)', 'No own RCD (only the main one)', 'Bez własnego RCD (tylko główny)', 'Ohne eigenen FI (nur der Haupt-FI)', 'Sin diferencial propio (solo el general)', 'Senza differenziale proprio (solo il generale)'],
   'Prea multe circuite pe acest diferențial (limita ta: {0}).': ['Trop de circuits sur ce différentiel (votre limite : {0}).', 'Te veel kringen op deze verliesstroomschakelaar (jouw limiet: {0}).', 'Too many circuits on this RCD (your limit: {0}).', 'Za dużo obwodów na tym RCD (twój limit: {0}).', 'Zu viele Stromkreise an diesem FI (dein Limit: {0}).', 'Demasiados circuitos en este diferencial (tu límite: {0}).', 'Troppi circuiti su questo differenziale (il tuo limite: {0}).'],
   'Setări tablou': ['Réglages du tableau', 'Instellingen bord', 'Panel settings', 'Ustawienia rozdzielnicy', 'Verteiler-Einstellungen', 'Ajustes del cuadro', 'Impostazioni quadro'],
-  'Module pe un rând (8–24):': ['Modules par rangée (8–24) :', 'Modules per rij (8–24):', 'Modules per row (8–24):', 'Moduły w rzędzie (8–24):', 'Module pro Reihe (8–24):', 'Módulos por fila (8–24):', 'Moduli per fila (8–24):'],
+  'Module pe un rând (8–48):': ['Modules par rangée (8–48) :', 'Modules per rij (8–48):', 'Modules per row (8–48):', 'Moduły w rzędzie (8–48):', 'Module pro Reihe (8–48):', 'Módulos por fila (8–48):', 'Moduli per fila (8–48):'],
   'Disjunctor 2P = 2 module (debifat: 1 modul)': ['Disjoncteur 2P = 2 modules (décoché : 1 module)', 'Automaat 2P = 2 modules (uit: 1 module)', '2P breaker = 2 modules (unchecked: 1 module)', 'Wyłącznik 2P = 2 moduły (odznaczone: 1 moduł)', 'LS-Schalter 2P = 2 Module (aus: 1 Modul)', 'Disyuntor 2P = 2 módulos (sin marcar: 1 módulo)', 'Interruttore 2P = 2 moduli (deselezionato: 1 modulo)'],
   'Câte circuite pe un diferențial de 30 mA, până la avertisment:': ['Nombre de circuits sur un différentiel 30 mA avant avertissement :', 'Aantal kringen op een 30 mA-verliesstroomschakelaar vóór waarschuwing:', 'Circuits on a 30 mA RCD before a warning:', 'Ile obwodów na wyłączniku 30 mA przed ostrzeżeniem:', 'Stromkreise an einem 30-mA-FI bis zur Warnung:', 'Circuitos en un diferencial de 30 mA antes del aviso:', 'Circuiti su un differenziale 30 mA prima dell’avviso:'],
   'Duplică circuitul': ['Dupliquer le circuit', 'Kring dupliceren', 'Duplicate circuit', 'Duplikuj obwód', 'Stromkreis duplizieren', 'Duplicar circuito', 'Duplica circuito'],
@@ -9363,7 +9365,7 @@ showHome = function () { try { const tb = document.getElementById('tablou'); if 
     return { t: d.lbl || '', s: d.nm || (d.spare ? 'REZERVĂ' : '') };
   }
   function etiJob() {
-    const M = tabModel(), D = tabDevs(M), RM = Math.max(8, Math.min(24, +tabCfg.rm || 12)), rows = tabRows(M, D, RM);
+    const M = tabModel(), D = tabDevs(M), RM = Math.max(8, Math.min(48, +tabCfg.rm || 12)), rows = tabRows(M, D, RM);
     const id = 'U:' + (current || '?'), name = current || 'Unifil';
     const J = ls.get('unifil-et-lucrari') || { cur: id, list: [] }; if (!Array.isArray(J.list)) J.list = [];
     let job = J.list.find(x => x.id === id);
