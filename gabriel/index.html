@@ -1685,6 +1685,8 @@ body.pcd #home { background: #eef1f6; }
 .wtrow button.on { border-color: #2f6bff; box-shadow: 0 0 0 3px rgba(47,107,255,.15); color: #1f4fd1; font-weight: 600; }
 .wtsl { display: flex !important; align-items: center; gap: 10px; font-size: 13px; color: #5a6780; }
 .wtsl input { flex: 1; } .wtsl b { min-width: 30px; text-align: right; color: #0f1a2e; }
+.wtrow button small { font-size: 10.5px; color: #8a96ab; margin-top: -4px; }
+.wttk { font-size: 12px; color: #5a6780; text-align: right; margin: -2px 0 6px; }
 </style>
 </head>
 <body>
@@ -3185,7 +3187,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 227;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 228;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3245,7 +3247,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'f6821cec1051';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '83b8682e8467';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -4786,7 +4788,7 @@ function trikFromData(d, name) {
     const seg = (tag, attrs, x1, y1, x2, y2) => { maxX = Math.max(maxX, tx(x1), tx(x2)); maxY = Math.max(maxY, ty(y1), ty(y2));
       el += '          <' + tag + attrs + '>\n            <P1 X="' + tx(x1) + '" Y="' + ty(y1) + '" />\n            <P2 X="' + tx(x2) + '" Y="' + ty(y2) + '" />\n          </' + tag + '>\n'; };
     (p.items || []).forEach(it => {
-      if (it.t === 'line' && it.k === 'wall') { if (it.bw) { const P = arcPts(it, arcN(it)); for (let i = 1; i < P.length; i++) seg('Muur', ' Breedte="50"', P[i - 1].x, P[i - 1].y, P[i].x, P[i].y); } else seg('Muur', ' Breedte="50"', it.x1, it.y1, it.x2, it.y2); rep.walls++; }   // perete curb: Trikker are doar pereți drepți → bucăți mici
+      if (it.t === 'line' && it.k === 'wall') { if (it.bw) { const P = arcPts(it, arcN(it)); for (let i = 1; i < P.length; i++) seg('Muur', ' Breedte="' + trkWall() + '"', P[i - 1].x, P[i - 1].y, P[i].x, P[i].y); } else seg('Muur', ' Breedte="' + trkWall() + '"', it.x1, it.y1, it.x2, it.y2); rep.walls++; }   // perete curb: Trikker are doar pereți drepți → bucăți mici
       else if (it.t === 'sym' && it.k === 'window') { const L = it.len || 50, c = Math.cos(it.a), sn = Math.sin(it.a), mx = it.x + c * L / 2, my = it.y + sn * L / 2, h = L * TRK_WIN / 2;   /* Trikker desenează fereastra mai scurtă decât P1–P2: o lungim, centrată */
         seg('Raam', ' Breedte="50"', mx - c * h, my - sn * h, mx + c * h, my + sn * h); rep.windows++; }
       else if (it.t === 'sym' && it.k === 'door' && it.dt) { const L = it.dw || 40, c = Math.cos(it.a), sn = Math.sin(it.a), mx = it.x + c * L / 2, my = it.y + sn * L / 2, h = L * TRK_DT[it.dt] / 2;
@@ -4969,6 +4971,8 @@ function exportTrik(name) {
   const x = r.rep, S = r.S; alert('Exportat în Trikker: ' + x.walls + ' pereți, ' + x.doors + ' uși, ' + x.windows + ' ferestre, ' + x.stairs + ' scări, ' + x.circuits + ' circuite, ' + x.nodes + ' simboluri/texte pe plan.' + (x.noCirc ? '\n⚠ ' + x.noCirc + ' simboluri fără circuit au fost puse într-un circuit „?”.' : '') + '\nScara folosită: 1 px = ' + (Math.round(S * 10) / 10) + ' mm (planul a fost încadrat în A4).');
 }
 /* ---------- Import Trikker (.trik) ---------- */
+const TRK_WT = 12.5;                                 // grosimea peretelui: Unifil 4 = Trikker Breedte 50 (25 = 2, 100 = 8; fără Breedte, Trikker pune 200)
+const trkWall = () => Math.max(5, Math.round(wallW() * TRK_WT));
 function trikToData(txt) {
   const doc = new DOMParser().parseFromString(txt, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length || !doc.documentElement || doc.documentElement.nodeName !== 'Document') throw new Error('nu e un fișier Trikker valid');
@@ -5095,7 +5099,10 @@ function trikToData(txt) {
   const placed = new Set(Object.keys(uidOf));
   Object.keys(byId).forEach(i => { if (['Contactdoos', 'Schakelaar', 'Lichtpunt', 'Toestel', 'Drukknop', 'Bewegingsdetector'].includes(byId[i].nodeName) && !placed.has(i)) rep.unplaced++; });
   if (!plans.length) plans.push({ name:'Parter', items:[] });
-  return { data:{ 1:[], del:[], plans, lvl:0, ss:.65, bt:BTO, cc, gc, so, cp:'' }, rep };   // planurile Trikker au simboluri mici: pornim cu 65%
+  let pdT = {}; try {                                // grosimea pereților din Trikker (doar dacă e scrisă și e aceeași la majoritatea pereților)
+    const bw = {}; [...doc.getElementsByTagName('Muur')].forEach(e => { const v = parseFloat(e.getAttribute('Breedte')); if (v > 0) bw[v] = (bw[v] || 0) + 1; });
+    const top = Object.keys(bw).sort((a, b) => bw[b] - bw[a])[0]; if (top) { const w = Math.max(.5, Math.min(8, Math.round(top / TRK_WT * 2) / 2)); if (w !== 4) pdT = { wt: w }; } } catch (_) {}
+  return { data:{ 1:[], del:[], plans, lvl:0, ss:.65, bt:BTO, cc, gc, so, cp:'', pd:pdT }, rep };   // planurile Trikker au simboluri mici: pornim cu 65%
 }
 function importTrik() {
   const i = document.createElement('input'); i.type = 'file'; if (!NATIVE) i.accept = '.trik,.xml,text/xml,application/xml';
@@ -9952,15 +9959,16 @@ Object.assign(TT, {
   'Subțire': ['Fin', 'Dun', 'Thin', 'Cienka', 'Dünn', 'Fino', 'Sottile'],
   'Gros': ['Épais', 'Dik', 'Thick', 'Gruba', 'Dick', 'Grueso', 'Spesso'],
   'Se aplică la toți pereții din acest proiect, pe ecran și în PDF.': ['S’applique à tous les murs de ce projet, à l’écran et dans le PDF.', 'Geldt voor alle muren van dit project, op het scherm en in de PDF.', 'Applies to all walls in this project, on screen and in the PDF.', 'Dotyczy wszystkich ścian w tym projekcie, na ekranie i w PDF.', 'Gilt für alle Wände dieses Projekts, auf dem Bildschirm und im PDF.', 'Se aplica a todas las paredes de este proyecto, en pantalla y en el PDF.', 'Vale per tutte le pareti di questo progetto, a schermo e nel PDF.'],
+  'Se aplică la toți pereții din acest proiect, pe ecran, în PDF și la exportul în Trikker.': ['S’applique à tous les murs de ce projet, à l’écran, dans le PDF et à l’export Trikker.', 'Geldt voor alle muren van dit project, op het scherm, in de PDF en bij export naar Trikker.', 'Applies to all walls in this project, on screen, in the PDF and in the Trikker export.', 'Dotyczy wszystkich ścian w tym projekcie, na ekranie, w PDF i w eksporcie do Trikker.', 'Gilt für alle Wände dieses Projekts, auf dem Bildschirm, im PDF und beim Trikker-Export.', 'Se aplica a todas las paredes de este proyecto, en pantalla, en el PDF y al exportar a Trikker.', 'Vale per tutte le pareti di questo progetto, a schermo, nel PDF e nell’esportazione Trikker.'],
   'implicit': ['par défaut', 'standaard', 'default', 'domyślnie', 'Standard', 'predeterminado', 'predefinito'],
 });
-const WT_OPT = [1, 1.5, 2, 3, 4, 6];
+const WT_OPT = [1, 1.5, 2, 3, 4, 8];   // 2 = Trikker 25, 4 = Trikker 50, 8 = Trikker 100
 function wtDlg() {
   const cur = wallW(), prev = cur;
-  const o = dlg(escH(T('Grosimea pereților')), '<div class="wtrow">' + WT_OPT.map(v => '<button type="button" data-v="' + v + '"' + (v === cur ? ' class="on"' : '') + '><i style="height:' + Math.max(1, v * 1.5) + 'px"></i><span data-notr>' + String(v).replace('.', ',') + (v === 4 ? ' · ' + escH(T('implicit')) : '') + '</span></button>').join('') + '</div>' +
-    '<label class="wtsl"><span>' + escH(T('Subțire')) + '</span><input type="range" class="wtr" min="0.5" max="8" step="0.5" value="' + cur + '"><span>' + escH(T('Gros')) + '</span><b class="wtv" data-notr>' + String(cur).replace('.', ',') + '</b></label>' +
-    '<small>' + escH(T('Se aplică la toți pereții din acest proiect, pe ecran și în PDF.')) + '</small>', () => { if (wallW() !== prev) { try { thumbSoon(); } catch (_) {} } });
-  const set = v => { v = Math.max(.5, Math.min(8, +v || 4)); PD.wt = v === 4 ? undefined : v; if (PD.wt === undefined) delete PD.wt; o.querySelector('.wtr').value = v; o.querySelector('.wtv').textContent = String(v).replace('.', ','); o.querySelectorAll('.wtrow button').forEach(b => b.classList.toggle('on', +b.dataset.v === v)); redraw(); save(); };
+  const o = dlg(escH(T('Grosimea pereților')), '<div class="wtrow">' + WT_OPT.map(v => '<button type="button" data-v="' + v + '"' + (v === cur ? ' class="on"' : '') + '><i style="height:' + Math.max(1, v * 1.5) + 'px"></i><span data-notr>' + String(v).replace('.', ',') + (v === 4 ? ' · ' + escH(T('implicit')) : '') + '</span><small data-notr>Trikker ' + Math.round(v * TRK_WT) + '</small></button>').join('') + '</div>' +
+    '<label class="wtsl"><span>' + escH(T('Subțire')) + '</span><input type="range" class="wtr" min="0.5" max="8" step="0.5" value="' + cur + '"><span>' + escH(T('Gros')) + '</span><b class="wtv" data-notr>' + String(cur).replace('.', ',') + '</b></label><div class="wttk" data-notr>Trikker: ' + Math.round(cur * TRK_WT) + '</div>' +
+    '<small>' + escH(T('Se aplică la toți pereții din acest proiect, pe ecran, în PDF și la exportul în Trikker.')) + '</small>', () => { if (wallW() !== prev) { try { thumbSoon(); } catch (_) {} } });
+  const set = v => { v = Math.max(.5, Math.min(8, +v || 4)); PD.wt = v === 4 ? undefined : v; if (PD.wt === undefined) delete PD.wt; o.querySelector('.wtr').value = v; o.querySelector('.wtv').textContent = String(v).replace('.', ','); o.querySelector('.wttk').textContent = 'Trikker: ' + Math.round(v * TRK_WT); o.querySelectorAll('.wtrow button').forEach(b => b.classList.toggle('on', +b.dataset.v === v)); redraw(); save(); };
   o.querySelectorAll('.wtrow button').forEach(b => b.onclick = () => set(b.dataset.v));
   o.querySelector('.wtr').oninput = e => set(e.target.value);
   o.querySelector('.dc').onclick = () => { if (prev === 4) delete PD.wt; else PD.wt = prev; redraw(); save(); o.remove(); };
