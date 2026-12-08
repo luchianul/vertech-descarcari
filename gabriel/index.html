@@ -1516,6 +1516,168 @@ html body.rul #c { cursor: crosshair !important; }
 #tpov .ccrow .etibtn2 + .ccdel { margin-left: 0; }
 /* Tablou: rândurile lungi (până la 48 de module) se micșorează ca să încapă pe ecran */
 #tablou .tb > svg { max-width: 100%; height: auto; }
+
+/* ===== PC: pagina de start nouă (08.12) – meniu în stânga + Panou de bord / Proiecte / Dosar ===== */
+body.pcd #htop, body.pcd #hhero, body.pcd #hgrid, body.pcd #hwrap > :not(#ndaside), body.pcd #home > :not(#pcd):not(#hwrap):not(#pcdlm):not(#pcimp) { display: none !important; }
+body.pcd #hwrap { flex: 0 0 0 !important; height: 0; padding: 0 !important; overflow: visible !important; }
+body.pcd #ndaside { z-index: 95; }
+body.pcd #home { background: #eef1f6; }
+#pcd { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px; box-sizing: border-box; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f1a2e; background: #eef1f6; }
+#pcd button { font: inherit; color: inherit; }
+#pcd .pcdside { flex: 0 0 232px; display: flex; flex-direction: column; gap: 14px; background: #fff; border-radius: 24px; padding: 18px 14px; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; }
+#pcd .pcdside::-webkit-scrollbar { display: none; }
+#pcd .pcdlogo { display: flex; align-items: center; gap: 10px; padding: 2px 6px 6px; }
+#pcd .pcdlt { width: 34px; height: 34px; border-radius: 10px; background: #2f6bff; color: #fff; display: flex; align-items: center; justify-content: center; }
+#pcd .pcdlogo b { display: block; font-size: 16px; font-weight: 700; line-height: 1.1; }
+#pcd .pcdlogo small { display: block; font-size: 9.5px; letter-spacing: .14em; color: #5a6780; font-weight: 600; }
+#pcd .pcdnav { display: flex; flex-direction: column; gap: 2px; }
+#pcd .pcdsec { font-size: 11px; color: #8a96ab; font-weight: 600; padding: 12px 10px 6px; }
+#pcd .pcdm { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; text-align: left; font-size: 13.5px; color: #33415a; }
+#pcd .pcdm span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pcd .pcdm em { font-style: normal; font-size: 12px; color: #8a96ab; }
+#pcd .pcdm:hover { background: #f1f4f9; }
+#pcd .pcdm.on { background: linear-gradient(90deg, #2f6bff, #4f86ff); color: #fff; box-shadow: 0 6px 16px rgba(47,107,255,.28); }
+#pcd .pcdm.on em { color: rgba(255,255,255,.85); }
+#pcd .pcdm.dim { opacity: .55; }
+#pcd .pcdsq { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; display: inline-block; }
+#pcd .pcdm .pcdsq { margin: 0 4px; }
+#pcd .pcdm.on .pcdsq { box-shadow: 0 0 0 2px #fff; }
+#pcd .pcdlic { margin-top: auto; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+#pcd .pcdlic.ok { background: linear-gradient(160deg, #eafaf0, #fff); border: 1px solid #cdeedb; }
+#pcd .pcdlic.warn { background: linear-gradient(160deg, #fff7e0, #fff); border: 1px solid #f6dfa0; }
+#pcd .pcdlic.exp { background: #fdecec; border: 1px solid #f5c9c9; }
+#pcd .pcdlh { display: flex; gap: 10px; align-items: center; }
+#pcd .pcdli { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; flex: 0 0 34px; background: #16a34a; }
+#pcd .pcdlic.warn .pcdli { background: #d97706; } #pcd .pcdlic.exp .pcdli { background: #dc2626; }
+#pcd .pcdlh b { display: block; font-size: 13px; } #pcd .pcdlh small { display: block; color: #5a6780; font-size: 11.5px; margin-top: 2px; }
+#pcd .pcdlic.exp .pcdlh b { color: #b91c1c; }
+#pcd .pcdlbar { display: block; height: 6px; border-radius: 3px; background: #dcefe3; overflow: hidden; } #pcd .pcdlbar u { display: block; height: 100%; background: #16a34a; border-radius: 3px; }
+#pcd .pcdlic.warn .pcdlbar { background: #f5e6bd; } #pcd .pcdlic.warn .pcdlbar u { background: #d97706; }
+#pcd .pcdlic p { margin: 0; color: #33415a; line-height: 1.45; }
+#pcd .pcdlic button { height: 36px; border-radius: 99px; border: 1px solid #d8e0ea; background: #fff; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+#pcd .pcdlic .pcdlb { background: #dc2626; border-color: #dc2626; color: #fff; }
+#pcd .pcdlic.warn .pcdlb { background: #d97706; border-color: #d97706; }
+#pcd .pcdmain { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 4px 6px 30px 4px; scrollbar-width: thin; }
+#pcd .pcdhd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#pcd .pcdq { flex: 0 1 360px; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 99px; padding: 0 16px; height: 44px; border: 1px solid #e6ebf3; color: #5a6780; box-sizing: border-box; }
+#pcd .pcdq input { border: 0; background: transparent; font: inherit; font-size: 13px; outline: none; width: 100%; color: #0f1a2e; }
+#pcd .pcdhr { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+#pcd .pcdic { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #e6ebf3; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #33415a; font-size: 12px; font-weight: 700; }
+#pcd .pcdusr { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e6ebf3; border-radius: 99px; padding: 4px 16px 4px 4px; cursor: pointer; text-align: left; max-width: 260px; }
+#pcd .pcdav { width: 36px; height: 36px; border-radius: 50%; background: #0f1a2e; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; font-style: normal; flex: 0 0 36px; }
+#pcd .pcdav img { width: 100%; height: 100%; object-fit: cover; }
+#pcd .pcdusr b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #pcd .pcdusr small { display: block; font-size: 11px; color: #5a6780; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pcd .pcdusr > span { min-width: 0; }
+#pcd .pcdtitle { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#pcd .pcdtitle small { font-size: 13px; color: #5a6780; }
+#pcd .pcdtitle h1 { margin: 4px 0 0; font-size: 26px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+#pcd .pcdtitle h1 em { font-style: normal; font-size: 13px; font-weight: 500; color: #5a6780; }
+#pcd .pcdcrumb a { color: #5a6780; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#pcd .pcdfi { width: 36px; height: 36px; border-radius: 11px; background: #f1f4f9; display: inline-flex; align-items: center; justify-content: center; }
+#pcd .pcdbtns { display: flex; gap: 10px; }
+#pcd .pcdpri, #pcd .pcdsec2 { height: 44px; padding: 0 18px; border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+#pcd .pcdpri { border: 0; background: #2f6bff; color: #fff; box-shadow: 0 6px 16px rgba(47,107,255,.3); }
+#pcd .pcdpri:hover { background: #1f5af0; }
+#pcd .pcdsec2, .pcdhelp + .pcdhv + .pcdsec2 { border: 1px solid #e0e6f0; background: #fff; }
+#pcd .pcdround { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #e0e6f0; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#pcd .pcdstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+#pcd .pcdst { background: #fff; border-radius: 20px; border: 0; padding: 18px; text-align: left; display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: box-shadow .15s; }
+#pcd .pcdst:hover { box-shadow: 0 8px 24px rgba(20,40,80,.08); }
+#pcd .pcdsti { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+#pcd .pcdst small { font-size: 13px; color: #33415a; font-weight: 600; }
+#pcd .pcdst b { font-size: 30px; font-weight: 600; line-height: 1.1; }
+#pcd .pcdst em { font-style: normal; font-size: 12px; color: #5a6780; }
+#pcd .pcdbox { background: #fff; border-radius: 20px; padding: 18px 20px; }
+#pcd .pcdbox h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+#pcd .pcdbh { display: flex; align-items: center; justify-content: space-between; } #pcd .pcdbh h2 { margin-bottom: 12px; }
+#pcd .pcdlnk { border: 0; background: none; color: #2f6bff; font-weight: 600; font-size: 12.5px; cursor: pointer; margin-bottom: 12px; }
+#pcd .pcdchl { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+#pcd .pcdci { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #eef1f6; border-radius: 14px; background: #fafbfd; cursor: pointer; text-align: left; }
+#pcd .pcdci:hover { border-color: #d6e0f5; background: #f5f8ff; }
+#pcd .pcdci > span:nth-child(2) { flex: 1; min-width: 0; }
+#pcd .pcdci b { display: block; font-size: 13px; font-weight: 600; } #pcd .pcdci small { display: block; font-size: 11.5px; color: #5a6780; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pcd .pcdci > svg { color: #8a96ab; flex: 0 0 auto; }
+#pcd .pcdcii { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 34px; }
+#pcd .pcdok { display: flex; align-items: center; gap: 8px; color: #15803d; font-size: 13px; font-weight: 500; }
+#pcd .pcdtbl { display: flex; flex-direction: column; font-size: 13px; }
+#pcd .pcdtr { display: grid; grid-template-columns: 2fr 1.2fr 1.6fr 1fr 1fr .7fr; gap: 12px; align-items: center; padding: 11px 8px; border-top: 1px solid #eef1f6; cursor: pointer; border-radius: 10px; }
+#pcd .pcdtr:not(.pcdthr):hover { background: #f7f9fc; }
+#pcd .pcdthr { border-top: 0; cursor: default; font-size: 12px; color: #5a6780; padding-top: 0; }
+#pcd .pcdtr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pcd .pcdtn { font-weight: 600; }
+#pcd .pcdmut { color: #5a6780; }
+#pcd .pcdstg { display: flex; align-items: center; gap: 8px; } #pcd .pcdstg .pcdbar { flex: 0 0 80px; }
+#pcd .pcdbar { display: block; height: 6px; border-radius: 3px; background: #eef1f6; overflow: hidden; } #pcd .pcdbar u { display: block; height: 100%; border-radius: 3px; }
+#pcd .pcdft { display: inline-flex; align-items: center; gap: 6px; color: #33415a; font-size: 12.5px; min-width: 0; } #pcd .pcdft.none { color: #8a96ab; }
+#pcd .pcdft > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pcd .pcdsy { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+#pcd .pcdsy.drv { background: #eaf7ef; color: #15803d; } #pcd .pcdsy.loc { background: #fff4e6; color: #b45309; }
+#pcd .pcdopen { border: 0; background: none; color: #2f6bff; font-weight: 600; cursor: pointer; padding: 0; }
+#pcd .pcdinfo { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #33415a; background: #fff; border: 1px solid #e6ebf3; border-radius: 99px; padding: 8px 14px; align-self: flex-start; }
+#pcd .pcdinfo svg { color: #2f6bff; flex: 0 0 auto; }
+#pcd .pcdmeta { font-size: 13px; color: #5a6780; } #pcd .pcdmeta b { color: #33415a; }
+#pcd .pcdgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+#pcd .pcdc { background: #fff; border: 1px solid #e6ebf3; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+#pcd .pcdc:hover { box-shadow: 0 10px 26px rgba(20,40,80,.1); transform: translateY(-1px); }
+#pcd .pcdc.act { border: 2px solid #2f6bff; box-shadow: 0 0 0 4px rgba(47,107,255,.12); }
+#pcd .pcdth { height: 130px; background: #f4f7fc; background-image: linear-gradient(#e8eef8 1px, transparent 1px), linear-gradient(90deg, #e8eef8 1px, transparent 1px); background-size: 16px 16px; display: flex; align-items: center; justify-content: center; position: relative; }
+#pcd .pcdth img { max-width: 86%; max-height: 112px; object-fit: contain; mix-blend-mode: multiply; }
+#pcd .pcdbg { position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; }
+#pcd .pcddots { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+#pcd .pcdcb { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+#pcd .pcdcn { display: flex; align-items: center; justify-content: space-between; gap: 8px; } #pcd .pcdcn b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #pcd .pcdcn small { font-size: 12px; color: #5a6780; white-space: nowrap; }
+#pcd .pcdpr { display: flex; align-items: center; gap: 8px; } #pcd .pcdpr .pcdbar { flex: 1; } #pcd .pcdpr small { font-size: 11px; color: #33415a; }
+#pcd .pcdcf { display: flex; align-items: center; gap: 8px; } #pcd .pcdcf .pcdsy { margin-left: auto; }
+#pcd .pcdempty { background: #fff; border-radius: 20px; padding: 28px; text-align: center; color: #5a6780; font-size: 14px; }
+#pcdlm { position: fixed; z-index: 96; background: #fff; border: 1px solid #e0e6f0; border-radius: 14px; box-shadow: 0 16px 40px rgba(20,40,80,.18); padding: 6px; display: flex; flex-direction: column; width: 190px; font-family: Inter, system-ui, sans-serif; }
+#pcdlm button { border: 0; background: none; text-align: left; padding: 9px 12px; border-radius: 9px; font: inherit; font-size: 13.5px; cursor: pointer; }
+#pcdlm button:hover { background: #f1f4f9; } #pcdlm button.on { background: #eef3ff; color: #1f4fd1; font-weight: 600; }
+.pcdhelp { margin: 0 0 10px; padding-left: 18px; line-height: 1.6; } .pcdhv { color: #5a6780; font-size: 12.5px; }
+.dlg .pcdsec2 { height: 38px; padding: 0 16px; border-radius: 99px; border: 1px solid #e0e6f0; background: #fff; cursor: pointer; font-weight: 600; }
+@media (max-width: 1180px) { #pcd .pcdstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } #pcd .pcdtr { grid-template-columns: 2fr 1.2fr 1.4fr 1fr .9fr; } #pcd .pcdtr > span:nth-child(6) { display: none; } }
+/* 08.12 – varianta aleasă: meniu bleumarin, accent albastru, fără alte culori (roșu/galben doar la licență și la probleme reale) */
+#pcd .pcdside { background: #0f1a2e; color: #cbd5e1; }
+#pcd .pcdlogo b { color: #fff; } #pcd .pcdlogo small { color: #7f8ba3; }
+#pcd .pcdm { color: #cbd5e1; } #pcd .pcdm:not(.on):hover { background: rgba(255,255,255,.06); } #pcd .pcdsec { color: #64748b; } #pcd .pcdm em { color: #64748b; }
+#pcd .pcdm.on .pcdsq { box-shadow: 0 0 0 2px #fff; }
+#pcd .pcdlic.ok { background: rgba(47,107,255,.14); border-color: rgba(47,107,255,.35); } #pcd .pcdlic.ok .pcdli { background: #2f6bff; }
+#pcd .pcdlic.ok b { color: #fff; } #pcd .pcdlic.ok small, #pcd .pcdlic.ok p { color: #a7b3c6; }
+#pcd .pcdlic.ok .pcdlbar { background: rgba(255,255,255,.12); } #pcd .pcdlic.ok .pcdlbar u { background: #5b8cff; }
+#pcd .pcdlic.ok button { background: transparent; border-color: rgba(255,255,255,.25); color: #fff; }
+#pcd .pcdst, #pcd .pcdbox, #pcd .pcdc { box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06); }
+#pcd .pcdc.act { box-shadow: 0 0 0 4px rgba(47,107,255,.12), 0 8px 24px rgba(16,24,40,.06); }
+#pcd .pcdst[data-k="work"] { background: linear-gradient(135deg, #2f6bff, #5b8cff); color: #fff; }
+#pcd .pcdst[data-k="work"] small, #pcd .pcdst[data-k="work"] em { color: rgba(255,255,255,.85); }
+#pcd .pcdst[data-k="work"] .pcdsti { background: rgba(255,255,255,.2) !important; color: #fff !important; }
+#pcd .pcdst b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+#pcd .pcdtitle h1 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+#pcd .pcdbox h2 { font-size: 16px; font-weight: 700; }
+#pcd .pcdci { border: 0; background: #f7f9fc; }
+#pcd .pcdini { display: inline-flex; width: 30px; height: 30px; border-radius: 9px; background: #eef3ff; color: #2f6bff; font-weight: 700; font-size: 12px; font-style: normal; align-items: center; justify-content: center; margin-right: 10px; vertical-align: middle; }
+#pcd .pcdsy.drv { background: #eef3ff; color: #1f4fd1; } #pcd .pcdsy.loc { background: #f1f4f9; color: #475569; }
+#pcd .pcdfi { background: #eef3ff; }
+/* 08.12 – umbre: cardurile, căutarea și butoanele „plutesc” deasupra fundalului */
+#pcd { --pcsh: 0 1px 2px rgba(15,26,46,.05), 0 4px 10px rgba(15,26,46,.05), 0 14px 32px rgba(15,26,46,.08); --pcsh2: 0 2px 4px rgba(15,26,46,.06), 0 10px 20px rgba(15,26,46,.08), 0 24px 48px rgba(15,26,46,.12); }
+#pcd .pcdq, #pcd .pcdic, #pcd .pcdusr, #pcd .pcdsec2, #pcd .pcdround, #pcd .pcdinfo { border-color: transparent; box-shadow: var(--pcsh); }
+#pcd .pcdst, #pcd .pcdbox, #pcd .pcdc, #pcd .pcdempty { border-color: transparent; box-shadow: var(--pcsh); }
+#pcd .pcdst:hover, #pcd .pcdc:hover { box-shadow: var(--pcsh2); transform: translateY(-2px); }
+#pcd .pcdst { transition: box-shadow .18s, transform .18s; }
+#pcd .pcdst[data-k="work"] { box-shadow: 0 4px 10px rgba(47,107,255,.25), 0 16px 36px rgba(47,107,255,.30); }
+#pcd .pcdc.act { box-shadow: 0 0 0 4px rgba(47,107,255,.14), var(--pcsh); }
+#pcd .pcdside { box-shadow: 0 6px 16px rgba(15,26,46,.18), 0 24px 48px rgba(15,26,46,.22); }
+#pcd .pcdci { box-shadow: 0 1px 2px rgba(15,26,46,.05); }
+#pcd .pcdq:focus-within { box-shadow: 0 0 0 3px rgba(47,107,255,.18), var(--pcsh); }
+#pcd .pcddots { box-shadow: 0 2px 6px rgba(15,26,46,.12); }
+#pcd .pcdth { border-bottom: 1px solid #eef1f6; }
+#pcd .pcdmain { padding: 8px 22px 44px 14px; margin: -8px -16px -16px -14px; }
+/* „Actualizare”: margine care pulsează când există o versiune nouă (ca în filmulețul din 08.12) */
+#pcd .pcdupd { position: relative; }
+#pcd .pcdupd.pulse { color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 0 16px rgba(147,180,255,.55); background: rgba(47,107,255,.18); }
+#pcd .pcdupd.pulse em { color: #c7d7ff; }
+#pcd .pcdupd.pulse::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(199,215,255,.9); pointer-events: none; animation: pcdpulse 1.6s ease-out infinite; }
+#pcd .pcdupd.pulse:hover { box-shadow: inset 0 0 0 1px #fff, inset 0 0 22px rgba(147,180,255,.75); background: rgba(47,107,255,.28); }
+@keyframes pcdpulse { 0% { inset: 0; opacity: .95; } 100% { inset: -9px; opacity: 0; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) { #pcd .pcdupd.pulse::after { animation: none; inset: -4px; opacity: .6; } }
 </style>
 </head>
 <body>
@@ -3006,7 +3168,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 220;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 224;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3066,7 +3228,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'edb6f10533a3';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'f43c6a7d5797';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -9038,7 +9200,7 @@ renderHome = function () {
   return r;
 };
 document.addEventListener('pointerdown', e => { if (!document.body.classList.contains('pchome')) return;
-  if (document.body.classList.contains('avopen') && !e.target.closest('#ndaside, #havatar, .dlg, #dlg, .ov')) pcClose();
+  if (document.body.classList.contains('avopen') && !e.target.closest('#ndaside, #havatar, #pcd [data-k="set"], .pcdld, .dlg, #dlg, .ov')) pcClose();
   const m = document.getElementById('pcimp'); if (m && !e.target.closest('#pcimp, #hpcimp')) m.remove(); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('avopen')) pcClose(); });
 const pcHide0 = hideHome; hideHome = function () { pcClose(); return pcHide0.apply(this, arguments); };
@@ -9414,6 +9576,351 @@ showHome = function () { try { const tb = document.getElementById('tablou'); if 
   };
   ['closeTablou', 'showHome', 'switchPage'].forEach(fn => { const f0 = window[fn]; if (typeof f0 === 'function') window[fn] = function () { etiClose(); return f0.apply(this, arguments); }; });
 })();
+/* ===== PC: pagina de start nouă (08.12) – meniu în stânga, Panou de bord, Proiecte fără dosar, pagina unui dosar.
+   Doar aspectul și navigarea: proiectele, dosarele (PD.dosar), licența și sincronizarea se salvează exact ca înainte. ===== */
+Object.assign(TT, {
+  'Panou de bord': ['Tableau de bord', 'Dashboard', 'Dashboard', 'Pulpit', 'Übersicht', 'Panel', 'Pannello'],
+  'Proiecte': ['Projets', 'Projecten', 'Projects', 'Projekty', 'Projekte', 'Proyectos', 'Progetti'],
+  'Meniu': ['Menu', 'Menu', 'Menu', 'Menu', 'Menü', 'Menú', 'Menu'],
+  'Altele': ['Autres', 'Overige', 'Other', 'Inne', 'Weiteres', 'Otros', 'Altro'],
+  'Echipa': ['Équipe', 'Team', 'Team', 'Zespół', 'Team', 'Equipo', 'Team'],
+  'Setări': ['Réglages', 'Instellingen', 'Settings', 'Ustawienia', 'Einstellungen', 'Ajustes', 'Impostazioni'],
+  'Ajutor': ['Aide', 'Hulp', 'Help', 'Pomoc', 'Hilfe', 'Ayuda', 'Aiuto'],
+  'Licență activă': ['Licence active', 'Licentie actief', 'Licence active', 'Licencja aktywna', 'Lizenz aktiv', 'Licencia activa', 'Licenza attiva'],
+  'Valabilă până la {0}': ['Valable jusqu’au {0}', 'Geldig tot {0}', 'Valid until {0}', 'Ważna do {0}', 'Gültig bis {0}', 'Válida hasta el {0}', 'Valida fino al {0}'],
+  'Mai sunt {0} zile.': ['Encore {0} jours.', 'Nog {0} dagen.', '{0} days left.', 'Zostało {0} dni.', 'Noch {0} Tage.', 'Quedan {0} días.', 'Mancano {0} giorni.'],
+  'Mai este o zi.': ['Encore un jour.', 'Nog één dag.', 'One day left.', 'Został jeden dzień.', 'Noch ein Tag.', 'Queda un día.', 'Manca un giorno.'],
+  'Expiră în {0} zile': ['Expire dans {0} jours', 'Verloopt over {0} dagen', 'Expires in {0} days', 'Wygasa za {0} dni', 'Läuft in {0} Tagen ab', 'Caduca en {0} días', 'Scade tra {0} giorni'],
+  'Expiră azi': ['Expire aujourd’hui', 'Verloopt vandaag', 'Expires today', 'Wygasa dziś', 'Läuft heute ab', 'Caduca hoy', 'Scade oggi'],
+  'Licența a expirat': ['La licence a expiré', 'De licentie is verlopen', 'The licence has expired', 'Licencja wygasła', 'Die Lizenz ist abgelaufen', 'La licencia ha caducado', 'La licenza è scaduta'],
+  'pe {0}': ['le {0}', 'op {0}', 'on {0}', 'dnia {0}', 'am {0}', 'el {0}', 'il {0}'],
+  'Introdu codul de licență': ['Saisir le code de licence', 'Licentiecode invoeren', 'Enter the licence code', 'Wpisz kod licencji', 'Lizenzcode eingeben', 'Introduce el código de licencia', 'Inserisci il codice di licenza'],
+  'Proiectele rămân pe dispozitiv; cere un cod nou ca să lucrezi mai departe.': ['Les projets restent sur l’appareil ; demandez un nouveau code pour continuer.', 'De projecten blijven op het toestel; vraag een nieuwe code om verder te werken.', 'Your projects stay on the device; ask for a new code to keep working.', 'Projekty zostają na urządzeniu; poproś o nowy kod, aby pracować dalej.', 'Die Projekte bleiben auf dem Gerät; fordere einen neuen Code an, um weiterzuarbeiten.', 'Los proyectos se quedan en el dispositivo; pide un código nuevo para seguir.', 'I progetti restano sul dispositivo; chiedi un nuovo codice per continuare.'],
+  'Cere codul nou din timp, ca să nu te oprești din lucru.': ['Demandez le nouveau code à temps pour ne pas être bloqué.', 'Vraag tijdig een nieuwe code, zodat je niet stilvalt.', 'Ask for the new code in time so you are not interrupted.', 'Poproś o nowy kod na czas, aby nie przerywać pracy.', 'Fordere den neuen Code rechtzeitig an, damit du nicht unterbrochen wirst.', 'Pide el código nuevo a tiempo para no quedarte parado.', 'Chiedi il nuovo codice in tempo per non fermarti.'],
+  'Fără dată de expirare': ['Sans date d’expiration', 'Zonder vervaldatum', 'No expiry date', 'Bez daty wygaśnięcia', 'Ohne Ablaufdatum', 'Sin fecha de caducidad', 'Senza scadenza'],
+  'Detalii licență': ['Détails de la licence', 'Licentiegegevens', 'Licence details', 'Szczegóły licencji', 'Lizenzdetails', 'Detalles de la licencia', 'Dettagli licenza'],
+  'Bine ai revenit!': ['Bon retour !', 'Welkom terug!', 'Welcome back!', 'Witaj ponownie!', 'Willkommen zurück!', '¡Bienvenido de nuevo!', 'Bentornato!'],
+  'Importă .trik': ['Importer .trik', '.trik importeren', 'Import .trik', 'Importuj .trik', '.trik importieren', 'Importar .trik', 'Importa .trik'],
+  'Proiecte în lucru': ['Projets en cours', 'Projecten in uitvoering', 'Projects in progress', 'Projekty w toku', 'Projekte in Arbeit', 'Proyectos en curso', 'Progetti in corso'],
+  'Proiecte predate': ['Projets remis', 'Opgeleverde projecten', 'Handed-over projects', 'Projekty przekazane', 'Übergebene Projekte', 'Proyectos entregados', 'Progetti consegnati'],
+  'Circuite desenate': ['Circuits dessinés', 'Getekende kringen', 'Circuits drawn', 'Narysowane obwody', 'Gezeichnete Stromkreise', 'Circuitos dibujados', 'Circuiti disegnati'],
+  'De sincronizat': ['À synchroniser', 'Te synchroniseren', 'To sync', 'Do synchronizacji', 'Zu synchronisieren', 'Por sincronizar', 'Da sincronizzare'],
+  'din {0} proiecte': ['sur {0} projets', 'van {0} projecten', 'of {0} projects', 'z {0} projektów', 'von {0} Projekten', 'de {0} proyectos', 'su {0} progetti'],
+  'în dosarul Terminate': ['dans le dossier Terminés', 'in de map Afgewerkt', 'in the Finished folder', 'w folderze Zakończone', 'im Ordner Fertig', 'en la carpeta Terminados', 'nella cartella Terminati'],
+  'în toate proiectele': ['dans tous les projets', 'in alle projecten', 'across all projects', 'we wszystkich projektach', 'in allen Projekten', 'en todos los proyectos', 'in tutti i progetti'],
+  'proiecte doar pe acest dispozitiv': ['projets seulement sur cet appareil', 'projecten alleen op dit toestel', 'projects only on this device', 'projekty tylko na tym urządzeniu', 'Projekte nur auf diesem Gerät', 'proyectos solo en este dispositivo', 'progetti solo su questo dispositivo'],
+  'Drive nu e conectat': ['Drive n’est pas connecté', 'Drive is niet verbonden', 'Drive is not connected', 'Drive nie jest połączony', 'Drive ist nicht verbunden', 'Drive no está conectado', 'Drive non è collegato'],
+  'De verificat': ['À vérifier', 'Na te kijken', 'To check', 'Do sprawdzenia', 'Zu prüfen', 'Por revisar', 'Da controllare'],
+  'Totul arată bine.': ['Tout semble en ordre.', 'Alles ziet er goed uit.', 'Everything looks fine.', 'Wszystko wygląda dobrze.', 'Alles sieht gut aus.', 'Todo se ve bien.', 'Tutto sembra a posto.'],
+  '{0} probleme de verificat': ['{0} points à vérifier', '{0} punten na te kijken', '{0} issues to check', '{0} problemów do sprawdzenia', '{0} Punkte zu prüfen', '{0} problemas por revisar', '{0} problemi da controllare'],
+  '{0} simboluri fără circuit': ['{0} symboles sans circuit', '{0} symbolen zonder kring', '{0} symbols without a circuit', '{0} symboli bez obwodu', '{0} Symbole ohne Stromkreis', '{0} símbolos sin circuito', '{0} simboli senza circuito'],
+  'Proiecte recente': ['Projets récents', 'Recente projecten', 'Recent projects', 'Ostatnie projekty', 'Letzte Projekte', 'Proyectos recientes', 'Progetti recenti'],
+  'Toate proiectele': ['Tous les projets', 'Alle projecten', 'All projects', 'Wszystkie projekty', 'Alle Projekte', 'Todos los proyectos', 'Tutti i progetti'],
+  'Proiect': ['Projet', 'Project', 'Project', 'Projekt', 'Projekt', 'Proyecto', 'Progetto'],
+  'Dosar': ['Dossier', 'Map', 'Folder', 'Folder', 'Ordner', 'Carpeta', 'Cartella'],
+  'Etapă': ['Étape', 'Fase', 'Stage', 'Etap', 'Phase', 'Etapa', 'Fase'],
+  'Modificat': ['Modifié', 'Gewijzigd', 'Modified', 'Zmieniono', 'Geändert', 'Modificado', 'Modificato'],
+  'Stare': ['État', 'Status', 'Status', 'Stan', 'Status', 'Estado', 'Stato'],
+  'Deschide': ['Ouvrir', 'Openen', 'Open', 'Otwórz', 'Öffnen', 'Abrir', 'Apri'],
+  'În Drive': ['Dans Drive', 'In Drive', 'In Drive', 'Na Drive', 'In Drive', 'En Drive', 'Su Drive'],
+  'Doar local': ['Local seulement', 'Alleen lokaal', 'Local only', 'Tylko lokalnie', 'Nur lokal', 'Solo local', 'Solo locale'],
+  'Fără dosar': ['Sans dossier', 'Zonder map', 'No folder', 'Bez folderu', 'Ohne Ordner', 'Sin carpeta', 'Senza cartella'],
+  'Plan casă': ['Plan maison', 'Grondplan', 'House plan', 'Plan domu', 'Hausplan', 'Plano casa', 'Pianta casa'],
+  'Plan electric': ['Plan électrique', 'Elektrisch plan', 'Electrical plan', 'Plan elektryczny', 'Elektroplan', 'Plano eléctrico', 'Pianta elettrica'],
+  'Predat': ['Remis', 'Opgeleverd', 'Handed over', 'Przekazany', 'Übergeben', 'Entregado', 'Consegnato'],
+  'azi, {0}': ['aujourd’hui, {0}', 'vandaag, {0}', 'today, {0}', 'dziś, {0}', 'heute, {0}', 'hoy, {0}', 'oggi, {0}'],
+  'ieri': ['hier', 'gisteren', 'yesterday', 'wczoraj', 'gestern', 'ayer', 'ieri'],
+  'acum {0} zile': ['il y a {0} jours', '{0} dagen geleden', '{0} days ago', '{0} dni temu', 'vor {0} Tagen', 'hace {0} días', '{0} giorni fa'],
+  '{0} fără dosar': ['{0} sans dossier', '{0} zonder map', '{0} without a folder', '{0} bez folderu', '{0} ohne Ordner', '{0} sin carpeta', '{0} senza cartella'],
+  'Aici sunt doar proiectele care nu sunt în niciun dosar. Cele din dosare le găsești în meniu, la Dosare.': ['Ici, seulement les projets qui ne sont dans aucun dossier. Les autres se trouvent dans le menu, sous Dossiers.', 'Hier staan alleen projecten die in geen enkele map zitten. De andere vind je in het menu, bij Mappen.', 'Only projects that are in no folder are shown here. The others are in the menu, under Folders.', 'Tu są tylko projekty bez folderu. Pozostałe znajdziesz w menu, w Folderach.', 'Hier stehen nur Projekte ohne Ordner. Die anderen findest du im Menü unter Ordner.', 'Aquí solo están los proyectos que no están en ninguna carpeta. Los demás están en el menú, en Carpetas.', 'Qui ci sono solo i progetti senza cartella. Gli altri sono nel menu, in Cartelle.'],
+  'Toate proiectele sunt în dosare.': ['Tous les projets sont dans des dossiers.', 'Alle projecten zitten in mappen.', 'All projects are in folders.', 'Wszystkie projekty są w folderach.', 'Alle Projekte sind in Ordnern.', 'Todos los proyectos están en carpetas.', 'Tutti i progetti sono in cartelle.'],
+  'Proiect în dosar': ['Projet dans le dossier', 'Project in map', 'Project in folder', 'Projekt w folderze', 'Projekt im Ordner', 'Proyecto en la carpeta', 'Progetto nella cartella'],
+  'Redenumește': ['Renommer', 'Hernoemen', 'Rename', 'Zmień nazwę', 'Umbenennen', 'Renombrar', 'Rinomina'],
+  'Opțiuni dosar': ['Options du dossier', 'Mapopties', 'Folder options', 'Opcje folderu', 'Ordneroptionen', 'Opciones de carpeta', 'Opzioni cartella'],
+  '{0} în Drive': ['{0} dans Drive', '{0} in Drive', '{0} in Drive', '{0} na Drive', '{0} in Drive', '{0} en Drive', '{0} su Drive'],
+  'Caută proiect, client, localitate…': ['Chercher projet, client, localité…', 'Zoek project, klant, gemeente…', 'Search project, client, town…', 'Szukaj projektu, klienta, miejscowości…', 'Projekt, Kunde, Ort suchen…', 'Buscar proyecto, cliente, localidad…', 'Cerca progetto, cliente, località…'],
+  'Rezultate pentru „{0}”': ['Résultats pour « {0} »', 'Resultaten voor „{0}”', 'Results for “{0}”', 'Wyniki dla „{0}”', 'Ergebnisse für „{0}“', 'Resultados para «{0}»', 'Risultati per «{0}»'],
+  'Niciun proiect găsit.': ['Aucun projet trouvé.', 'Geen project gevonden.', 'No project found.', 'Nie znaleziono projektu.', 'Kein Projekt gefunden.', 'No se encontró ningún proyecto.', 'Nessun progetto trovato.'],
+  'Temă': ['Thème', 'Thema', 'Theme', 'Motyw', 'Design', 'Tema', 'Tema'],
+  'Echipa apare când e pusă parola de șef sau de administrator și e legat Drive-ul firmei.': ['L’équipe apparaît quand le mot de passe chef ou administrateur est saisi et que le Drive de l’entreprise est relié.', 'Team verschijnt wanneer het wachtwoord van chef of beheerder is ingesteld en de Drive van het bedrijf gekoppeld is.', 'Team appears once the boss or administrator password is set and the company Drive is linked.', 'Zespół pojawia się po wpisaniu hasła szefa lub administratora i połączeniu Drive firmy.', 'Team erscheint, wenn das Chef- oder Administratorpasswort gesetzt und das Firmen-Drive verbunden ist.', 'Equipo aparece cuando se pone la contraseña de jefe o administrador y está vinculado el Drive de la empresa.', 'Team compare quando è impostata la password di capo o amministratore ed è collegato il Drive aziendale.'],
+  'Versiunea {0}': ['Version {0}', 'Versie {0}', 'Version {0}', 'Wersja {0}', 'Version {0}', 'Versión {0}', 'Versione {0}'],
+  'Proiect nou: scrie adresa casei și începi cu planul.': ['Nouveau projet : écrivez l’adresse de la maison et commencez par le plan.', 'Nieuw project: schrijf het adres van het huis en begin met het plan.', 'New project: type the house address and start with the plan.', 'Nowy projekt: wpisz adres domu i zacznij od planu.', 'Neues Projekt: Adresse des Hauses eingeben und mit dem Plan beginnen.', 'Proyecto nuevo: escribe la dirección de la casa y empieza por el plano.', 'Nuovo progetto: scrivi l’indirizzo della casa e inizia dalla pianta.'],
+  'Dosare: pe un proiect apasă ⋯ → Mută în dosar.': ['Dossiers : sur un projet, touchez ⋯ → Déplacer dans un dossier.', 'Mappen: tik op een project op ⋯ → Naar map verplaatsen.', 'Folders: on a project tap ⋯ → Move to folder.', 'Foldery: na projekcie naciśnij ⋯ → Przenieś do folderu.', 'Ordner: bei einem Projekt ⋯ → In Ordner verschieben.', 'Carpetas: en un proyecto pulsa ⋯ → Mover a carpeta.', 'Cartelle: su un progetto tocca ⋯ → Sposta nella cartella.'],
+  '„Doar local” înseamnă că proiectul nu e încă în Drive: apasă Sincronizează.': ['« Local seulement » : le projet n’est pas encore dans Drive ; touchez Synchroniser.', '„Alleen lokaal”: het project staat nog niet in Drive; tik op Synchroniseren.', '“Local only” means the project is not in Drive yet: tap Sync.', '„Tylko lokalnie” – projektu nie ma jeszcze na Drive: naciśnij Synchronizuj.', '„Nur lokal“: Das Projekt ist noch nicht in Drive – Synchronisieren tippen.', '«Solo local»: el proyecto aún no está en Drive; pulsa Sincronizar.', '«Solo locale»: il progetto non è ancora su Drive; tocca Sincronizza.'],
+  'Sincronizează acum': ['Synchroniser maintenant', 'Nu synchroniseren', 'Sync now', 'Synchronizuj teraz', 'Jetzt synchronisieren', 'Sincronizar ahora', 'Sincronizza ora'],
+  'Mai multe': ['Plus', 'Meer', 'More', 'Więcej', 'Mehr', 'Más', 'Altro'],
+  'Niciun proiect încă.': ['Aucun projet pour l’instant.', 'Nog geen projecten.', 'No projects yet.', 'Brak projektów.', 'Noch keine Projekte.', 'Aún no hay proyectos.', 'Nessun progetto.'],
+  'Proiect nou': ['Nouveau projet', 'Nieuw project', 'New project', 'Nowy projekt', 'Neues Projekt', 'Proyecto nuevo', 'Nuovo progetto'],
+  'Actualizare': ['Mise à jour', 'Update', 'Update', 'Aktualizacja', 'Update', 'Actualización', 'Aggiornamento'],
+  'Actualizare disponibilă': ['Mise à jour disponible', 'Update beschikbaar', 'Update available', 'Dostępna aktualizacja', 'Update verfügbar', 'Actualización disponible', 'Aggiornamento disponibile'],
+  'Se descarcă {0}…': ['Téléchargement {0}…', '{0} wordt gedownload…', 'Downloading {0}…', 'Pobieranie {0}…', '{0} wird geladen…', 'Descargando {0}…', 'Download {0}…'],
+  'Versiunea {0} e gata': ['Version {0} prête', 'Versie {0} is klaar', 'Version {0} is ready', 'Wersja {0} gotowa', 'Version {0} ist bereit', 'Versión {0} lista', 'Versione {0} pronta'],
+  'Ai versiunea {0}. Aplicația web se actualizează singură când o redeschizi.': ['Vous avez la version {0}. L’application web se met à jour seule quand vous la rouvrez.', 'Je hebt versie {0}. De webapp werkt zichzelf bij wanneer je ze opnieuw opent.', 'You have version {0}. The web app updates itself when you reopen it.', 'Masz wersję {0}. Aplikacja webowa aktualizuje się sama po ponownym otwarciu.', 'Du hast Version {0}. Die Web-App aktualisiert sich beim erneuten Öffnen selbst.', 'Tienes la versión {0}. La app web se actualiza sola al volver a abrirla.', 'Hai la versione {0}. L’app web si aggiorna da sola quando la riapri.'],
+  'Închide': ['Fermer', 'Sluiten', 'Close', 'Zamknij', 'Schließen', 'Cerrar', 'Chiudi'],
+});
+
+const PCDI = {
+  dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  proj: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  team: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  down: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  work: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  circ: '<path d="M4 20h16M7 20V8M12 20V4M17 20v-9"/>',
+  cloud: '<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 8a4 4 0 0 1 0 10z"/>',
+  warn: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  shx: '<path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m10 10 4 4M14 10l-4 4"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  dots: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+};
+const pcdS = (k, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PCDI[k] + '</svg>';
+const PCD_FC = ['#2f6bff', '#93b4ff', '#5b8cff', '#c7d7ff', '#1f4fd1', '#7c9cff', '#b4c8ff', '#3b5bdb'];   // doar nuanțe de albastru (08.12: „prea multe culori”)
+const PCD_ST = [                                       // etapele: nume, fundal ecuson, text ecuson, culoarea barei, procent
+  ['Plan casă', '#f1f4f9', '#33415a', '#2f6bff', 15],
+  ['Plan electric', '#eef3ff', '#1f4fd1', '#2f6bff', 40],
+  ['Unifilar', '#eef3ff', '#1f4fd1', '#2f6bff', 65],
+  ['Tablou', '#eef3ff', '#1f4fd1', '#2f6bff', 85],
+  ['Predat', '#0f1a2e', '#ffffff', '#0f1a2e', 100]];
+let PCD_PAGE = 'dash', PCD_Q = '', PCD_NEWF = '';
+
+function pcdFColor(f) { if (f === DZ_DONE) return '#64748b'; const L = dzList().filter(x => x !== DZ_DONE), i = L.indexOf(f); return PCD_FC[(i < 0 ? 0 : i) % PCD_FC.length]; }
+function pcdDate(n) { return lsGet('proiect_data:' + n) || (typeof cloudD !== 'undefined' && cloudD[n]) || ''; }
+function pcdInfo(n) {                                  // citește proiectul salvat (fără să-l deschidă)
+  const o = { st: 0, circ: 0, nocirc: 0, local: false, f: dzOf(n), dt: pcdDate(n) };
+  try { const d = JSON.parse(lsGet(lsKey(n)) || 'null'); if (d) {
+    const items = []; (d.plans || []).forEach(p => (p.items || []).forEach(i => items.push(i))); (d[2] || []).forEach(i => items.push(i));
+    const ids = new Set(); let sy = 0;
+    items.forEach(i => { if (i.t === 'sym' && CAT[i.k]) { sy++; const id = (i.id || '').trim(); if (id) ids.add(id); else o.nocirc++; } });
+    o.circ = ids.size;
+    if ((d[1] || []).length) o.st = d.tc && Object.keys(d.tc).length ? 3 : 2; else if (sy) o.st = 1;
+  } } catch (_) {}
+  if (o.f === DZ_DONE) o.st = 4;
+  try { o.local = !!(getQ('cloud_dirty', {})[n]) || !HAS_CLOUD(); } catch (_) {}
+  return o;
+}
+function pcdLoc() { return ({ fr: 'fr-BE', nl: 'nl-BE', en: 'en-GB', pl: 'pl-PL', de: 'de-DE', es: 'es-ES', it: 'it-IT' })[LANG] || 'ro-RO'; }
+function pcdFmtDay(iso) { try { const d = new Date(iso.length <= 10 ? iso + 'T12:00:00' : iso); return d.toLocaleDateString(pcdLoc(), { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (_) { return iso; } }
+function pcdAgo(iso) {
+  if (!iso) return '–'; const d = new Date(iso); if (isNaN(d)) return '–';
+  const a = new Date(); a.setHours(0, 0, 0, 0); const b = new Date(d); b.setHours(0, 0, 0, 0); const days = Math.round((a - b) / 864e5);
+  if (days <= 0) return T('azi, {0}', d.toLocaleTimeString(pcdLoc(), { hour: '2-digit', minute: '2-digit' }));
+  if (days === 1) return T('ieri'); if (days < 7) return T('acum {0} zile', days);
+  return d.toLocaleDateString(pcdLoc(), { day: 'numeric', month: 'short' });
+}
+function pcdLic() {                                    // starea licenței, din vt_lic (prin licInfo)
+  let li = null; try { li = typeof window.licInfo === 'function' ? window.licInfo() : null; } catch (_) {}
+  if (!li) return null;
+  if (!li.exp) return { k: 'ok', days: null, exp: '' };
+  const end = new Date(li.exp + 'T23:59:59'); if (isNaN(end)) return { k: 'ok', days: null, exp: '' };
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const days = Math.round((new Date(li.exp + 'T00:00:00') - t0) / 864e5);
+  return { k: end < new Date() ? 'exp' : days <= 30 ? 'warn' : 'ok', days: Math.max(0, days), exp: li.exp };
+}
+function pcdLicOpen() {                                // fereastra de activare existentă
+  try { if (typeof window.licChange === 'function') window.licChange(); } catch (_) {}
+  const ov = document.getElementById('licov'); if (ov && ov.style.display !== 'flex') { ov.style.display = 'flex'; const c = ov.querySelector('.lcode'); if (c) c.focus(); }
+}
+function pcdLicCard() {
+  const s = pcdLic(); if (!s) return '';
+  if (s.k === 'exp') return '<section class="pcdlic exp"><div class="pcdlh"><span class="pcdli">' + pcdS('shx', 18) + '</span><div><b>' + escH(T('Licența a expirat')) + '</b><small>' + escH(T('pe {0}', pcdFmtDay(s.exp))) + '</small></div></div><p>' + escH(T('Proiectele rămân pe dispozitiv; cere un cod nou ca să lucrezi mai departe.')) + '</p><button type="button" class="pcdlb">' + escH(T('Introdu codul de licență')) + '</button></section>';
+  const pct = s.days == null ? 100 : Math.max(3, Math.min(100, s.days / 365 * 100));
+  const head = s.k === 'warn' ? (s.days === 0 ? T('Expiră azi') : T('Expiră în {0} zile', s.days)) : T('Licență activă');
+  const sub = s.exp ? T('Valabilă până la {0}', pcdFmtDay(s.exp)) : T('Fără dată de expirare');
+  const txt = s.k === 'warn' ? T('Cere codul nou din timp, ca să nu te oprești din lucru.') : s.days == null ? '' : s.days === 1 ? T('Mai este o zi.') : T('Mai sunt {0} zile.', s.days);
+  return '<section class="pcdlic ' + s.k + '"><div class="pcdlh"><span class="pcdli">' + pcdS('shield', 18) + '</span><div><b>' + escH(head) + '</b><small>' + escH(sub) + '</small></div></div>' +
+    (s.days == null ? '' : '<i class="pcdlbar"><u style="width:' + pct.toFixed(1) + '%"></u></i>') + (txt ? '<p>' + escH(txt) + '</p>' : '') +
+    '<button type="button" class="' + (s.k === 'warn' ? 'pcdlb' : 'pcdld') + '">' + escH(s.k === 'warn' ? T('Introdu codul de licență') : T('Detalii licență')) + '</button></section>';
+}
+
+function pcdAside(all, inf) {
+  const L = dzList(), cnt = {}; all.forEach(n => { const f = inf[n].f; if (f) cnt[f] = (cnt[f] || 0) + 1; });
+  const free = all.filter(n => !inf[n].f).length;
+  const it = (k, ic, t, extra, on) => '<button type="button" class="pcdm' + (on ? ' on' : '') + '" data-k="' + escA(k) + '">' + ic + '<span>' + escH(t) + '</span>' + (extra != null ? '<em>' + extra + '</em>' : '') + '</button>';
+  const fv = PCD_PAGE === 'dosar' ? DZ_VIEW : null;
+  return '<div class="pcdlogo"><span class="pcdlt">' + pcdS('bolt', 18) + '</span><div><b>Unifil</b><small>BY VERTECH</small></div></div>' +
+    '<nav class="pcdnav"><small class="pcdsec">' + escH(T('Meniu')) + '</small>' +
+    it('dash', pcdS('dash'), T('Panou de bord'), null, PCD_PAGE === 'dash' && !PCD_Q) + it('proj', pcdS('proj'), T('Proiecte'), free, PCD_PAGE === 'proj' && !PCD_Q) +
+    '<small class="pcdsec">' + escH(T('Dosare')) + '</small>' +
+    L.map(f => '<button type="button" class="pcdm pcdf' + (fv === f && !PCD_Q ? ' on' : '') + '" data-f="' + escA(f) + '"><i class="pcdsq" style="background:' + pcdFColor(f) + '"></i><span data-notr>' + escH(dzLabel(f)) + '</span><em>' + (cnt[f] || 0) + '</em></button>').join('') +
+    it('newf', pcdS('plus'), T('Dosar nou'), null, false) +
+    '<small class="pcdsec">' + escH(T('Altele')) + '</small>' +
+    it('team', pcdS('team'), T('Echipa'), null, false).replace('class="pcdm"', 'class="pcdm' + (typeof teamOn === 'function' && teamOn() ? '' : ' dim') + '"') +
+    it('set', pcdS('gear'), T('Setări'), null, document.body.classList.contains('avopen')) + pcdUpdBtn() + '</nav>' + pcdLicCard();
+}
+
+function pcdHead() {
+  const nm = (typeof usrName === 'function' ? usrName() : '') || '', lg = typeof usrLogo === 'function' ? usrLogo() : '';
+  const av = (typeof pcAvMode === 'function' && pcAvMode() === 'logo' && lg) ? '<img src="' + lg + '" alt="">' : '<span data-notr>' + escH(nm ? usrInit(nm) : '?') + '</span>';
+  let li = null; try { li = window.licInfo && window.licInfo(); } catch (_) {}
+  return '<header class="pcdhd"><label class="pcdq">' + pcdS('search', 16) + '<input type="search" id="pcdq" placeholder="' + escA(T('Caută proiect, client, localitate…')) + '" aria-label="' + escA(T('Caută proiect, client, localitate…')) + '" value="' + escA(PCD_Q) + '"></label>' +
+    '<div class="pcdhr"><button type="button" class="pcdic" data-k="theme" title="' + escA(T('Temă') + ': Auto / Light / Dark') + '" aria-label="' + escA(T('Temă')) + '">' + pcdS('moon', 17) + '</button>' +
+    '<button type="button" class="pcdic pcdlang" data-k="lang" title="' + escA(T('Limba')) + '" aria-haspopup="menu"><span data-notr>' + escH(String(LANG || 'ro').toUpperCase()) + '</span></button>' +
+    '<button type="button" class="pcdusr" data-k="set" aria-haspopup="true" aria-label="' + escA(T('Contul meu')) + '"><i class="pcdav">' + av + '</i><span><b data-notr>' + escH(nm || T('Contul meu')) + '</b><small data-notr>' + escH(li && li.name && li.name !== nm ? li.name : T('Contul meu')) + '</small></span></button></div></header>';
+}
+
+function pcdStageCell(s) { const st = PCD_ST[s]; return '<span class="pcdstg"><i class="pcdbar"><u style="width:' + st[4] + '%;background:' + st[3] + '"></u></i><span>' + escH(T(st[0])) + '</span></span>'; }
+function pcdSync(i) { return '<span class="pcdsy ' + (i.local ? 'loc' : 'drv') + '">' + escH(T(i.local ? 'Doar local' : 'În Drive')) + '</span>'; }
+function pcdFolderTag(f) { return f ? '<span class="pcdft"><i class="pcdsq" style="background:' + pcdFColor(f) + '"></i><span data-notr>' + escH(dzLabel(f)) + '</span></span>' : '<span class="pcdft none">' + escH(T('Fără dosar')) + '</span>'; }
+const PCD_PLAN = '<svg viewBox="0 0 150 96" width="150" height="96" fill="none" stroke="#4a5f85" stroke-width="2.2" aria-hidden="true"><path d="M10 10h130v76H10zM70 10v44H10M100 86V50h40M70 54h30"/><path d="M36 54a12 12 0 0 1 12-12" stroke-width="1.2"/></svg>';
+function pcdCard(n, i) {
+  const st = PCD_ST[i.st], th = lsGet('proiect_thumb:' + n);
+  return '<article class="pcdc' + (n === current ? ' act' : '') + '" data-n="' + escA(n) + '"><div class="pcdth">' + (th ? '<img src="' + th + '" alt="">' : PCD_PLAN) +
+    '<span class="pcdbg" style="background:' + st[1] + ';color:' + st[2] + '">' + escH(T(st[0])) + '</span><button type="button" class="pcddots" aria-label="' + escA(T('Mai multe')) + '">' + pcdS('dots', 16) + '</button></div>' +
+    '<div class="pcdcb"><div class="pcdcn"><b data-notr>' + escH(n) + '</b><small>' + escH(pcdAgo(i.dt)) + '</small></div>' +
+    '<div class="pcdpr"><i class="pcdbar"><u style="width:' + st[4] + '%;background:' + st[3] + '"></u></i><small>' + st[4] + '%</small></div>' +
+    '<div class="pcdcf">' + pcdFolderTag(i.f) + pcdSync(i) + '</div></div></article>';
+}
+function pcdGrid(list, inf, empty) { return list.length ? '<div class="pcdgrid">' + list.map(n => pcdCard(n, inf[n])).join('') + '</div>' : '<div class="pcdempty">' + escH(empty) + '</div>'; }
+function pcdBtns(folder) {
+  return '<div class="pcdbtns"><button type="button" class="pcdpri" data-k="' + (folder ? 'newin' : 'new') + '">' + pcdS('plus', 16) + escH(folder ? T('Proiect în dosar') : T('Proiect nou')) + '</button>' +
+    (folder ? (folder === DZ_DONE ? '' : '<button type="button" class="pcdsec2" data-k="ren">' + escH(T('Redenumește')) + '</button><button type="button" class="pcdround" data-k="fmenu" aria-label="' + escA(T('Opțiuni dosar')) + '">' + pcdS('dots', 16) + '</button>')
+      : '<button type="button" class="pcdsec2" data-k="trik">' + pcdS('down', 16) + escH(T('Importă .trik')) + '</button>') + '</div>';
+}
+
+function pcdDash(all, inf) {
+  const done = all.filter(n => inf[n].st === 4).length, circ = all.reduce((s, n) => s + inf[n].circ, 0), loc = all.filter(n => inf[n].local).length;
+  let cl = false; try { cl = HAS_CLOUD(); } catch (_) {}
+  const card = (k, ic, col, bg, t, v, sub) => '<button type="button" class="pcdst" data-k="' + k + '"><span class="pcdsti" style="background:' + bg + ';color:' + col + '">' + pcdS(ic, 17) + '</span><small>' + escH(t) + '</small><b>' + v + '</b><em>' + escH(sub) + '</em></button>';
+  let day = ''; try { day = new Date().toLocaleDateString(pcdLoc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); day = day.charAt(0).toUpperCase() + day.slice(1); } catch (_) {}
+  // De verificat: verificările existente pe proiectul deschis + simbolurile fără circuit din celelalte
+  const chk = [];
+  if (current && projList.includes(current)) { try { const c = electricChecks().filter(x => x.lv >= 2); if (c.length) chk.push({ n: current, ic: 'warn', col: '#dc2626', bg: '#fdecec', t: T('{0} probleme de verificat', c.length), d: c[0].t, chk: 1 }); } catch (_) {} }
+  all.forEach(n => { if (inf[n].nocirc && inf[n].st < 4) chk.push({ n, ic: 'link', col: '#2f6bff', bg: '#eef3ff', t: T('{0} simboluri fără circuit', inf[n].nocirc) }); });
+  const recent = all.slice().sort((a, b) => String(inf[b].dt).localeCompare(String(inf[a].dt))).slice(0, 6);
+  return '<div class="pcdtitle"><div><small>' + escH(day) + '</small><h1>' + escH(T('Bine ai revenit!')) + '</h1></div>' + pcdBtns('') + '</div>' +
+    '<div class="pcdstats">' + card('work', 'work', '#2f6bff', '#eef3ff', T('Proiecte în lucru'), all.length - done, T('din {0} proiecte', all.length)) +
+    card('done', 'ok', '#2f6bff', '#eef3ff', T('Proiecte predate'), done, T('în dosarul Terminate')) +
+    card('circ', 'circ', '#2f6bff', '#eef3ff', T('Circuite desenate'), circ, T('în toate proiectele')) +
+    card('sync', 'cloud', '#2f6bff', '#eef3ff', T('De sincronizat'), loc, cl ? T('proiecte doar pe acest dispozitiv') : T('Drive nu e conectat')) + '</div>' +
+    '<section class="pcdbox pcdchk"><h2>' + escH(T('De verificat')) + '</h2>' + (chk.length ? '<div class="pcdchl">' + chk.slice(0, 6).map(c => '<button type="button" class="pcdci" data-n="' + escA(c.n) + '"' + (c.chk ? ' data-chk="1"' : '') + '><span class="pcdcii" style="background:' + c.bg + ';color:' + c.col + '">' + pcdS(c.ic, 16) + '</span><span><b>' + escH(c.t) + '</b><small data-notr>' + escH(c.n) + (c.d ? ' · ' + escH(c.d) : '') + '</small></span>' + pcdS('chev', 16) + '</button>').join('') + '</div>'
+      : '<div class="pcdok">' + pcdS('ok', 18) + escH(T('Totul arată bine.')) + '</div>') + '</section>' +
+    '<section class="pcdbox"><div class="pcdbh"><h2>' + escH(T('Proiecte recente')) + '</h2><button type="button" class="pcdlnk" data-k="proj">' + escH(T('Toate proiectele')) + '</button></div>' +
+    (recent.length ? '<div class="pcdtbl" role="table"><div class="pcdtr pcdthr" role="row"><span>' + [T('Proiect'), T('Dosar'), T('Etapă'), T('Modificat'), T('Stare'), ''].map(escH).join('</span><span>') + '</span></div>' +
+      recent.map(n => { const i = inf[n]; return '<div class="pcdtr" role="row" data-n="' + escA(n) + '"><span class="pcdtn" data-notr><i class="pcdini">' + escH(n.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase()) + '</i>' + escH(n) + '</span><span>' + pcdFolderTag(i.f) + '</span><span>' + pcdStageCell(i.st) + '</span><span class="pcdmut">' + escH(pcdAgo(i.dt)) + '</span><span>' + pcdSync(i) + '</span><span><button type="button" class="pcdopen">' + escH(T('Deschide')) + '</button></span></div>'; }).join('') + '</div>'
+      : '<div class="pcdempty">' + escH(T('Niciun proiect încă.')) + '</div>') + '</section>';
+}
+function pcdProj(all, inf) {
+  const free = all.filter(n => !inf[n].f).sort((a, b) => String(inf[b].dt).localeCompare(String(inf[a].dt)));
+  return '<div class="pcdtitle"><div><small class="pcdcrumb"><a data-k="dash">' + escH(T('Panou de bord')) + '</a> / ' + escH(T('Proiecte')) + '</small><h1>' + escH(T('Proiecte')) + ' <em>' + escH(T('{0} fără dosar', free.length)) + '</em></h1></div>' + pcdBtns('') + '</div>' +
+    '<div class="pcdinfo">' + pcdS('info', 16) + escH(T('Aici sunt doar proiectele care nu sunt în niciun dosar. Cele din dosare le găsești în meniu, la Dosare.')) + '</div>' +
+    pcdGrid(free, inf, all.length ? T('Toate proiectele sunt în dosare.') : T('Niciun proiect încă.'));
+}
+function pcdFolder(all, inf) {
+  const f = DZ_VIEW, ns = all.filter(n => inf[n].f === f).sort((a, b) => String(inf[b].dt).localeCompare(String(inf[a].dt))), dr = ns.filter(n => !inf[n].local).length;
+  const cnt = ns.length === 1 ? T('1 proiect') : T('{0} proiecte', ns.length);
+  return '<div class="pcdtitle"><div><small class="pcdcrumb"><a data-k="dash">' + escH(T('Panou de bord')) + '</a> / ' + escH(T('Dosare')) + ' / <span data-notr>' + escH(dzLabel(f)) + '</span></small><h1><span class="pcdfi" style="color:' + pcdFColor(f) + '">' + pcdS('folder', 18) + '</span><span data-notr>' + escH(dzLabel(f)) + '</span></h1></div>' + pcdBtns(f) + '</div>' +
+    '<div class="pcdmeta"><b>' + escH(cnt) + '</b>' + (ns.length ? ' · ' + escH(T('{0} în Drive', dr)) : '') + '</div>' +
+    pcdGrid(ns, inf, T('Dosarul e gol. Mută aici proiecte din ⋯ → Mută în dosar.'));
+}
+function pcdSearch(all, inf) {
+  const q = PCD_Q.toLowerCase(), ns = all.filter(n => n.toLowerCase().includes(q) || String(inf[n].f).toLowerCase().includes(q));
+  return '<div class="pcdtitle"><div><h1>' + escH(T('Rezultate pentru „{0}”', PCD_Q)) + '</h1></div></div>' + pcdGrid(ns, inf, T('Niciun proiect găsit.'));
+}
+
+function pcdRender() {
+  const home = document.getElementById('home'); if (!home) return;
+  let r = document.getElementById('pcd');
+  if (!r) { r = document.createElement('div'); r.id = 'pcd'; home.insertBefore(r, home.firstChild); }
+  if (PCD_PAGE === 'dosar' && (!DZ_VIEW || !dzList().includes(DZ_VIEW))) PCD_PAGE = 'dash';
+  const all = projList.slice(), inf = {}; all.forEach(n => inf[n] = pcdInfo(n));
+  const foc = document.activeElement && document.activeElement.id === 'pcdq', ss = foc ? document.activeElement.selectionStart : 0;
+  const main = PCD_Q ? pcdSearch(all, inf) : PCD_PAGE === 'proj' ? pcdProj(all, inf) : PCD_PAGE === 'dosar' ? pcdFolder(all, inf) : pcdDash(all, inf);
+  const sc = (r.querySelector('.pcdmain') || {}).scrollTop || 0;
+  r.innerHTML = '<aside class="pcdside">' + pcdAside(all, inf) + '</aside><main class="pcdmain" data-p="' + (PCD_Q ? 'q' : PCD_PAGE) + '">' + pcdHead() + main + '</main>';
+  const m = r.querySelector('.pcdmain'); if (m && sc) m.scrollTop = sc;
+  if (foc) { const q = r.querySelector('#pcdq'); q.focus(); try { q.setSelectionRange(ss, ss); } catch (_) {} }
+  pcdWire(r);
+  try { trRefresh(); } catch (_) {}
+}
+function pcdGo(p, f) { PCD_PAGE = p; PCD_Q = ''; if (p === 'dosar') DZ_VIEW = f; else DZ_VIEW = ''; pcdRender(); const m = document.querySelector('#pcd .pcdmain'); if (m) m.scrollTop = 0; }
+function pcdLangMenu(b) {
+  let m = document.getElementById('pcdlm'); if (m) return m.remove();
+  const sel = document.getElementById('hlang'); if (!sel) return;
+  m = document.createElement('div'); m.id = 'pcdlm'; m.setAttribute('role', 'menu');
+  [...sel.options].forEach(o => { const x = document.createElement('button'); x.type = 'button'; x.setAttribute('role', 'menuitem'); x.dataset.notr = ''; x.textContent = o.textContent; if (o.value === sel.value) x.className = 'on';
+    x.onclick = () => { m.remove(); if (o.value !== sel.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } }; m.appendChild(x); });
+  document.getElementById('home').appendChild(m); const rc = b.getBoundingClientRect(); m.style.top = (rc.bottom + 6) + 'px'; m.style.left = Math.max(12, rc.right - 190) + 'px';
+}
+function pcdSettings() { const a = document.getElementById('havatar'); if (a) a.click(); }
+function pcdWire(r) {
+  const q = r.querySelector('#pcdq'); if (q) q.oninput = () => { PCD_Q = q.value.trim(); pcdRender(); };
+  r.querySelectorAll('[data-k]').forEach(b => b.onclick = e => {
+    const k = b.dataset.k; e.stopPropagation();
+    if (k === 'dash' || k === 'proj') return pcdGo(k);
+    if (k === 'newf') return dzNew(v => { renderHome(); pcdGo('dosar', v); });
+    if (k === 'team') return (typeof teamOn === 'function' && teamOn()) ? teamDlg() : alert(T('Echipa apare când e pusă parola de șef sau de administrator și e legat Drive-ul firmei.'));
+    if (k === 'set') return pcdSettings();
+    if (k === 'upd') return pcdUpdClick();
+    if (k === 'theme') { toggleDark(); return; }
+    if (k === 'lang') return pcdLangMenu(b);
+    if (k === 'new') return newProject();
+    if (k === 'newin') { PCD_NEWF = { f: DZ_VIEW, before: projList.slice() }; return newProject(); }
+    if (k === 'trik') return importTrik();
+    if (k === 'ren') return dzRename(DZ_VIEW);
+    if (k === 'fmenu') { const f = DZ_VIEW; let m = document.getElementById('cmenu'); if (m) m.remove(); m = document.createElement('div'); m.id = 'cmenu';
+      const d = document.createElement('div'); d.innerHTML = dzI('del', '#b42318', 17) + escH(T('Șterge dosarul')); d.style.cssText = 'display:flex;align-items:center;gap:8px;color:#b42318'; d.onclick = ev => { ev.stopPropagation(); m.remove(); dzDelete(f); }; m.appendChild(d);
+      document.body.appendChild(m); const rc = b.getBoundingClientRect(); m.style.top = (rc.bottom + 6) + 'px'; m.style.left = Math.max(8, rc.right - 200) + 'px'; return; }
+    if (k === 'work' || k === 'circ') return pcdGo('proj');
+    if (k === 'done') return pcdGo('dosar', DZ_DONE);
+    if (k === 'sync') { let cl = false; try { cl = HAS_CLOUD(); } catch (_) {} return cl ? syncAllNow() : cloudDlg(); }
+  });
+  r.querySelectorAll('.pcdf').forEach(b => b.onclick = () => pcdGo('dosar', b.dataset.f));
+  r.querySelectorAll('.pcdlic .pcdlb').forEach(b => b.onclick = pcdLicOpen);
+  r.querySelectorAll('.pcdlic .pcdld').forEach(b => b.onclick = e => { e.stopPropagation(); pcdSettings(); });
+  r.querySelectorAll('.pcdc').forEach(c => { c.onclick = () => openProject(c.dataset.n); c.querySelector('.pcddots').onclick = ev => { ev.stopPropagation(); showCMenu(ev, c.dataset.n); }; });
+  r.querySelectorAll('.pcdtr[data-n]').forEach(t => t.onclick = () => openProject(t.dataset.n));
+  r.querySelectorAll('.pcdci').forEach(b => b.onclick = () => { const n = b.dataset.n, chk = b.dataset.chk; if (n !== current || document.getElementById('home').style.display !== 'none') openProject(n); if (chk) setTimeout(() => { try { checksDlg(); } catch (_) {} }, 120); });
+}
+
+/* „Actualizare” (în locul lui „Ajutor”): pulsează când există o versiune nouă; click = fereastra de actualizare existentă sau „Caută actualizări” */
+let PCD_UPD = null;                                     // { st: 'av' | 'dl' | 'ok', v, box: argumentele ferestrei de actualizare }
+function pcdUpdBtn() {
+  const u = PCD_UPD, on = !!u, sub = !u ? 'v' + verStr(APP_BUILD) : u.st === 'dl' ? T('Se descarcă {0}…', u.v) : u.st === 'ok' ? T('Versiunea {0} e gata', u.v) : T('Actualizare disponibilă');
+  return '<button type="button" class="pcdm pcdupd' + (on ? ' pulse' : '') + '" data-k="upd" title="' + escA(on ? sub : T('Caută actualizări')) + '">' + pcdS('down') + '<span>' + escH(T('Actualizare')) + '</span><em data-notr>' + escH(on && u.st !== 'dl' ? (u.v ? 'v' + u.v : '') : on ? '…' : 'v' + verStr(APP_BUILD)) + '</em></button>';
+}
+function pcdUpdSet(o) { PCD_UPD = o; if (document.getElementById('pcd')) pcdRender(); }
+function pcdUpdClick() {
+  const u = PCD_UPD;
+  if (u && u.box) return showUpdateBox.apply(null, u.box);
+  if (NATIVE || window.trikkerElectron) return checkUpdate(true);
+  alert(T('Ai versiunea {0}. Aplicația web se actualizează singură când o redeschizi.', verStr(APP_BUILD)));
+}
+const pcdUB0 = showUpdateBox;
+showUpdateBox = function (title) {
+  const a = [...arguments];
+  if (/Versiune nouă/.test(title)) { const m = /versiunea ([\d.]+)\./.exec(String(a[1] || '').split('apărut')[1] || ''); pcdUpdSet({ st: 'av', v: m ? m[1] : '', box: a }); }
+  else if (/Actualizare gata/.test(title)) { const m = /Versiunea ([\d.]+)/.exec(String(a[1] || '')); pcdUpdSet({ st: 'ok', v: m ? m[1] : '', box: a }); }
+  return pcdUB0.apply(this, a);
+};
+try { if (window.trikkerElectron && window.trikkerElectron.onUpdate) window.trikkerElectron.onUpdate(d => { if (d.state === 'available' && !(PCD_UPD && PCD_UPD.box)) pcdUpdSet({ st: 'dl', v: d.version || '' }); }); } catch (_) {}
+
+const pcd0 = renderHome;
+renderHome = function () {
+  const r = pcd0.apply(this, arguments);
+  try {
+    const on = document.body.classList.contains('pchome');
+    document.body.classList.toggle('pcd', on);
+    if (on) pcdRender(); else { const x = document.getElementById('pcd'); if (x) x.remove(); }
+  } catch (e) { console.warn('pcd', e); }
+  return r;
+};
+const pcdHide0 = hideHome;
+hideHome = function () {
+  const m = document.getElementById('pcdlm'); if (m) m.remove();
+  const nf = PCD_NEWF; PCD_NEWF = '';                 // „+ Proiect în dosar”: proiectul abia creat intră în dosar (ca la Mută în dosar)
+  if (nf && current && !nf.before.includes(current)) { try { dzSet(current, nf.f); } catch (_) {} }
+  return pcdHide0.apply(this, arguments);
+};
+document.addEventListener('pointerdown', e => { const m = document.getElementById('pcdlm'); if (m && !e.target.closest('#pcdlm, .pcdlang')) m.remove(); }, true);
 </script>
 <script type="text/plain" id="vtB">
 /* ---------- Licență: codul se activează o dată (online), apoi merge și fără internet până la reconfirmare ---------- */
