@@ -1678,6 +1678,13 @@ body.pcd #home { background: #eef1f6; }
 #pcd .pcdupd.pulse:hover { box-shadow: inset 0 0 0 1px #fff, inset 0 0 22px rgba(147,180,255,.75); background: rgba(47,107,255,.28); }
 @keyframes pcdpulse { 0% { inset: 0; opacity: .95; } 100% { inset: -9px; opacity: 0; border-radius: 18px; } }
 @media (prefers-reduced-motion: reduce) { #pcd .pcdupd.pulse::after { animation: none; inset: -4px; opacity: .6; } }
+/* grosimea pereților */
+.wtrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+.wtrow button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 8px; border: 1px solid #dbe2ec; border-radius: 12px; background: #fff; cursor: pointer; font-size: 13px; color: #33415a; }
+.wtrow button i { display: block; width: 70%; background: #0f1a2e; border-radius: 1px; }
+.wtrow button.on { border-color: #2f6bff; box-shadow: 0 0 0 3px rgba(47,107,255,.15); color: #1f4fd1; font-weight: 600; }
+.wtsl { display: flex !important; align-items: center; gap: 10px; font-size: 13px; color: #5a6780; }
+.wtsl input { flex: 1; } .wtsl b { min-width: 30px; text-align: right; color: #0f1a2e; }
 </style>
 </head>
 <body>
@@ -2214,6 +2221,7 @@ function fillLine(c, l, x, y, i, n, it) {
   ftx(c, 'txt', it, l, x, y);
 }
 
+const wallW = () => { const v = typeof PD !== 'undefined' && PD ? +PD.wt : 0; return v > 0 ? v : 4; };   // grosimea pereților pe plan (în proiect, PD.wt; implicit 4)
 function drawItem(c, it) {
   style(c);
   if (it.t === 'link') {
@@ -2225,7 +2233,7 @@ function drawItem(c, it) {
   }
   if (it.t === 'group') { it.items.forEach(i => drawItem(c, i)); return; }
   if (it.t === 'line') {
-    const thick = it.k === 'wall' ? 4 : it.k === 'u_bus' ? 3.5 : 1.2;   // barele de cupru groase, ca la Trikker
+    const thick = it.k === 'wall' ? wallW() : it.k === 'u_bus' ? 3.5 : 1.2;   // barele de cupru groase, ca la Trikker
     c.lineWidth = thick; c.lineCap = it.k === 'wall' ? 'square' : 'butt';
     let X1 = it.x1, X2 = it.x2;
     if (it.k === 'u_bus' && it.y1 === it.y2 && /^[GTR]\|.*\|bus$/.test(it.gk || '')) {   // barele de grup ies puțin în stânga și în dreapta, dar rămâne mereu loc liber față de bara vecină
@@ -3177,7 +3185,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 225;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 226;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3237,7 +3245,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'c0b0163761fd';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'd3d59010f79d';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -8719,7 +8727,7 @@ function wallSegsAll() {                         // pereții ca bucăți drepte 
 const warcDraw0 = drawItem;
 drawItem = function (c, it) {
   if (it && it.t === 'line' && it.k === 'wall' && it.bw) {
-    style(c); c.save(); c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round';
+    style(c); c.save(); c.lineWidth = wallW(); c.lineCap = 'round'; c.lineJoin = 'round';
     const P = arcPts(it, 48); c.beginPath(); c.moveTo(P[0].x, P[0].y); for (let i = 1; i < P.length; i++) c.lineTo(P[i].x, P[i].y); c.stroke(); c.restore(); return;
   }
   return warcDraw0.apply(this, arguments);
@@ -9930,6 +9938,36 @@ hideHome = function () {
   return pcdHide0.apply(this, arguments);
 };
 document.addEventListener('pointerdown', e => { const m = document.getElementById('pcdlm'); if (m && !e.target.closest('#pcdlm, .pcdlang')) m.remove(); }, true);
+/* ===== Plan casă: grosimea pereților se alege (ca în Trikker), pentru tot proiectul; se vede pe ecran și în PDF (08.12) ===== */
+Object.assign(TT, {
+  'Pereți': ['Murs', 'Muren', 'Walls', 'Ściany', 'Wände', 'Paredes', 'Pareti'],
+  'Grosimea pereților': ['Épaisseur des murs', 'Muurdikte', 'Wall thickness', 'Grubość ścian', 'Wandstärke', 'Grosor de las paredes', 'Spessore delle pareti'],
+  'Subțire': ['Fin', 'Dun', 'Thin', 'Cienka', 'Dünn', 'Fino', 'Sottile'],
+  'Gros': ['Épais', 'Dik', 'Thick', 'Gruba', 'Dick', 'Grueso', 'Spesso'],
+  'Se aplică la toți pereții din acest proiect, pe ecran și în PDF.': ['S’applique à tous les murs de ce projet, à l’écran et dans le PDF.', 'Geldt voor alle muren van dit project, op het scherm en in de PDF.', 'Applies to all walls in this project, on screen and in the PDF.', 'Dotyczy wszystkich ścian w tym projekcie, na ekranie i w PDF.', 'Gilt für alle Wände dieses Projekts, auf dem Bildschirm und im PDF.', 'Se aplica a todas las paredes de este proyecto, en pantalla y en el PDF.', 'Vale per tutte le pareti di questo progetto, a schermo e nel PDF.'],
+  'implicit': ['par défaut', 'standaard', 'default', 'domyślnie', 'Standard', 'predeterminado', 'predefinito'],
+});
+const WT_OPT = [1, 1.5, 2, 3, 4, 6];
+function wtDlg() {
+  const cur = wallW(), prev = cur;
+  const o = dlg(escH(T('Grosimea pereților')), '<div class="wtrow">' + WT_OPT.map(v => '<button type="button" data-v="' + v + '"' + (v === cur ? ' class="on"' : '') + '><i style="height:' + Math.max(1, v * 1.5) + 'px"></i><span data-notr>' + String(v).replace('.', ',') + (v === 4 ? ' · ' + escH(T('implicit')) : '') + '</span></button>').join('') + '</div>' +
+    '<label class="wtsl"><span>' + escH(T('Subțire')) + '</span><input type="range" class="wtr" min="0.5" max="8" step="0.5" value="' + cur + '"><span>' + escH(T('Gros')) + '</span><b class="wtv" data-notr>' + String(cur).replace('.', ',') + '</b></label>' +
+    '<small>' + escH(T('Se aplică la toți pereții din acest proiect, pe ecran și în PDF.')) + '</small>', () => { if (wallW() !== prev) { try { thumbSoon(); } catch (_) {} } });
+  const set = v => { v = Math.max(.5, Math.min(8, +v || 4)); PD.wt = v === 4 ? undefined : v; if (PD.wt === undefined) delete PD.wt; o.querySelector('.wtr').value = v; o.querySelector('.wtv').textContent = String(v).replace('.', ','); o.querySelectorAll('.wtrow button').forEach(b => b.classList.toggle('on', +b.dataset.v === v)); redraw(); save(); };
+  o.querySelectorAll('.wtrow button').forEach(b => b.onclick = () => set(b.dataset.v));
+  o.querySelector('.wtr').oninput = e => set(e.target.value);
+  o.querySelector('.dc').onclick = () => { if (prev === 4) delete PD.wt; else PD.wt = prev; redraw(); save(); o.remove(); };
+}
+const wtDock0 = buildDock;
+buildDock = function () {
+  const r = wtDock0.apply(this, arguments);
+  if (currentPage !== 2 || typeof PM === 'undefined' || PM !== 'casa') return r;
+  const d = document.getElementById('dock'), after = d && (d.querySelector('.dk[data-k="ptxt"]') || d.querySelector('.dk[data-k="struct"]')); if (!after || d.querySelector('.dk[data-k="pwt"]')) return r;
+  const b = document.createElement('button'); b.className = 'dk'; b.dataset.k = 'pwt'; b.title = T('Grosimea pereților'); b.setAttribute('aria-label', T('Grosimea pereților'));
+  b.innerHTML = '<b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16" stroke-width="1.2"/><path d="M4 12h16" stroke-width="2.4"/><path d="M4 18h16" stroke-width="4"/></svg></b>' + escH(T('Pereți'));
+  b.onclick = () => { closePanel(); wtDlg(); };
+  after.after(b); return r;
+};
 </script>
 <script type="text/plain" id="vtB">
 /* ---------- Licență: codul se activează o dată (online), apoi merge și fără internet până la reconfirmare ---------- */
