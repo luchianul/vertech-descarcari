@@ -3195,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 231;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 232;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '99ddc5d5b645';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '12f94603a142';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -3898,15 +3898,16 @@ function tabModel() {
   const uk = b => { let k = b, n = 1; while (main.some(m => m.k === k)) k = b + (++n); return k; };
   if (BT && BT.line) BT.line.forEach(e => { if (e.k !== 'dev') return; const t = e.app || ''; main.push({ k:uk(e.d), txt:t, p:tabParse(t), lbl:e.d === 'brk' ? 'Disjunctor general' : e.d === 'lim' ? 'Limitator' : e.d === 'sect' ? 'Separator' : 'Diferențial general' }); });
   else ['brk', 'sect', 'lim', 'diff'].forEach(k => { const it = pages[1].find(i => i.gk === 'pre_' + k) || (k === 'diff' ? pages[1].find(i => i.gk === 'R|300|dif') : null); if (k === 'lim' ? !it : !startOpts[k]) return; if (k === 'diff' && BT && typeof bt300 === 'function' && bt300()) return; const t = (it && it.txt) || (startOpts.t && startOpts.t[k]) || (k === 'brk' ? '4P - 25A' : k === 'sect' ? '4P - 40A|Separator' : '4P - C 40A|Δ300mA - 10kA|' + DEF_BRAND + ''); main.push({ k, txt: t, p: tabParse(t), lbl: k === 'brk' ? 'Disjunctor general' : k === 'lim' ? 'Limitator' : k === 'sect' ? 'Separator' : 'Diferențial general' }); });
+  const mainDif = new Set();                      // diferențialele care sunt „generalul” (în serie); un 300 mA pus pe bară (ex. generalul din TD2) rămâne aparat de tablou
   if (BT && typeof tpWalk === 'function') {         // tabloul pregătit: 300 mA și limitatoarele din arbore apar și aici
-    let r3 = null, n = 0; const ch = BT.chain || [];
+    let r3 = null, n = 0; const ch = BT.chain || []; ch.forEach(e => { if (e.d === 'diff') mainDif.add(e); });
     ch.forEach(e => { if (e.d === 'lim') { n++; main.push({ k:n > 1 ? 'lim' + n : 'lim', txt:e.app || '', p:tabParse(e.app || ''), lbl:'Limitator' }); } else if (e.d === 'diff') { r3 = r3 || e; main.push({ k:main.some(m => m.k === 'diff') ? 'diff' + main.length : 'diff', txt:e.app || '', p:tabParse(e.app || ''), lbl:'Diferențial general' }); } });
-    if (!r3) { tpWalk(e => { if (!r3 && e.d === 'diff' && /300\s*mA/i.test(e.app || '')) r3 = e; }); if (r3) main.push({ k:uk('diff'), txt:r3.app, p:tabParse(r3.app), lbl:'Diferențial general' }); }
+    if (!r3) { tpWalk(e => { if (!r3 && e.d === 'diff' && /300\s*mA/i.test(e.app || '')) r3 = e; }); if (r3) { mainDif.add(r3); main.push({ k:uk('diff'), txt:r3.app, p:tabParse(r3.app), lbl:'Diferențial general' }); } }
     tpWalk(e => { if (e.d === 'lim') { n++; main.push({ k:uk('lim'), txt:e.app || '', p:tabParse(e.app || ''), lbl:'Limitator' }); } });
   }
   const groups = d.names.map(g => { const gi = g ? find('G|' + g + '|dif') : null, app = g ? ((gi && gi.txt) || (gc[g] && gc[g].app) || gdef) : ''; return { g, app, p: tabParse(app), list: d.groups[g].map(circ) }; });
   if (BT && typeof tpWalk === 'function') tpWalk(e => {   // diferențial pregătit, încă fără nimic pe el: apare și în tablou (rezervă)
-    if (e.d !== 'diff' || /300\s*mA/i.test(e.app || '') || groups.some(G => G.g === e.g)) return;
+    if (e.d !== 'diff' || mainDif.has(e) || groups.some(G => G.g === e.g)) return;
     groups.push({ g:e.g, app:e.app || gdef, p:tabParse(e.app || gdef), list:[] });
   });
   if (BT && typeof tpWalk === 'function') {        // rândurile în ordinea din tabloul pregătit
