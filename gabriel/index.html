@@ -1687,6 +1687,14 @@ body.pcd #home { background: #eef1f6; }
 .wtsl input { flex: 1; } .wtsl b { min-width: 30px; text-align: right; color: #0f1a2e; }
 .wtrow button small { font-size: 10.5px; color: #8a96ab; margin-top: -4px; }
 .wttk { font-size: 12px; color: #5a6780; text-align: right; margin: -2px 0 6px; }
+/* 08.12 – pagina Setări pe PC: casetele din meniul bulinei, așezate ca pagină */
+body.pcd.pcdset #ndaside { display: block !important; position: fixed; width: auto; max-height: none; z-index: 60; padding: 2px 6px 24px; margin: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0; overflow-y: auto; columns: 380px 3; column-gap: 18px; scrollbar-width: thin; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body.pcd.pcdset #ndaside > section { break-inside: avoid; margin: 0 0 18px !important; border-radius: 20px !important; box-shadow: 0 1px 2px rgba(15,26,46,.05), 0 4px 10px rgba(15,26,46,.05), 0 14px 32px rgba(15,26,46,.08) !important; border-color: transparent !important; }
+body.pcd.pcdset #ndaside > section:not(.ndusr) { background: #fff; padding: 16px 18px; }
+body.pcd.pcdset #ndaside > .ndtip { display: none !important; }
+body.pcd.pcdset #ndaside .pcdsh { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #0f1a2e; }
+body.pcd.pcdset #ndaside .pcset { display: flex; flex-direction: column; }
+body.pcd.pcdset #ndaside > .ndusr { background: #0f1a2e !important; }
 </style>
 </head>
 <body>
@@ -3187,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 228;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 229;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3247,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '83b8682e8467';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '00e9de5ca890';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -9687,6 +9695,7 @@ Object.assign(TT, {
   'Se descarcă {0}…': ['Téléchargement {0}…', '{0} wordt gedownload…', 'Downloading {0}…', 'Pobieranie {0}…', '{0} wird geladen…', 'Descargando {0}…', 'Download {0}…'],
   'Versiunea {0} e gata': ['Version {0} prête', 'Versie {0} is klaar', 'Version {0} is ready', 'Wersja {0} gotowa', 'Version {0} ist bereit', 'Versión {0} lista', 'Versione {0} pronta'],
   'Ai versiunea {0}. Aplicația web se actualizează singură când o redeschizi.': ['Vous avez la version {0}. L’application web se met à jour seule quand vous la rouvrez.', 'Je hebt versie {0}. De webapp werkt zichzelf bij wanneer je ze opnieuw opent.', 'You have version {0}. The web app updates itself when you reopen it.', 'Masz wersję {0}. Aplikacja webowa aktualizuje się sama po ponownym otwarciu.', 'Du hast Version {0}. Die Web-App aktualisiert sich beim erneuten Öffnen selbst.', 'Tienes la versión {0}. La app web se actualiza sola al volver a abrirla.', 'Hai la versione {0}. L’app web si aggiorna da sola quando la riapri.'],
+  'Setări generale': ['Réglages généraux', 'Algemene instellingen', 'General settings', 'Ustawienia ogólne', 'Allgemeine Einstellungen', 'Ajustes generales', 'Impostazioni generali'],
   'Închide': ['Fermer', 'Sluiten', 'Close', 'Zamknij', 'Schließen', 'Cerrar', 'Chiudi'],
 });
 
@@ -9785,7 +9794,7 @@ function pcdAside(all, inf) {
     it('newf', pcdS('plus'), T('Dosar nou'), null, false) +
     '<small class="pcdsec">' + escH(T('Altele')) + '</small>' +
     it('team', pcdS('team'), T('Echipa'), null, false).replace('class="pcdm"', 'class="pcdm' + (typeof teamOn === 'function' && teamOn() ? '' : ' dim') + '"') +
-    it('set', pcdS('gear'), T('Setări'), null, document.body.classList.contains('avopen')) + pcdUpdBtn() + '</nav>' + pcdLicCard();
+    it('set', pcdS('gear'), T('Setări'), null, PCD_PAGE === 'set' && !PCD_Q) + pcdUpdBtn() + '</nav>' + pcdLicCard();
 }
 
 function pcdHead() {
@@ -9864,12 +9873,13 @@ function pcdRender() {
   if (PCD_PAGE === 'dosar' && (!DZ_VIEW || !dzList().includes(DZ_VIEW))) PCD_PAGE = 'dash';
   const all = projList.slice(), inf = {}; all.forEach(n => inf[n] = pcdInfo(n));
   const foc = document.activeElement && document.activeElement.id === 'pcdq', ss = foc ? document.activeElement.selectionStart : 0;
-  const main = PCD_Q ? pcdSearch(all, inf) : PCD_PAGE === 'proj' ? pcdProj(all, inf) : PCD_PAGE === 'dosar' ? pcdFolder(all, inf) : pcdDash(all, inf);
+  const main = PCD_Q ? pcdSearch(all, inf) : PCD_PAGE === 'proj' ? pcdProj(all, inf) : PCD_PAGE === 'dosar' ? pcdFolder(all, inf) : PCD_PAGE === 'set' ? pcdSetPage() : pcdDash(all, inf);
   const sc = (r.querySelector('.pcdmain') || {}).scrollTop || 0;
   r.innerHTML = '<aside class="pcdside">' + pcdAside(all, inf) + '</aside><main class="pcdmain" data-p="' + (PCD_Q ? 'q' : PCD_PAGE) + '">' + pcdHead() + main + '</main>';
   const m = r.querySelector('.pcdmain'); if (m && sc) m.scrollTop = sc;
   if (foc) { const q = r.querySelector('#pcdq'); q.focus(); try { q.setSelectionRange(ss, ss); } catch (_) {} }
   pcdWire(r);
+  pcdSetPlace();
   try { trRefresh(); } catch (_) {}
 }
 function pcdGo(p, f) { PCD_PAGE = p; PCD_Q = ''; if (p === 'dosar') DZ_VIEW = f; else DZ_VIEW = ''; pcdRender(); const m = document.querySelector('#pcd .pcdmain'); if (m) m.scrollTop = 0; }
@@ -9881,7 +9891,7 @@ function pcdLangMenu(b) {
     x.onclick = () => { m.remove(); if (o.value !== sel.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } }; m.appendChild(x); });
   document.getElementById('home').appendChild(m); const rc = b.getBoundingClientRect(); m.style.top = (rc.bottom + 6) + 'px'; m.style.left = Math.max(12, rc.right - 190) + 'px';
 }
-function pcdSettings() { const a = document.getElementById('havatar'); if (a) a.click(); }
+function pcdSettings() { pcdGo('set'); }   // 08.12: Setări e o pagină, nu meniul care se deschidea la bulină
 function pcdWire(r) {
   const q = r.querySelector('#pcdq'); if (q) q.oninput = () => { PCD_Q = q.value.trim(); pcdRender(); };
   r.querySelectorAll('[data-k]').forEach(b => b.onclick = e => {
@@ -9934,18 +9944,38 @@ showUpdateBox = function (title) {
 };
 try { if (window.trikkerElectron && window.trikkerElectron.onUpdate) window.trikkerElectron.onUpdate(d => { if (d.state === 'available' && !(PCD_UPD && PCD_UPD.box)) pcdUpdSet({ st: 'dl', v: d.version || '' }); }); } catch (_) {}
 
+/* ---- pagina Setări: aceleași casete ca în meniul bulinei (cont, licență, limbă, culoare, Drive, ce se vede, siguranță), așezate ca o pagină ---- */
+function pcdSetPage() {
+  return '<div class="pcdtitle"><div><small class="pcdcrumb"><a data-k="dash">' + escH(T('Panou de bord')) + '</a> / ' + escH(T('Setări')) + '</small><h1>' + escH(T('Setări')) + '</h1></div></div><div class="pcdsetph"></div>';
+}
+function pcdSetPlace() {                               // #ndaside rămâne unde e (îl umplu celelalte module); doar îl așezăm peste locul paginii
+  const on = document.body.classList.contains('pcd') && PCD_PAGE === 'set' && !PCD_Q && document.getElementById('home').style.display !== 'none';
+  document.body.classList.toggle('pcdset', on);
+  const a = document.getElementById('ndaside'); if (!a) return;
+  if (!on) { a.style.top = a.style.left = a.style.right = a.style.bottom = ''; return; }
+  document.body.classList.remove('avopen');
+  const ph = document.querySelector('#pcd .pcdsetph'), m = document.querySelector('#pcd .pcdmain'); if (!ph || !m) return;
+  const r = ph.getBoundingClientRect(), rm = m.getBoundingClientRect();
+  a.style.top = Math.round(r.top) + 'px'; a.style.left = Math.round(rm.left + 14) + 'px'; a.style.right = Math.round(innerWidth - rm.right + 22) + 'px'; a.style.bottom = '16px';
+  const ps = a.querySelector('.pcset'); if (ps && !ps.querySelector('.pcdsh')) ps.insertAdjacentHTML('afterbegin', '<h3 class="pcdsh">' + escH(T('Setări generale')) + '</h3>');
+}
+addEventListener('resize', () => { try { if (document.body.classList.contains('pcdset')) pcdSetPlace(); } catch (_) {} });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pcdset') && !document.querySelector('#ov, .dlg, #updbox')) pcdGo('dash'); });
+
 const pcd0 = renderHome;
 renderHome = function () {
   const r = pcd0.apply(this, arguments);
   try {
     const on = document.body.classList.contains('pchome');
     document.body.classList.toggle('pcd', on);
-    if (on) pcdRender(); else { const x = document.getElementById('pcd'); if (x) x.remove(); }
+    if (on) { pcdRender(); const av = document.getElementById('havatar'); if (av) av.onclick = e => { e.stopPropagation(); pcdGo('set'); }; }
+    else { const x = document.getElementById('pcd'); if (x) x.remove(); document.body.classList.remove('pcdset'); }
   } catch (e) { console.warn('pcd', e); }
   return r;
 };
 const pcdHide0 = hideHome;
 hideHome = function () {
+  document.body.classList.remove('pcdset');
   const m = document.getElementById('pcdlm'); if (m) m.remove();
   const nf = PCD_NEWF; PCD_NEWF = '';                 // „+ Proiect în dosar”: proiectul abia creat intră în dosar (ca la Mută în dosar)
   if (nf && current && !nf.before.includes(current)) { try { dzSet(current, nf.f); } catch (_) {} }
