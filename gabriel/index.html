@@ -2241,7 +2241,8 @@ function drawItem(c, it) {
     if (it.pl) plSymbol(c, it);
     if (it.txt || it.pl || it.cl) { style(c, 1); lineText(c, it); }
   } else if (it.t === 'text') {
-    c.font = (it.nb ? '' : 'bold ') + (it.sz || 14) + 'px Arial';
+    if (currentPage === 2) { c.font = (it.nb ? '400 ' : '500 ') + (it.sz || 14) + 'px "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif'; c.fillStyle = '#28364a'; }   // plan casă: numele camerelor subțiri, ca în planurile de arhitect (08.12)
+    else c.font = (it.nb ? '' : 'bold ') + (it.sz || 14) + 'px Arial';
     if (it.a) { c.save(); c.translate(it.x, it.y); c.rotate(it.a * Math.PI / 2); ftx(c, 'free', it, it.txt, 0, 0); c.restore(); } else ftx(c, 'free', it, it.txt, it.x, it.y);
   } else if (it.t === 'note') { drawNote(c, it);
   } else if (it.t === 'sym') {
@@ -2605,13 +2606,21 @@ function zoomBy(f) { const w = document.getElementById('canvas-wrap'), cx = (w.s
 function zoomFit() { const w = document.getElementById('canvas-wrap'); setZoom(Math.min((w.clientWidth - 60) / LW(), (w.clientHeight - 60) / LH(), 2)); w.scrollLeft = cv.offsetLeft - (w.clientWidth - LW() * zoom) / 2; w.scrollTop = cv.offsetTop - (w.clientHeight - LH() * zoom) / 2; }   // pagina întreagă, pe mijlocul ecranului
 window.addEventListener('resize', () => setTimeout(() => { try { applyZoom(); } catch (_) {} }, 80));
 
+/* rotița mouse-ului: zoom lin exact sub mouse (ca la planul colegului, 08.12); Shift + rotița = derulare stânga-dreapta */
+let wzF = 1, wzX = 0, wzY = 0, wzRaf = 0;
 document.getElementById('canvas-wrap').addEventListener('wheel', e => {
-  if (!e.ctrlKey) return;                    // rotița simplă derulează pagina ca până acum
+  if (e.shiftKey && !e.ctrlKey) return;              // Shift + rotița derulează pe orizontală, ca înainte
   e.preventDefault();
-  const w = e.currentTarget, r = w.getBoundingClientRect();
-  const cx = (w.scrollLeft + e.clientX - r.left - cv.offsetLeft) / zoom, cy = (w.scrollTop + e.clientY - r.top - cv.offsetTop) / zoom;
-  setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
-  w.scrollLeft = cx * zoom + cv.offsetLeft - (e.clientX - r.left); w.scrollTop = cy * zoom + cv.offsetTop - (e.clientY - r.top);
+  const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+  wzF *= Math.exp(-dy * (e.ctrlKey ? .006 : .0015)); wzX = e.clientX; wzY = e.clientY;   // touchpad: ciupitul vine cu ctrlKey și pași mici
+  if (wzRaf) return;
+  wzRaf = requestAnimationFrame(() => {
+    wzRaf = 0; const f = wzF; wzF = 1; if (Math.abs(f - 1) < 1e-4) return;
+    const w = document.getElementById('canvas-wrap'), r = w.getBoundingClientRect();
+    const cx = (w.scrollLeft + wzX - r.left - cv.offsetLeft) / zoom, cy = (w.scrollTop + wzY - r.top - cv.offsetTop) / zoom;
+    setZoom(zoom * f);
+    w.scrollLeft = cx * zoom + cv.offsetLeft - (wzX - r.left); w.scrollTop = cy * zoom + cv.offsetTop - (wzY - r.top);
+  });
 }, { passive: false });
 /* ---------- Simbol selectat pe plan: mânere direct pe el (mută, rotește, întoarce, mărește, editează, șterge) ---------- */
 const isWall = it => !!it && it.t === 'line' && it.k === 'wall';
@@ -3168,7 +3177,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 224;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 225;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3228,7 +3237,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'f43c6a7d5797';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'c0b0163761fd';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
