@@ -3195,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 232;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 233;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '12f94603a142';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'f889e5feb987';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -3902,7 +3902,7 @@ function tabModel() {
   if (BT && typeof tpWalk === 'function') {         // tabloul pregătit: 300 mA și limitatoarele din arbore apar și aici
     let r3 = null, n = 0; const ch = BT.chain || []; ch.forEach(e => { if (e.d === 'diff') mainDif.add(e); });
     ch.forEach(e => { if (e.d === 'lim') { n++; main.push({ k:n > 1 ? 'lim' + n : 'lim', txt:e.app || '', p:tabParse(e.app || ''), lbl:'Limitator' }); } else if (e.d === 'diff') { r3 = r3 || e; main.push({ k:main.some(m => m.k === 'diff') ? 'diff' + main.length : 'diff', txt:e.app || '', p:tabParse(e.app || ''), lbl:'Diferențial general' }); } });
-    if (!r3) { tpWalk(e => { if (!r3 && e.d === 'diff' && /300\s*mA/i.test(e.app || '')) r3 = e; }); if (r3) { mainDif.add(r3); main.push({ k:uk('diff'), txt:r3.app, p:tabParse(r3.app), lbl:'Diferențial general' }); } }
+    if (!r3 && !main.some(m => /^diff/.test(m.k))) { tpWalk(e => {   /* un 300 mA de pe bară devine „general” doar dacă nu există deja unul (altfel e generalul unui alt cufăr, ex. TD2) */ if (!r3 && e.d === 'diff' && /300\s*mA/i.test(e.app || '')) r3 = e; }); if (r3) { mainDif.add(r3); main.push({ k:uk('diff'), txt:r3.app, p:tabParse(r3.app), lbl:'Diferențial general' }); } }
     tpWalk(e => { if (e.d === 'lim') { n++; main.push({ k:uk('lim'), txt:e.app || '', p:tabParse(e.app || ''), lbl:'Limitator' }); } });
   }
   const groups = d.names.map(g => { const gi = g ? find('G|' + g + '|dif') : null, app = g ? ((gi && gi.txt) || (gc[g] && gc[g].app) || gdef) : ''; return { g, app, p: tabParse(app), list: d.groups[g].map(circ) }; });
@@ -6774,11 +6774,12 @@ function tpLoc(target) { let r = null; tpWalk((el, a, i, p) => { if (el === targ
 function tpLeaf(id) { let r = null; tpWalk(el => { if (!r && !el.d && el.c === id) r = el; if (!r && el.d === 'feeder' && el.c === id) r = el; }); return r; }
 function tpSync() {                                // tabloul (pagina Tablou) vede grupurile după diferențialul cel mai apropiat
   tpWalk((el, a, i, p) => { el._p = p; });
+  const hasMain = (BT.line || []).some(e => e.k === 'dev' && e.d === 'diff');   // intrarea are deja diferențialul general (în serie, după contor)
   tpWalk(el => {
     if (el.d && el.d !== 'feeder') return;
     let q = el._p; while (q && q.d !== 'diff') q = q._p;
     const c = circCfg[el.c] = circCfg[el.c] || {};
-    if (q && !/300\s*mA/i.test(q.app || '')) { c.grp = tpName(q); gc[c.grp] = { app:q.app }; } else delete c.grp;
+    if (q && (!/300\s*mA/i.test(q.app || '') || hasMain)) { c.grp = tpName(q); gc[c.grp] = { app:q.app }; } else delete c.grp;   // un 300 mA pe bară, când există deja generalul (ex. generalul din TD2), își ține circuitele
     delete c.dir;
     if (el.d === 'feeder') { c.feeder = true; c.spare = true; }
   });
@@ -9632,7 +9633,11 @@ showHome = function () { try { const tb = document.getElementById('tablou'); if 
     const J = ls.get('unifil-et-lucrari') || { cur: id, list: [] }; if (!Array.isArray(J.list)) J.list = [];
     let job = J.list.find(x => x.id === id);
     const old = {}; if (job) (job.rows || []).forEach(r => (r.items || []).forEach(it => { if (it.k) old[it.k] = it; }));
-    const R = rows.map((r, i) => ({ name: T('Rând') + ' ' + (i + 1), items: r.map(k => { const d = D[k], L = lab(d), o = L.t + '|' + L.s, p = old[k];
+    /* etichetele urmează cufărul real: fără disjunctorul de dinainte de contor; pe fiecare cufăr șinele de sus în jos și aparatele de la stânga la dreapta, cum le vezi (și când cufărul începe din dreapta sau de jos) */
+    const BX = typeof tabBoxes === 'function' ? tabBoxes() : [{}], multi = BX.length > 1, VR = [];
+    BX.forEach((B, bi) => { const c = B.c || 'tl', mine = rows.map(r => r.filter(k => k !== 'M:brk')).filter((r, i) => r.length && (typeof tabRowBox === 'function' ? tabRowBox(rows[i]) : 0) === bi);
+      (c[0] === 'b' ? mine.slice().reverse() : mine).forEach((r, j) => VR.push({ name: (multi ? (B.n || 'TD' + (bi + 1)) + ' · ' : '') + T('Rând') + ' ' + (j + 1), r: c[1] === 'r' ? r.slice().reverse() : r })); });
+    const R = VR.map(({ name, r }) => ({ name, items: r.map(k => { const d = D[k], L = lab(d), o = L.t + '|' + L.s, p = old[k];
       const edited = p && p.o != null && (p.t + '|' + p.s) !== p.o;
       return { t: edited ? p.t : L.t, s: edited ? p.s : L.s, m: d.mods || 1, k, o }; }) }));
     if (!job) { job = { id, name, upd: Date.now(), rows: R }; J.list.unshift(job); } else { job.rows = R; job.name = job.name || name; job.upd = Date.now(); }
