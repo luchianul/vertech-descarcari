@@ -3185,7 +3185,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 226;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 227;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3245,7 +3245,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'd3d59010f79d';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'f6821cec1051';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -8931,9 +8931,11 @@ function symSheetShell(it, title, body, okTxt) {
   return o;
 }
 let symTipOpen = false, symTab = null;
+let symTabIt = null;
 function symSheet(it) {
   if (!it || !pages[2].includes(it)) return;
   const el = IDSYM.includes(it.k), vars = el ? [] : symVariants(it.k), isS = QTY.includes(it.k), isL = CAT[it.k] === 'l', isW = CAT[it.k] === 'w';
+  if (it !== symTabIt) { symTabIt = it; const c0 = SYMCAT.find(c => c[1].includes(it.k)); if (c0) symTab = c0[0]; }   // la deschidere: fila după simbol (priză → Prize, întrerupător → Întrerupătoare), nu ultima folosită
   if (!symTab || !SYMCAT.some(c => c[0] === symTab)) symTab = (SYMCAT.find(c => c[1].includes(it.k)) || SYMCAT[0])[0];
   const hasTip = el || vars.length > 1, grid = el ? (SYMCAT.find(c => c[0] === symTab) || SYMCAT[0])[1].filter(k => S[k]) : vars;
   let h = '<div class="grp">';
@@ -8958,9 +8960,14 @@ function symSheet(it) {
   const tip = q('[data-x="tip"]'); if (tip) tip.onclick = () => { symTipOpen = !symTipOpen; symSheet(it); };
   o.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { symTab = b.dataset.tab; symSheet(it); });
   o.querySelectorAll('.gridk [data-k]').forEach(b => b.onclick = () => {
-    const k = b.dataset.k; if (k === it.k) return; it.k = k;
+    const k = b.dataset.k; if (k === it.k) return; const k0 = it.k; it.k = k;
     if (!QTY.includes(k) && CAT[k] !== 'l') delete it.q; if (CAT[k] !== 'w') delete it.hw; if (k !== 'lp_spot') delete it.trafo;
-    if (WALLMOUNT[k]) { const an = it.a || 0; wallMount(it, { x: it.x - Math.sin(an) * 20, y: it.y + Math.cos(an) * 20 }); }
+    if (WALLMOUNT[k]) {                            // rămâne pe același perete, de aceeași parte (înainte: punctul de probă trecea de perete și simbolul sărea)
+      const an = it.a || 0, d = Math.max(2, ((WALLMOUNT[k0] || [0, 20])[1]) - 6);
+      if (!WALLMOUNT[k0] || (WALLMOUNT[k0][0] === WALLMOUNT[k][0] && WALLMOUNT[k0][1] === WALLMOUNT[k][1])) { if (!WALLMOUNT[k0]) wallMount(it, { x: it.x - Math.sin(an) * d, y: it.y + Math.cos(an) * d }); }
+      else { const w = WALLMOUNT[k0], ux = Math.cos(an), uy = Math.sin(an), nx = Math.sin(an), ny = -Math.cos(an), qx = it.x - nx * w[1] + ux * w[0], qy = it.y - ny * w[1] + uy * w[0], m = WALLMOUNT[k];
+        it.x = qx + nx * m[1] - ux * m[0]; it.y = qy + ny * m[1] - uy * m[0]; }
+    }
     save(); re();
   });
   const lb = q('[data-x="lbl"]'); lb.oninput = () => { const v = lb.value.trim(); if (v) it.lbl = v; else delete it.lbl; redraw(); };
