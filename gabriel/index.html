@@ -3195,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 229;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 231;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '00e9de5ca890';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '99ddc5d5b645';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -3936,19 +3936,27 @@ function tabRows(M, D, RM) {                       // rândurile: automat din un
     if (/^M:sect/.test(k)) { seen.add(k); const ri = rows.findIndex(r => r.some(x => /^M:diff/.test(x))); if (ri >= 0) rows[ri].splice(rows[ri].findIndex(x => /^M:diff/.test(x)), 0, k); else if (rows.length) rows[0].unshift(k); else rows.push([k]); return; }   // separatorul: între contor și 300 mA
     const last = rows[rows.length - 1], u = last ? last.reduce((s, x) => s + D[x].mods, 0) : 0; if (last && u + D[k].mods <= RM) last.push(k); else rows.push([k]); });
   for (let i = 0; i < rows.length; i++) { let u = 0, cut = -1; rows[i].forEach((k, j) => { u += D[k].mods; if (u > RM && cut < 0 && j > 0) cut = j; }); if (cut > 0) { const rest = rows[i].splice(cut); rows.splice(i + 1, 0, rest); } }
-  return rows.filter(r => r.length);
+  rows = rows.filter(r => r.length);
+  if (tabBoxes().length > 1 || tabCfg.kbox) {        // mai multe cufere: rândurile fiecărui cufăr la rând (TD1, apoi TD2…), aparatele noi intră în cufărul rândului lor
+    const kb = tabKB(), nb = tabCfg.newBox;
+    rows.forEach(r => { const has = r.some(k => kb[k] !== undefined); if (!has && nb !== undefined && nb !== null) { r.forEach(k => { kb[k] = nb; }); delete tabCfg.newBox; } });
+    const bx = rows.map(tabRowBox); rows.forEach((r, i) => r.forEach(k => { kb[k] = bx[i]; }));
+    rows = rows.map((r, i) => ({ r, b: bx[i], i })).sort((a, b) => a.b - b.b || a.i - b.i).map(o => o.r);
+  }
+  return rows;
 }
 function tabSvg(sel) {                            // tabloul ca în realitate: șine rotunjite, aparate albe, eticheta galbenă jos (ca în proba „Tablou”)
   const M = tabModel(), D = tabDevs(M), RM = Math.max(8, Math.min(48, +tabCfg.rm || 12)), MW = 34, X0 = 74, ROWH = 186, e = escH;
   const rows0 = tabRows(M, D, RM), PRE = rows0.flat().filter(k => k === 'M:brk'), rows = rows0.map(r => r.filter(k => k !== 'M:brk')).filter(r => r.length);   // disjunctorul general (înainte de contor) stă deasupra tabloului
-  const OY = PRE.length ? 196 : 0, TOP = 78 + OY, bw = RM * MW, RX = X0 - 54, RW = bw + 54 + 70, W = RX + RW + 20, geo = [], parts = [];
-  const half = Math.floor(bw / 2);                 // sus: barele de nul și pământ (neschimbate)
-  parts.push('<g transform="translate(0,' + OY + ')">');
-  parts.push('<rect x="' + (X0 - 8) + '" y="22" width="' + (bw + 16) + '" height="30" rx="3" fill="#dfe6ee" stroke="#9aa7b4"/>');
-  parts.push('<rect x="' + X0 + '" y="26" width="' + (half - 6) + '" height="22" fill="#4aa3e8" stroke="#1f6fd0"/><rect x="' + (X0 + half) + '" y="26" width="' + (bw - half) + '" height="22" fill="#d9e44a" stroke="#6b8f1f"/>');
-  for (let i = 0; i < Math.floor((half - 6) / 16); i++) parts.push('<circle cx="' + (X0 + 10 + i * 16) + '" cy="37" r="4" fill="#fff" stroke="#1f6fd0"/>');
-  for (let i = 0; i < Math.floor((bw - half) / 16); i++) parts.push('<circle cx="' + (X0 + half + 10 + i * 16) + '" cy="37" r="4" fill="#fff" stroke="#3b7d1f"/>');
-  parts.push('<text x="' + (X0 + 4) + '" y="18" font-size="11" fill="#1f6fd0" font-weight="bold">N (nul)</text><text x="' + (X0 + half + 4) + '" y="18" font-size="11" fill="#3b7d1f" font-weight="bold">PE (pământ)</text></g>');
+  const OY = PRE.length ? 264 : 0, TOP = 78 + OY, bw = RM * MW, RX = X0 - 54, RW = bw + 54 + 70, W = RX + RW + 20, geo = [], parts = [];
+  const half = Math.floor(bw / 2);
+  const BARS = (() => { const P = [];
+    P.push('<rect x="' + (X0 - 8) + '" y="22" width="' + (bw + 16) + '" height="30" rx="3" fill="#dfe6ee" stroke="#9aa7b4"/>');
+    P.push('<rect x="' + X0 + '" y="26" width="' + (half - 6) + '" height="22" fill="#4aa3e8" stroke="#1f6fd0"/><rect x="' + (X0 + half) + '" y="26" width="' + (bw - half) + '" height="22" fill="#d9e44a" stroke="#6b8f1f"/>');
+    for (let i = 0; i < Math.floor((half - 6) / 16); i++) P.push('<circle cx="' + (X0 + 10 + i * 16) + '" cy="37" r="4" fill="#fff" stroke="#1f6fd0"/>');
+    for (let i = 0; i < Math.floor((bw - half) / 16); i++) P.push('<circle cx="' + (X0 + half + 10 + i * 16) + '" cy="37" r="4" fill="#fff" stroke="#3b7d1f"/>');
+    P.push('<text x="' + (X0 + 4) + '" y="18" font-size="11" fill="#1f6fd0" font-weight="bold">N (nul)</text><text x="' + (X0 + half + 4) + '" y="18" font-size="11" fill="#3b7d1f" font-weight="bold">PE (pământ)</text>');
+    return P.join(''); })();
   let CNT = {}, PTS = {}; try { CNT = cufarData().cnt; PTS = typeof uniPts === 'function' ? uniPts() : {}; } catch (_) {}
   const ptsN = id => PTS[id] !== undefined ? PTS[id] : (CNT[id] || 0);
   const two = (a, b, x, y, fs) => '<text x="' + x + '" y="' + y + '" font-size="' + fs + '" font-weight="bold" text-anchor="middle" fill="#14304f">' + e(a) + '</text>' + (b ? '<text x="' + x + '" y="' + (y + fs + 1) + '" font-size="' + fs + '" font-weight="bold" text-anchor="middle" fill="#14304f">' + e(b) + '</text>' : '');
@@ -3968,28 +3976,49 @@ function tabSvg(sel) {                            // tabloul ca în realitate: �
     if (on) s += '<rect x="' + (x - 2) + '" y="' + (y0 - 2) + '" width="' + (w + 4) + '" height="' + (h + 4) + '" rx="4" fill="none" stroke="#e8590c" stroke-width="3"/>';
     return s + '</g>';
   };
-  if (PRE.length) {                                // cutia separată, deasupra: ca în realitate, înainte de contor
-    const d = D['M:brk'], w = d.mods * MW, bx = RX + RW / 2 - (w + 48) / 2, BW = w + 48;
-    parts.push('<rect x="' + bx + '" y="8" width="' + BW + '" height="176" rx="10" fill="#efe3e6" stroke="#c9b3b8" stroke-width="2"/><text x="' + (bx + BW / 2) + '" y="28" font-size="11" font-weight="bold" fill="#6b4a52" text-anchor="middle">' + e(T('Înainte de contor')) + '</text>');
+  if (PRE.length) {                                // cutia separată, deasupra: ca în realitate, înainte de contor; apoi contorul
+    const d = D['M:brk'], w = d.mods * MW, bx = RX + RW / 2 - (w + 48) / 2, BW = w + 48, cx = bx + BW / 2;
+    parts.push('<rect x="' + bx + '" y="8" width="' + BW + '" height="176" rx="10" fill="#efe3e6" stroke="#c9b3b8" stroke-width="2"/><text x="' + cx + '" y="28" font-size="11" font-weight="bold" fill="#6b4a52" text-anchor="middle">' + e(T('Înainte de contor')) + '</text>');
     parts.push(dev(d, bx + 24, 40));
-    parts.push('<line x1="' + (bx + BW / 2) + '" y1="184" x2="' + (bx + BW / 2) + '" y2="' + (OY + 4) + '" stroke="#8a949e" stroke-width="3"/>');
+    parts.push('<line x1="' + cx + '" y1="184" x2="' + cx + '" y2="' + (OY + 4) + '" stroke="#8a949e" stroke-width="3"/><rect x="' + (cx - 40) + '" y="204" width="80" height="40" rx="8" fill="#fff" stroke="#8a949e" stroke-width="2"/><text x="' + cx + '" y="229" font-size="14" font-weight="bold" fill="#14304f" text-anchor="middle">kWh</text>');
   }
-  rows.forEach((r, ri) => {
-    const y0 = TOP + ri * ROWH, my = y0 + 30; let x = X0; const g = { y: y0, items: [] };
-    const used = r.reduce((s, k) => s + D[k].mods, 0), left = RM - used;
-    parts.push('<rect x="' + RX + '" y="' + y0 + '" width="' + RW + '" height="' + (ROWH - 16) + '" rx="10" fill="#e6eaf0"/>');
-    parts.push('<rect x="' + (X0 - 4) + '" y="' + (my + 50) + '" width="' + (RW - 54) + '" height="10" rx="2" fill="#aeb7c2"/>');   /* șina DIN */
-    parts.push('<text x="' + X0 + '" y="' + (y0 + 18) + '" font-size="11.5" fill="' + (left <= 0 ? '#9a4b00' : '#4f5d70') + '"' + (left <= 0 ? ' font-weight="bold"' : '') + '>' + used + ' / ' + RM + ' module' + (left <= 0 ? ' – plin' : '') + '</text>');
-    r.forEach(k => { const d = D[k]; parts.push(dev(d, x, my)); g.items.push({ key: k, x, w: d.mods * MW }); x += d.mods * MW; });
-    if (left > 0) parts.push('<g data-add="' + ri + '" data-noprint="1" style="cursor:pointer"><rect x="' + (x + 10) + '" y="' + (my + 33) + '" width="44" height="44" rx="10" fill="#e6eaf0" stroke="#e8590c" stroke-width="2" stroke-dasharray="5 3"/><text x="' + (x + 32) + '" y="' + (my + 63) + '" font-size="24" font-weight="bold" fill="#e8590c" text-anchor="middle">+</text></g>');   /* ＋ la capătul șinei */
-    parts.push('<g data-row="' + ri + '" data-noprint="1" style="cursor:grab;touch-action:none"><rect x="' + (RX + 6) + '" y="' + (my + 42) + '" width="28" height="44" rx="8" fill="#d3dae4"/>' + [0, 1, 2].map(j => '<circle cx="' + (RX + 16) + '" cy="' + (my + 54 + j * 10) + '" r="2.2" fill="#4f5d70"/><circle cx="' + (RX + 24) + '" cy="' + (my + 54 + j * 10) + '" r="2.2" fill="#4f5d70"/>').join('') + '</g>');   /* ⠿ mută șina */
-    geo.push(g);
+  /* cuferele (TD1, TD2…): fiecare cu barele lui și colțul din care începe; rândurile sunt în ordinea logică (primul = lângă colț) */
+  const BX = tabBoxes(), rb = rows.map(tabRowBox), bg = [], boxGeo = []; let yb = OY;
+  BX.forEach((B, bi) => {
+    const idx = rows.map((r, i) => i).filter(i => rb[i] === bi), cor = B.c || 'tl', bot = cor[0] === 'b', flip = cor[1] === 'r', n = idx.length;
+    const y0b = yb, RT = yb + 118 + (bot ? 84 : 0);
+    parts.push('<g transform="translate(0,' + (yb + 40) + ')">' + BARS + '</g>');
+    parts.push('<g data-bxname="' + bi + '" style="cursor:pointer"><text x="' + (RX + 8) + '" y="' + (yb + 34) + '" font-size="19" font-weight="bold" fill="#14304f">' + e(B.n || 'TD' + (bi + 1)) + '<tspan data-noprint="1" fill="#8a96ab"> ✎</tspan></text></g>');
+    const CX = RX + RW - 8 - (BX.length > 1 ? 44 : 0);
+    parts.push('<text x="' + (CX - 4 * 38 - 10) + '" y="' + (yb + 32) + '" font-size="12" fill="#4f5d70" text-anchor="end" data-noprint="1">' + e(T('Începe din')) + '</text>');
+    ['tl', 'tr', 'bl', 'br'].forEach((c, j) => { const x = CX - (4 - j) * 38, on = c === cor, dx = c[1] === 'r' ? 22 : 8, dy = c[0] === 'b' ? 22 : 8;
+      parts.push('<g data-bxc="' + bi + ':' + c + '" data-noprint="1" style="cursor:pointer"><title>' + e(T({ tl: 'Stânga sus', tr: 'Dreapta sus', bl: 'Stânga jos', br: 'Dreapta jos' }[c])) + '</title><rect x="' + x + '" y="' + (yb + 12) + '" width="32" height="30" rx="7" fill="' + (on ? '#2f6bff' : '#eef1f5') + '" stroke="' + (on ? '#2f6bff' : '#b9c4d2') + '"/><rect x="' + (x + 6) + '" y="' + (yb + 17) + '" width="20" height="20" rx="3" fill="none" stroke="' + (on ? '#fff' : '#8a96ab') + '" stroke-width="1.5"/><circle cx="' + (x + dx + 2) + '" cy="' + (yb + 13 + dy) + '" r="3.6" fill="' + (on ? '#fff' : '#e8590c') + '"/></g>'); });
+    if (BX.length > 1) parts.push('<g data-bxdel="' + bi + '" data-noprint="1" style="cursor:pointer"><title>' + e(T('Șterge cufărul')) + '</title><rect x="' + (RX + RW - 40) + '" y="' + (yb + 12) + '" width="32" height="30" rx="7" fill="#fdecea" stroke="#f3b8b2"/><text x="' + (RX + RW - 24) + '" y="' + (yb + 33) + '" font-size="16" font-weight="bold" fill="#b42318" text-anchor="middle">✕</text></g>');
+    idx.forEach((ri, j) => {
+      const r = rows[ri], y0 = RT + (bot ? n - 1 - j : j) * ROWH, my = y0 + 30; const g = { y: y0, items: [], box: bi, flip };
+      const used = r.reduce((s2, k) => s2 + D[k].mods, 0), left = RM - used;
+      parts.push('<rect x="' + RX + '" y="' + y0 + '" width="' + RW + '" height="' + (ROWH - 16) + '" rx="10" fill="#e6eaf0"/>');
+      parts.push('<rect x="' + (X0 - 4) + '" y="' + (my + 50) + '" width="' + (RW - 54) + '" height="10" rx="2" fill="#aeb7c2"/>');   /* șina DIN */
+      parts.push('<text x="' + (flip ? X0 + bw : X0) + '" y="' + (y0 + 18) + '" font-size="11.5" text-anchor="' + (flip ? 'end' : 'start') + '" fill="' + (left <= 0 ? '#9a4b00' : '#4f5d70') + '"' + (left <= 0 ? ' font-weight="bold"' : '') + '>' + used + ' / ' + RM + ' module' + (left <= 0 ? ' – plin' : '') + '</text>');
+      let x = flip ? X0 + bw : X0;
+      r.forEach(k => { const d = D[k], w = d.mods * MW; if (flip) x -= w; parts.push(dev(d, x, my)); g.items.push({ key: k, x, w }); if (!flip) x += w; });
+      const ax = flip ? x - 54 : x + 10;
+      if (left > 0) parts.push('<g data-add="' + ri + '" data-noprint="1" style="cursor:pointer"><rect x="' + ax + '" y="' + (my + 33) + '" width="44" height="44" rx="10" fill="#e6eaf0" stroke="#e8590c" stroke-width="2" stroke-dasharray="5 3"/><text x="' + (ax + 22) + '" y="' + (my + 63) + '" font-size="24" font-weight="bold" fill="#e8590c" text-anchor="middle">+</text></g>');   /* ＋ la capătul șinei */
+      parts.push('<g data-row="' + ri + '" data-noprint="1" style="cursor:grab;touch-action:none"><rect x="' + (RX + 6) + '" y="' + (my + 42) + '" width="28" height="44" rx="8" fill="#d3dae4"/>' + [0, 1, 2].map(q => '<circle cx="' + (RX + 16) + '" cy="' + (my + 54 + q * 10) + '" r="2.2" fill="#4f5d70"/><circle cx="' + (RX + 24) + '" cy="' + (my + 54 + q * 10) + '" r="2.2" fill="#4f5d70"/>').join('') + '</g>');   /* ⠿ mută șina */
+      geo[ri] = g;
+    });
+    const ny = bot ? yb + 118 : RT + n * ROWH;
+    parts.push('<g data-newrow="' + bi + '" data-noprint="1" style="cursor:pointer"><rect x="' + RX + '" y="' + ny + '" width="' + RW + '" height="64" rx="10" fill="#eef1f5" stroke="#e8590c" stroke-width="1.5" stroke-dasharray="6 4"/><text x="' + (RX + RW / 2) + '" y="' + (ny + 30) + '" font-size="14" font-weight="bold" fill="#c2410c" text-anchor="middle">＋ ' + e(T('Șină nouă')) + '</text><text x="' + (RX + RW / 2) + '" y="' + (ny + 48) + '" font-size="11" fill="#4f5d70" text-anchor="middle">' + e(T('apasă ca să adaugi un aparat, sau trage aici un aparat')) + '</text></g>');
+    const y1b = RT + n * ROWH + (bot ? 0 : 84);
+    bg.push('<rect x="4" y="' + (y0b + 4) + '" width="' + (W - 8) + '" height="' + (y1b - y0b - 4) + '" rx="16" fill="#d5dbe3" stroke="#c3cbd6" stroke-width="2"/>');
+    boxGeo.push({ y0: y0b, y1: y1b, bot });
+    yb = y1b;
+    if (bi < BX.length - 1) { const cx = RX + RW / 2; parts.push('<line x1="' + cx + '" y1="' + yb + '" x2="' + cx + '" y2="' + (yb + 64) + '" stroke="#8a949e" stroke-width="3"/><text x="' + (cx + 12) + '" y="' + (yb + 37) + '" font-size="12" fill="#4f5d70">' + e(T('cablu')) + ' ' + e((BX[bi].n || 'TD' + (bi + 1)) + ' → ' + (BX[bi + 1].n || 'TD' + (bi + 2))) + '</text>'); yb += 64; }
   });
-  const ny = TOP + rows.length * ROWH;
-  parts.push('<g data-newrow="' + rows.length + '" data-noprint="1" style="cursor:pointer"><rect x="' + RX + '" y="' + ny + '" width="' + RW + '" height="64" rx="10" fill="#eef1f5" stroke="#e8590c" stroke-width="1.5" stroke-dasharray="6 4"/><text x="' + (RX + RW / 2) + '" y="' + (ny + 30) + '" font-size="14" font-weight="bold" fill="#c2410c" text-anchor="middle">＋ Șină nouă</text><text x="' + (RX + RW / 2) + '" y="' + (ny + 48) + '" font-size="11" fill="#4f5d70" text-anchor="middle">apasă ca să adaugi un aparat, sau trage aici un aparat</text></g>');
-  const H = ny + 84;
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="Inter,Arial,Helvetica,sans-serif"><rect x="4" y="' + (OY + 4) + '" width="' + (W - 8) + '" height="' + (H - 8 - OY) + '" rx="16" fill="#d5dbe3" stroke="#c3cbd6" stroke-width="2"/>' + parts.join('') + '</svg>';
-  return { svg, W, H, M, D, rows, geo, RM, MW, X0, TOP, ROWH };
+  parts.push('<g data-newbox="1" data-noprint="1" style="cursor:pointer"><rect x="' + RX + '" y="' + (yb + 14) + '" width="' + RW + '" height="52" rx="12" fill="#fff" stroke="#2f6bff" stroke-width="1.5" stroke-dasharray="6 4"/><text x="' + (RX + RW / 2) + '" y="' + (yb + 46) + '" font-size="15" font-weight="bold" fill="#1f4fd1" text-anchor="middle">＋ ' + e(T('Cufăr nou')) + ' (TD' + (BX.length + 1) + ')</text></g>');
+  const H = yb + 84;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="Inter,Arial,Helvetica,sans-serif">' + bg.join('') + parts.join('') + '</svg>';
+  return { svg, W, H, M, D, rows, geo, RM, MW, X0, TOP, ROWH, boxGeo };
 }
 function tabInfo(r, key) {
   const d = r.D[key]; if (!d) return '';
@@ -4020,13 +4049,39 @@ function tabEdit(key) {                            // salvează ce ai scris în 
   }
   save(); tabDraw();
 }
-function tabDrop(r, key, px, py) {                 // pune aparatul în rândul și locul unde l-ai lăsat
-  const rows = r.rows.map(x => x.slice()).map(x => x.filter(k => k !== key));
-  let ri = Math.floor((py - r.TOP) / r.ROWH); if (ri < 0) ri = 0;
-  if (ri >= rows.length) { rows.push([key]); }
-  else { const row = rows[ri], g = r.geo[ri]; let idx = 0; row.forEach(k => { const it = g.items.find(i => i.key === k); if (it && it.x + it.w / 2 < px) idx++; });
-    const used = row.reduce((s, k) => s + r.D[k].mods, 0); if (used + r.D[key].mods > r.RM) return false; row.splice(idx, 0, key); }
+function tabDrop(r, key, px, py) {                 // pune aparatul în rândul și locul unde l-ai lăsat (în orice cufăr; rândurile pot curge din dreapta)
+  const rows = r.rows.map(x => x.slice()).map(x => x.filter(k => k !== key)), kb = tabKB();
+  let ri = r.geo.findIndex(g => g && py >= g.y && py < g.y + r.ROWH);
+  if (ri < 0) { let bi = (r.boxGeo || []).findIndex(b => py >= b.y0 && py < b.y1); if (bi < 0) bi = (r.boxGeo || [1]).length - 1;
+    let at = rows.length; rows.forEach((x, i) => { if (tabRowBox(r.rows[i]) === bi) at = i + 1; }); if (at > rows.length) at = rows.length;
+    rows.splice(at, 0, [key]); kb[key] = bi; }
+  else { const row = rows[ri], g = r.geo[ri]; let idx = 0; row.forEach(k => { const it = g.items.find(i => i.key === k); if (it && (g.flip ? it.x + it.w / 2 > px : it.x + it.w / 2 < px)) idx++; });
+    const used = row.reduce((s, k) => s + r.D[k].mods, 0); if (used + r.D[key].mods > r.RM) return false; row.splice(idx, 0, key); kb[key] = g.box || 0; }
   tabCfg.rows = rows.filter(x => x.length); save(); return true;
+}
+function tabRowDrop(r, from, py) {                 // ⠿ șina trasă: în alt loc al aceluiași cufăr sau în alt cufăr
+  const rows = r.rows.map(x => x.slice()), row = rows[from]; if (!row) return;
+  let bi = (r.boxGeo || []).findIndex(b => py >= b.y0 && py < b.y1); if (bi < 0) bi = py < ((r.boxGeo || [])[0] || { y0: 0 }).y0 ? 0 : (r.boxGeo || [1]).length - 1;
+  const bx = (r.boxGeo || [])[bi] || { bot: false }, kb = tabKB();
+  let best = -1, bd = 1e9; r.geo.forEach((g, i) => { if (!g || g.box !== bi || i === from) return; const d = Math.abs(py - (g.y + r.ROWH / 2)); if (d < bd) { bd = d; best = i; } });
+  rows.splice(from, 1); row.forEach(k => { kb[k] = bi; });
+  let at;
+  if (best < 0) { at = rows.length; rows.forEach((x, i) => { if (tabRowBox(x) === bi) at = i + 1; }); }
+  else { const tgt = r.rows[best], ti = rows.indexOf(tgt), g = r.geo[best], below = py > g.y + r.ROWH / 2; at = ti + ((below !== !!bx.bot) ? 1 : 0); }
+  rows.splice(at, 0, row); tabCfg.rows = rows; save(); try { if (typeof tabAfter === 'function') tabAfter(); } catch (_) {}
+}
+/* cuferele: tabCfg.boxes = [{ n: 'TD1', c: 'tl' | 'tr' | 'bl' | 'br' }], tabCfg.kbox = { cheie aparat: nr. cufăr } */
+function tabBoxes() { const B = Array.isArray(tabCfg.boxes) && tabCfg.boxes.length ? tabCfg.boxes : [{ n: 'TD1', c: 'tl' }]; return B; }
+function tabKB() { if (!tabCfg.kbox || typeof tabCfg.kbox !== 'object') tabCfg.kbox = {}; return tabCfg.kbox; }
+function tabRowBox(row) { const kb = tabCfg.kbox || {}, n = tabBoxes().length; for (const k of row || []) if (kb[k] !== undefined) return Math.min(n - 1, Math.max(0, kb[k] | 0)); return 0; }
+function tabBoxCorner(bi, c) { const B = tabBoxes().map(b => Object.assign({}, b)); if (!B[bi]) return; B[bi].c = c; tabCfg.boxes = B; save(); try { if (typeof tabAfter === 'function') tabAfter(); } catch (_) {} tabDraw(); }
+function tabBoxNew() { try { if (typeof tabEnsureRows === 'function') tabEnsureRows(); } catch (_) {} const B = tabBoxes().map(b => Object.assign({}, b)); B.push({ n: 'TD' + (B.length + 1), c: (B[B.length - 1] || {}).c || 'tl' }); tabCfg.boxes = B; save(); tabDraw(); }
+function tabBoxRename(bi) { const B = tabBoxes().map(b => Object.assign({}, b)); if (!B[bi]) return; ask(T('Numele cufărului:'), B[bi].n || 'TD' + (bi + 1), v => { if (!v || !v.trim()) return; B[bi].n = v.trim().slice(0, 20); tabCfg.boxes = B; save(); tabDraw(); }); }
+function tabBoxDel(bi) {
+  const B = tabBoxes().map(b => Object.assign({}, b)); if (B.length < 2 || !B[bi]) return; const to = bi ? bi - 1 : 0;
+  if (!confirm(T('Ștergi cufărul {0}? Aparatele din el trec în {1}.', B[bi].n || 'TD' + (bi + 1), B[bi ? bi - 1 : 1].n || 'TD' + (to + 1)))) return;
+  const kb = tabKB(); Object.keys(kb).forEach(k => { if (kb[k] === bi) kb[k] = to; else if (kb[k] > bi) kb[k]--; });
+  B.splice(bi, 1); tabCfg.boxes = B; save(); try { if (typeof tabAfter === 'function') tabAfter(); } catch (_) {} tabDraw();
 }
 function openTablou() {
   let el = document.getElementById('tablou');
@@ -4038,16 +4093,20 @@ function openTablou() {
     el.innerHTML = '<div class="th"><span>🗄 Tablou electric</span><button onclick="tabModuls()" style="background:#ecf0f1">⚙ Setări tablou</button><button onclick="brandDlg()" style="background:#ecf0f1">🏷 Marcă</button><button onclick="tabAuto()" style="background:#ecf0f1">↺ Automat</button><button onclick="closeTablou()" style="background:#c0392b;color:#fff">✕ Închide</button></div><div class="tw"><div class="tb"></div><div class="ti"></div></div>';
     const tb = el.querySelector('.tb'); let drag = null;
     let pan = null;                                 // pe tabletă: degetul pe gol = derulezi; degetul pe aparat = îl tragi
-    tb.addEventListener('pointerdown', ev => { if (!ev.target.closest('[data-k],[data-row],[data-add],[data-newrow]') && ev.pointerType !== 'mouse') { pan = { sx: ev.clientX, sy: ev.clientY, sl: tb.scrollLeft, st: tb.scrollTop, id: ev.pointerId }; try { tb.setPointerCapture(ev.pointerId); } catch (_) {} } }, true);
+    tb.addEventListener('pointerdown', ev => { if (!ev.target.closest('[data-k],[data-row],[data-add],[data-newrow],[data-bxc],[data-bxname],[data-bxdel],[data-newbox]') && ev.pointerType !== 'mouse') { pan = { sx: ev.clientX, sy: ev.clientY, sl: tb.scrollLeft, st: tb.scrollTop, id: ev.pointerId }; try { tb.setPointerCapture(ev.pointerId); } catch (_) {} } }, true);
     tb.addEventListener('pointermove', ev => { if (pan && ev.pointerId === pan.id) { tb.scrollLeft = pan.sl - (ev.clientX - pan.sx); tb.scrollTop = pan.st - (ev.clientY - pan.sy); } });
     ['pointerup', 'pointercancel'].forEach(t => tb.addEventListener(t, ev => { if (pan && ev.pointerId === pan.id) { pan = null; try { tb.releasePointerCapture(ev.pointerId); } catch (_) {} } }));
     tb.addEventListener('pointerdown', ev => { const a = ev.target.closest('[data-add]'); if (a) { ev.preventDefault(); ev.stopPropagation(); tabAdd(+a.dataset.add); return; }
-      const nr = ev.target.closest('[data-newrow]'); if (nr) { ev.preventDefault(); ev.stopPropagation(); tabAdd(+nr.dataset.newrow, true); return; }
+      const nr = ev.target.closest('[data-newrow]'); if (nr) { ev.preventDefault(); ev.stopPropagation(); tabCfg.newBox = +nr.dataset.newrow; tabAdd((tabLast && tabLast.rows.length) || 0, true); return; }
+      const bc = ev.target.closest('[data-bxc]'); if (bc) { ev.preventDefault(); ev.stopPropagation(); const [bi, c] = bc.dataset.bxc.split(':'); tabBoxCorner(+bi, c); return; }
+      const bn = ev.target.closest('[data-bxname]'); if (bn) { ev.preventDefault(); ev.stopPropagation(); tabBoxRename(+bn.dataset.bxname); return; }
+      const bd = ev.target.closest('[data-bxdel]'); if (bd) { ev.preventDefault(); ev.stopPropagation(); tabBoxDel(+bd.dataset.bxdel); return; }
+      const nb = ev.target.closest('[data-newbox]'); if (nb) { ev.preventDefault(); ev.stopPropagation(); tabBoxNew(); return; }
       const rw = ev.target.closest('[data-row]'); if (rw) { ev.preventDefault(); drag = { g: rw, row: +rw.dataset.row, key: '', sx: ev.clientX, sy: ev.clientY, moved: false, id: ev.pointerId }; try { tb.setPointerCapture(ev.pointerId); } catch (_) {} return; }
       const g = ev.target.closest('[data-k]'); if (!g) return; ev.preventDefault(); drag = { g, key: g.dataset.k, sx: ev.clientX, sy: ev.clientY, moved: false, id: ev.pointerId }; try { tb.setPointerCapture(ev.pointerId); } catch (_) {} }, true);
     tb.addEventListener('pointermove', ev => { if (!drag) return; const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy; if (!drag.moved && Math.hypot(dx, dy) > 8) { drag.moved = true; drag.g.setAttribute('opacity', '.65'); drag.g.style.cursor = 'grabbing'; } if (drag.moved) { drag.g.setAttribute('transform', 'translate(' + dx + ',' + dy + ')'); ev.preventDefault(); } });
     const end = ev => { if (!drag) return; const d = drag; drag = null; try { tb.releasePointerCapture(d.id); } catch (_) {} const r = tabLast, svg = tb.querySelector('svg');
-      if (d.row !== undefined) { if (d.moved) { const bb = svg.getBoundingClientRect(), py = (ev.clientY - bb.top) * (r.W / bb.width); tabMoveRow(r, d.row, Math.round((py - r.TOP - 60) / r.ROWH)); } tabDraw(); return; }
+      if (d.row !== undefined) { if (d.moved) { const bb = svg.getBoundingClientRect(), py = (ev.clientY - bb.top) * (r.W / bb.width); tabRowDrop(r, d.row, py); } tabDraw(); return; }
       if (!d.moved) { const c = r && r.D[d.key]; const k = c && c.cid ? c.cid : d.key; tabSel = tabSel === k ? '' : k; tabDraw(); return; }
       const bb = svg.getBoundingClientRect(), sc = r.W / bb.width, px = (ev.clientX - bb.left) * sc, py = (ev.clientY - bb.top) * sc;
       if (!tabDrop(r, d.key, px, py)) document.querySelector('#tablou .ti').textContent = 'Nu mai e loc pe rândul acela (are doar ' + r.RM + ' module).'; tabDraw(); };
@@ -7108,6 +7167,7 @@ function circRename(map) {                         // schimbă literele peste to
   ALLP().forEach(i => { if (i.t === 'sym' && i.id && map[i.id.trim()]) i.id = map[i.id.trim()]; });
   (pages[1] || []).forEach(i => { if (i.gk) i.gk = gkRen(i.gk); if (i.id && map[String(i.id).trim()] && /^([^|]+)\|/.test(i.gk || '') && i.gk.split('|')[0] === map[String(i.id).trim()]) i.id = map[String(i.id).trim()]; });
   if (pages.del) pages.del = pages.del.map(gkRen);
+  if (tabCfg && tabCfg.kbox) { const kb = {}; Object.keys(tabCfg.kbox).forEach(k => { kb[/^C:/.test(k) && map[k.slice(2)] ? 'C:' + map[k.slice(2)] : k] = tabCfg.kbox[k]; }); tabCfg.kbox = kb; }
   if (tabCfg && tabCfg.rows) tabCfg.rows = tabCfg.rows.map(r => r.map(k => /^C:/.test(k) && map[k.slice(2)] ? 'C:' + map[k.slice(2)] : k));
   tpWalk(n => { if (n.c && map[n.c]) n.c = map[n.c]; });
 }
@@ -9797,6 +9857,11 @@ function pcdAside(all, inf) {
     it('set', pcdS('gear'), T('Setări'), null, PCD_PAGE === 'set' && !PCD_Q) + pcdUpdBtn() + '</nav>' + pcdLicCard();
 }
 
+function pcdSub(nm, li) {                              // al doilea rând de sub nume: firma din cartuș (cea de pe PDF), altfel numele licenței, altfel „Contul meu”
+  let f = ''; try { f = (JSON.parse(lsGet('cartus') || '{}').nom || '').trim(); } catch (_) {}
+  const L = li && li.name ? String(li.name).trim() : '';
+  return f && f !== nm ? f : L && L !== nm ? L : T('Contul meu');
+}
 function pcdHead() {
   const nm = (typeof usrName === 'function' ? usrName() : '') || '', lg = typeof usrLogo === 'function' ? usrLogo() : '';
   const av = (typeof pcAvMode === 'function' && pcAvMode() === 'logo' && lg) ? '<img src="' + lg + '" alt="">' : '<span data-notr>' + escH(nm ? usrInit(nm) : '?') + '</span>';
@@ -9804,7 +9869,7 @@ function pcdHead() {
   return '<header class="pcdhd"><label class="pcdq">' + pcdS('search', 16) + '<input type="search" id="pcdq" placeholder="' + escA(T('Caută proiect, client, localitate…')) + '" aria-label="' + escA(T('Caută proiect, client, localitate…')) + '" value="' + escA(PCD_Q) + '"></label>' +
     '<div class="pcdhr"><button type="button" class="pcdic" data-k="theme" title="' + escA(T('Temă') + ': Auto / Light / Dark') + '" aria-label="' + escA(T('Temă')) + '">' + pcdS('moon', 17) + '</button>' +
     '<button type="button" class="pcdic pcdlang" data-k="lang" title="' + escA(T('Limba')) + '" aria-haspopup="menu"><span data-notr>' + escH(String(LANG || 'ro').toUpperCase()) + '</span></button>' +
-    '<button type="button" class="pcdusr" data-k="set" aria-haspopup="true" aria-label="' + escA(T('Contul meu')) + '"><i class="pcdav">' + av + '</i><span><b data-notr>' + escH(nm || T('Contul meu')) + '</b><small data-notr>' + escH(li && li.name && li.name !== nm ? li.name : T('Contul meu')) + '</small></span></button></div></header>';
+    '<button type="button" class="pcdusr" data-k="set" aria-haspopup="true" aria-label="' + escA(T('Contul meu')) + '"><i class="pcdav">' + av + '</i><span><b data-notr>' + escH(nm || T('Contul meu')) + '</b><small data-notr>' + escH(pcdSub(nm, li)) + '</small></span></button></div></header>';
 }
 
 function pcdStageCell(s) { const st = PCD_ST[s]; return '<span class="pcdstg"><i class="pcdbar"><u style="width:' + st[4] + '%;background:' + st[3] + '"></u></i><span>' + escH(T(st[0])) + '</span></span>'; }
@@ -9982,6 +10047,22 @@ hideHome = function () {
   return pcdHide0.apply(this, arguments);
 };
 document.addEventListener('pointerdown', e => { const m = document.getElementById('pcdlm'); if (m && !e.target.closest('#pcdlm, .pcdlang')) m.remove(); }, true);
+/* ===== Tablou: mai multe cufere (TD1, TD2…) și colțul din care începe fiecare (08.12) – textele ===== */
+Object.assign(TT, {
+  'Începe din': ['Commence en', 'Begint in', 'Starts at', 'Zaczyna się od', 'Beginnt', 'Empieza en', 'Inizia da'],
+  'Stânga sus': ['En haut à gauche', 'Linksboven', 'Top left', 'Lewy górny', 'Oben links', 'Arriba a la izquierda', 'In alto a sinistra'],
+  'Dreapta sus': ['En haut à droite', 'Rechtsboven', 'Top right', 'Prawy górny', 'Oben rechts', 'Arriba a la derecha', 'In alto a destra'],
+  'Stânga jos': ['En bas à gauche', 'Linksonder', 'Bottom left', 'Lewy dolny', 'Unten links', 'Abajo a la izquierda', 'In basso a sinistra'],
+  'Dreapta jos': ['En bas à droite', 'Rechtsonder', 'Bottom right', 'Prawy dolny', 'Unten rechts', 'Abajo a la derecha', 'In basso a destra'],
+  'Șterge cufărul': ['Supprimer le coffret', 'Kast verwijderen', 'Delete board', 'Usuń rozdzielnicę', 'Verteiler löschen', 'Eliminar cuadro', 'Elimina quadro'],
+  'Șină nouă': ['Nouveau rail', 'Nieuwe rail', 'New rail', 'Nowa szyna', 'Neue Schiene', 'Carril nuevo', 'Nuova guida'],
+  'apasă ca să adaugi un aparat, sau trage aici un aparat': ['touchez pour ajouter un appareil, ou glissez-en un ici', 'tik om een toestel toe te voegen, of sleep er een hierheen', 'tap to add a device, or drag one here', 'dotknij, aby dodać aparat, lub przeciągnij go tutaj', 'tippen, um ein Gerät hinzuzufügen, oder hierher ziehen', 'toca para añadir un aparato, o arrastra uno aquí', 'tocca per aggiungere un apparecchio, o trascinane uno qui'],
+  'cablu': ['câble', 'kabel', 'cable', 'kabel', 'Kabel', 'cable', 'cavo'],
+  'Cufăr nou': ['Nouveau coffret', 'Nieuwe kast', 'New board', 'Nowa rozdzielnica', 'Neuer Verteiler', 'Cuadro nuevo', 'Nuovo quadro'],
+  'Numele cufărului:': ['Nom du coffret :', 'Naam van de kast:', 'Board name:', 'Nazwa rozdzielnicy:', 'Name des Verteilers:', 'Nombre del cuadro:', 'Nome del quadro:'],
+  'Ștergi cufărul {0}? Aparatele din el trec în {1}.': ['Supprimer le coffret {0} ? Ses appareils passent dans {1}.', 'Kast {0} verwijderen? De toestellen gaan naar {1}.', 'Delete board {0}? Its devices move to {1}.', 'Usunąć rozdzielnicę {0}? Aparaty przejdą do {1}.', 'Verteiler {0} löschen? Die Geräte kommen in {1}.', '¿Eliminar el cuadro {0}? Sus aparatos pasan a {1}.', 'Eliminare il quadro {0}? Gli apparecchi passano in {1}.'],
+  'Înainte de contor': ['Avant le compteur', 'Voor de teller', 'Before the meter', 'Przed licznikiem', 'Vor dem Zähler', 'Antes del contador', 'Prima del contatore'],
+});
 /* ===== Plan casă: grosimea pereților se alege (ca în Trikker), pentru tot proiectul; se vede pe ecran și în PDF (08.12) ===== */
 Object.assign(TT, {
   'Pereți': ['Murs', 'Muren', 'Walls', 'Ściany', 'Wände', 'Paredes', 'Pareti'],
