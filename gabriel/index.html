@@ -3195,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 235;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 236;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '93da199fe660';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'd3953857ab00';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -4072,6 +4072,11 @@ function tabRowDrop(r, from, py) {                 // ⠿ șina trasă: în alt 
   rows.splice(at, 0, row); tabCfg.rows = rows; save(); try { if (typeof tabAfter === 'function') tabAfter(); } catch (_) {}
 }
 /* cuferele: tabCfg.boxes = [{ n: 'TD1', c: 'tl' | 'tr' | 'bl' | 'br' }], tabCfg.kbox = { cheie aparat: nr. cufăr } */
+function tabRenameKey(a, b) {                       // redenumit (circuit sau diferențial): rămâne pe locul lui în tablou, nu sare la capăt
+  if (!a || !b || a === b) return;
+  if (Array.isArray(tabCfg.rows)) tabCfg.rows = tabCfg.rows.map(r => r.map(k => k === a ? b : k));
+  if (tabCfg.kbox && tabCfg.kbox[a] !== undefined) { tabCfg.kbox[b] = tabCfg.kbox[a]; delete tabCfg.kbox[a]; }
+}
 function tabBoxes() { const B = Array.isArray(tabCfg.boxes) && tabCfg.boxes.length ? tabCfg.boxes : [{ n: 'TD1', c: 'tl' }]; return B; }
 function tabKB() { if (!tabCfg.kbox || typeof tabCfg.kbox !== 'object') tabCfg.kbox = {}; return tabCfg.kbox; }
 function tabRowBox(row) { const kb = tabCfg.kbox || {}, n = tabBoxes().length; for (const k of row || []) if (kb[k] !== undefined) return Math.min(n - 1, Math.max(0, kb[k] | 0)); return 0; }
@@ -6846,14 +6851,14 @@ function tpEdit(el, presetFrom) {                  // fereastra unui aparat (nou
     if (!nm) { alert(T('Scrie numele (ex. A, Dif 1).')); return false; }
     if (kind === 'c' || kind === 'feeder') {
       const other = tpLeaf(nm); if (other && other !== el) { alert(T('Circuitul {0} există deja.', nm)); return false; }
-      if (el && el.c !== nm) { const old = el.c; circCfg[nm] = Object.assign({}, circCfg[old] || {}); delete circCfg[old]; ALLP().forEach(i => { if (i.t === 'sym' && (i.id || '').trim() === old) i.id = nm; }); }
+      if (el && el.c !== nm) { const old = el.c; try { tabRenameKey('C:' + old, 'C:' + nm); } catch (_) {} circCfg[nm] = Object.assign({}, circCfg[old] || {}); delete circCfg[old]; ALLP().forEach(i => { if (i.t === 'sym' && (i.id || '').trim() === old) i.id = nm; }); }
       if (!el) el = kind === 'feeder' ? { d:'feeder', c:nm, b:{ kids:[] } } : { c:nm };
       el.c = nm; const c = circCfg[nm] = circCfg[nm] || {}; c.app = app; c.nm = ds; if (cab) c.cab = cab.replace(/\s*\b(B2ca|[A-F]ca)\b/, ''); c.cl = q('.tcl').value; c.pl = q('.tpl').value;
       const w = pages[1].find(i => i.gk === nm + '|w'); if (w && w.txt) { if (cab) w.txt = c.cab; w.cl = c.cl; w.pl = c.pl; }
       const u = pages[1].find(i => i.gk === nm + '|mcb'); if (u) u.txt = app.replace(/\s*\+\s*/g, '|');
     } else {
       if (!el) el = { d:kind, b:{ kids:[] } };
-      if (kind === 'diff') { if (el.g && el.g !== nm) { tpWalk(x => { if (!x.d && circCfg[x.c] && circCfg[x.c].grp === el.g) delete circCfg[x.c].grp; }); delete gc[el.g]; } el.g = nm; } else el.lbl = nm;
+      if (kind === 'diff') { if (el.g && el.g !== nm) { try { tabRenameKey('D:' + el.g, 'D:' + nm); } catch (_) {} tpWalk(x => { if (!x.d && circCfg[x.c] && circCfg[x.c].grp === el.g) delete circCfg[x.c].grp; }); delete gc[el.g]; } el.g = nm; } else el.lbl = nm;
       el.app = app; if (!(L0 && L0.chain)) { const kl = q('.tcl').value, cb2 = cab.replace(/\s*\b(B2ca|[A-F]ca)\b/, ''); if (cab) el.cab = kl ? cb2.replace(/^(\S+)\s*/, '$1 ' + kl + ' ') : cb2; else delete el.cab; }
     }
     if (kind === 'sect') { if (isNew && !tpSectIns(el)) return false; } else tpMove(el, kind === 'brk' ? 'IN' : q('.tf').value); if (typeof tsRenumber === 'function' && !BT.noRen) tsRenumber(); tpSync(); save();
