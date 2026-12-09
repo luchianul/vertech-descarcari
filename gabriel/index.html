@@ -1695,6 +1695,28 @@ body.pcd.pcdset #ndaside > .ndtip { display: none !important; }
 body.pcd.pcdset #ndaside .pcdsh { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #0f1a2e; }
 body.pcd.pcdset #ndaside .pcset { display: flex; flex-direction: column; }
 body.pcd.pcdset #ndaside > .ndusr { background: #0f1a2e !important; }
+/* 09.12 plan aglomerat: „Ce ai vrut să atingi?”, legături, mărime pe zonă */
+#ambpop { position: fixed; inset: 0; z-index: 80; background: rgba(10,20,35,.12); font: 15px Inter, system-ui, sans-serif; color: #14304f; }
+#ambpop .card { position: fixed; width: min(320px, calc(100vw - 16px)); background: #fff; border-radius: 18px; box-shadow: 0 18px 44px rgba(20,48,79,.3); padding: 10px; }
+#ambpop .hd { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; }
+#ambpop .hd b { flex: 1; font-size: 16px; }
+#ambpop button { font: inherit; color: inherit; cursor: pointer; border: 1px solid #dbe2ec; background: #fff; border-radius: 12px; }
+#ambpop .x { width: 40px; height: 40px; }
+#ambpop [data-i] { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 10px; margin-top: 6px; text-align: left; }
+#ambpop [data-i]:active { background: #eaf1ff; border-color: #2563eb; }
+#ambpop .n { width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff; display: grid; place-items: center; font-size: 13px; flex: none; }
+#ambpop span { display: flex; flex-direction: column; min-width: 0; }
+#ambpop em, #symsh .lnkrow em { font-style: normal; font-size: 13px; color: #5b6b80; }
+#symsh .lnkhint { margin: 0 4px 10px; font-size: 13px; color: #5b6b80; }
+#symsh .lnkrow { display: flex; align-items: center; gap: 10px; }
+#symsh .lnkrow span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#symsh .lnkdel { width: 44px; color: #dc2626 !important; font-weight: 700; flex: none; }
+#gselbar .gsc { display: flex; align-items: center; gap: 4px; }
+#gselbar .gsc i { font-style: normal; opacity: .75; margin: 0 2px 0 6px; }
+#gselbar .gsc button { background: #333845; color: #fff; padding: 0 10px; }
+#gselbar .gsc button.on { background: #2563eb; }
+@media print { #ambpop { display: none !important; } }
+#gselbar { max-width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; } #gselbar > span:first-child { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2170,7 +2192,8 @@ function symText(c, it) {
   c.restore();
 }
 const STRUCT = ['door', 'window', 'stair', 'stair_r'];
-let SS = .5;                                 // mărimea simbolurilor din plan (1 = 100%)
+let SS = .5;
+const symK = it => (it && it.sc) || SS;          // mărimea unui simbol din plan: a lui (zonă aleasă de tine) sau cea generală                                 // mărimea simbolurilor din plan (1 = 100%)
 let BT = null;                               // arborele tablourilor importat din Trikker: { kids:[ {c:'A'} | {d:'diff'|'feeder'|'sect', b:{kids:[…]}} ] }
 const SSV = [1, .8, .65, .5, .4];
 function ssText() { const b = document.getElementById('ssbtn'); if (b) b.textContent = 'Simboluri: ' + Math.round(SS * 100) + '%'; }
@@ -2179,7 +2202,7 @@ let lblBoxes = [];
 const lblAdd = (x, y, w, h) => lblBoxes.push({ x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 });
 function idLabel(c, it) {          // litera circuitului: în partea dinspre cameră, ca să știi a cui e fiecare priză
   if (currentPage === 2 && it.gid) { const f = pages[2].find(o => o.t === 'sym' && o.gid === it.gid); if (f && f !== it) return; }   // grup (lampă + siguranță + detector): o singură literă
-    const ux = Math.sin(it.a), uy = -Math.cos(it.a), d0 = QTY.includes(it.k) ? 28 : (WALLMOUNT[it.k] ? 22 : 24), wm0 = WALLMOUNT[it.k] ? WALLMOUNT[it.k][1] : 0, ks = (currentPage === 2 && !STRUCT.includes(it.k)) ? SS : 1, d = (d0 + wm0 + (window.ND ? 16 : 0)) * ks - wm0;   // design nou: pastila stă mai departe de simbol
+    const ux = Math.sin(it.a), uy = -Math.cos(it.a), d0 = QTY.includes(it.k) ? 28 : (WALLMOUNT[it.k] ? 22 : 24), wm0 = WALLMOUNT[it.k] ? WALLMOUNT[it.k][1] : 0, ks = (currentPage === 2 && !STRUCT.includes(it.k)) ? symK(it) : 1, d = (d0 + wm0 + (window.ND ? 16 : 0)) * ks - wm0;   // design nou: pastila stă mai departe de simbol
   c.save(); const o = offOf(it, 'id'); if (o) c.translate(o[0], o[1]); style(c, 1); c.font = 'bold ' + Math.round(13 * Math.max(ks, .75)) + 'px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const L = (currentPage === 2 && typeof pointLabel === 'function') ? pointLabel(it) : it.id;   // A1, A2… dacă circuitul are mai multe puncte
   const x = it.x + ux*d, y = it.y + uy*d; lblAdd(x, y, c.measureText(L).width + 4, 16);
@@ -2200,7 +2223,7 @@ function qtyLabel(c, it) {         // „x3” lângă simbol
 }
 function drawNames(c, L) {                       // numele puse de tine (ML, TV...) lângă simboluri, așezate unde nu se suprapun cu nimic
   const syms = L.filter(i => i.t === 'sym'), boxes = lblBoxes.slice();
-  const kz = i => (currentPage === 2 && !STRUCT.includes(i.k)) ? Math.max(SS, .6) : 1;
+  const kz = i => (currentPage === 2 && !STRUCT.includes(i.k)) ? Math.max(symK(i), .6) : 1;
   syms.forEach(i => { const r = 20 * kz(i); boxes.push({ x0: i.x - r, y0: i.y - r, x1: i.x + r, y1: i.y + r }); });
   syms.filter(i => i.lbl).forEach(it => {
     c.save(); style(c, 1); c.font = 'bold 12px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -2265,7 +2288,7 @@ function drawItem(c, it) {
   } else if (it.t === 'note') { drawNote(c, it);
   } else if (it.t === 'sym') {
     c.save(); c.translate(it.x, it.y); c.rotate(it.a);
-    if (currentPage === 2 && SS !== 1 && !STRUCT.includes(it.k)) { const wm = WALLMOUNT[it.k]; if (wm) { c.translate(wm[0], wm[1]); c.scale(SS, SS); c.translate(-wm[0], -wm[1]); } else c.scale(SS, SS); }   // simboluri de plan mai mici (stau lipite de perete)
+    if (currentPage === 2 && symK(it) !== 1 && !STRUCT.includes(it.k)) { const wm = WALLMOUNT[it.k], k = symK(it); if (wm) { c.translate(wm[0], wm[1]); c.scale(k, k); c.translate(-wm[0], -wm[1]); } else c.scale(k, k); }   // simboluri de plan mai mici (stau lipite de perete)
     if (FLIP.includes(it.k)) c.scale(-1, -1); style(c); if (S[it.k]) S[it.k](c, it);
     if (it.hw && CAT[it.k] === 'w') { c.save(); c.font = 'bold 10px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.translate(-9, -12); c.rotate(-it.a); c.fillText('h', 0, 0); c.restore(); }   // semietanș
     c.restore();
@@ -2611,7 +2634,7 @@ function applyZoom() {
   const w = document.getElementById('canvas-wrap');
   if (w && w.clientWidth) {                        // loc liber în jurul paginii (jumătate de ecran pe fiecare parte): zoom-ul rămâne unde ții degetele, pagina nu mai fuge în sus
     if (!cvPad) { cvPad = document.createElement('div'); cvPad.id = 'cvpad'; cv.parentNode.insertBefore(cvPad, cv); cvPad.appendChild(cv); cv.style.display = 'block'; }
-    const mx = Math.round(w.clientWidth / 2), my = Math.round(w.clientHeight / 2);
+    const big = window.__wheelZ || (typeof pcOn === 'function' && pcOn()), mx = Math.round(w.clientWidth * (big ? 2 : .5)), my = Math.round(w.clientHeight * (big ? 2 : .5));   // PC (rotița): loc liber cât un ecran întreg, ca zoom-ul să rămână exact sub mouse și la pagină mică (09.12)
     cvPad.style.width = (cw + 2 * mx) + 'px'; cvPad.style.height = (ch + 2 * my) + 'px';
     if (mx !== cvM.x || my !== cvM.y) { cv.style.margin = my + 'px 0 0 ' + mx + 'px'; w.scrollLeft += mx - cvM.x; w.scrollTop += my - cvM.y; cvM = { x:mx, y:my }; }
   }
@@ -2629,6 +2652,7 @@ let wzF = 1, wzX = 0, wzY = 0, wzRaf = 0;
 document.getElementById('canvas-wrap').addEventListener('wheel', e => {
   if (e.shiftKey && !e.ctrlKey) return;              // Shift + rotița derulează pe orizontală, ca înainte
   e.preventDefault();
+  if (!window.__wheelZ) { window.__wheelZ = true; applyZoom(); }
   const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
   wzF *= Math.exp(-dy * (e.ctrlKey ? .006 : .0015)); wzX = e.clientX; wzY = e.clientY;   // touchpad: ciupitul vine cu ctrlKey și pași mici
   if (wzRaf) return;
@@ -2796,7 +2820,7 @@ cv.addEventListener('pointermove', e => {
   redraw();
 }, true);
 ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => {
-  if (selAct) { const a = selAct; selAct = null; try { cv.releasePointerCapture(a.id); } catch (_) {} if (!a.moved && t === 'pointerup') selTap(a); else if (a.moved) { redraw(); save(); } e.stopImmediatePropagation(); return; }
+  if (selAct) { const a = selAct; selAct = null; try { cv.releasePointerCapture(a.id); } catch (_) {} if (!a.moved && t === 'pointerup') { const pre = window.__ambPre; window.__ambPre = null; if (!(pre && pre.id === a.id && typeof ambTap === 'function' && ambTap(pre.p))) selTap(a); } else if (a.moved) { redraw(); save(); } e.stopImmediatePropagation(); return; }
   if (tapC && tapC.id === e.pointerId) { const c = tapC; tapC = null;
     if (t === 'pointerup' && md === 'nav' && currentPage === 1 && !window.__cdUsed && Math.hypot(e.clientX - c.x, e.clientY - c.y) < 8 && Date.now() - c.t < 700) {
       if (hit(c.p) >= 0) editAtPoint(c.p);                 // unifilar: atingi un cablu / aparat / text și se deschide editarea
@@ -2804,6 +2828,7 @@ cv.addEventListener('pointermove', e => {
     if (t === 'pointerup' && md === 'nav' && currentPage === 2 && Math.hypot(e.clientX - c.x, e.clientY - c.y) < 8 && Date.now() - c.t < 700) {
       if (noteMove) { noteMove.x = Math.round(c.p.x / 5) * 5; noteMove.y = Math.round(c.p.y / 5) * 5; noteMove = null; redraw(); save(); return; }
       const nt = noteAt(c.p); if (nt) { selS = null; redraw(); noteDlg(nt); return; }
+      if (e.pointerType !== 'mouse' && typeof ambTap === 'function' && ambTap(c.p)) return;   // aglomerat: întreabă „Ce ai vrut să atingi?”
       const it = symHit(c.p) || wallHit(c.p); selS = it; redraw();
       if (it) document.getElementById('help').textContent = T(isWall(it) ? 'Simbol selectat: trage de el ca să-l muți. Meniul verde: gunoi = șterge, ⟳ rotește, ✎ nume, ⚙ circuit, + copiază; tragi de simbol ca să-l muți.' : 'Simbol selectat: trage de el ca să-l muți. Editează = tip, nume și circuit.');
     } }
@@ -3195,7 +3220,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 237;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 238;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3280,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'd6666b854167';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '4184b71e2d67';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -6383,7 +6408,7 @@ const noCircAll = () => ALLP().filter(i => i.t === 'sym' && CAT[i.k] && !(i.id |
 let ncPulse = null, ncIdx = 0;
 function drawNoCirc() {                              // în desenul planului: doar pata roșie (fixă); inelul care pulsează e pe un strat separat, mic (09.12: înainte se redesena tot planul de ~6 ori pe secundă)
   const L = noCircList(); if (!L.length) return;
-  ct.save(); ct.globalAlpha = .18; ct.fillStyle = '#e11d2e'; L.forEach(i => { ct.beginPath(); ct.arc(i.x, i.y, 14, 0, 7); ct.fill(); }); ct.restore();
+  ct.save(); ct.globalAlpha = .26; ct.fillStyle = '#e11d2e'; L.forEach(i => { ct.beginPath(); ct.arc(i.x, i.y, 22 * Math.max(.45, symK(i)), 0, 7); ct.fill(); }); ct.restore();   // 09.12: doar o pată roz-roșie transparentă, cât simbolul, fără margine și fără puls
 }
 let ncOv = null;
 function ncPulseDraw() {                             // stratul cu inelele care pulsează: se desenează doar inelele, nu planul
@@ -6406,7 +6431,7 @@ function noCircTick() {                               // pulsează doar cât tim
   if (!b) { const d = document.createElement('button'); d.id = 'ncbadge'; d.onclick = noCircGo; document.body.appendChild(d); }
   document.getElementById('ncbadge').textContent = T('⚠ {0} fără circuit', n);
   ncPlace();
-  if (!ncPulse) ncPulse = setInterval(() => { try { ncPulseDraw(); } catch (_) {} }, 120);
+  if (ncOv) ncOv.style.display = 'none';            // fără inel care pulsează (rămâne doar pata)
 }
 function ncPlace() {                                 // eticheta roșie stă pe același rând cu „Navigare”, imediat în dreapta lui
   const b = document.getElementById('ncbadge'), c = document.getElementById('chip'); if (!b) return;
@@ -9006,7 +9031,8 @@ window.addEventListener('pointerdown', e => {
   if (e.target !== cv || md !== 'nav' || currentPage !== 2 || (e.pointerType === 'mouse' && e.button !== 0) || spaceHeld) return;
   const p = rawPos(e); if (isBarSym(selS) && Math.hypot(p.x - selS.x, p.y - selS.y) <= symR()) return;   // pe cel selectat: 05 îl mută
   const h = typeof symHit === 'function' ? symHit(p) : null;
-  if (h && h !== selS && h.t === 'sym' && !isOpen(h) && !STAIRS.includes(h.k)) { selS = h; try { selT = null; } catch (_) {} redraw(); }
+  window.__ambPre = null;
+  if (h && h !== selS && h.t === 'sym' && !isOpen(h) && !STAIRS.includes(h.k)) { selS = h; try { selT = null; } catch (_) {} if (e.pointerType !== 'mouse') window.__ambPre = { id: e.pointerId, p }; redraw(); }
 }, true);
 
 /* ---- foaia „Editează” ---- */
@@ -10128,6 +10154,111 @@ buildDock = function () {
   b.innerHTML = '<b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16" stroke-width="1.2"/><path d="M4 12h16" stroke-width="2.4"/><path d="M4 18h16" stroke-width="4"/></svg></b>' + escH(T('Pereți'));
   b.onclick = () => { closePanel(); wtDlg(); };
   after.after(b); return r;
+};
+/* ---------- Plan aglomerat (09.12) ----------
+   1) „Ce ai vrut să atingi?” – doar când atingi (deget / creion) între simboluri foarte apropiate
+   2) „Legături (n)” în bara simbolului – vezi și ștergi legăturile lui
+   3) Mărimea simbolurilor doar într-o zonă (selecția cu dreptunghi): 40% / 65% / 100% */
+Object.assign(TT, {
+  'Ce ai vrut să atingi?': ['Qu’avez-vous voulu toucher ?', 'Wat wilde je aanraken?', 'What did you mean to tap?', 'Co chciałeś dotknąć?', 'Was wolltest du antippen?', '¿Qué querías tocar?', 'Cosa volevi toccare?'],
+  'fără circuit': ['sans circuit', 'zonder kring', 'no circuit', 'bez obwodu', 'ohne Stromkreis', 'sin circuito', 'senza circuito'],
+  'Legături ({0})': ['Liaisons ({0})', 'Verbindingen ({0})', 'Links ({0})', 'Połączenia ({0})', 'Verbindungen ({0})', 'Enlaces ({0})', 'Collegamenti ({0})'],
+  'Legături': ['Liaisons', 'Verbindingen', 'Links', 'Połączenia', 'Verbindungen', 'Enlaces', 'Collegamenti'],
+  'Apasă ✕ ca să ștergi o legătură greșită.': ['Appuyez sur ✕ pour supprimer une liaison erronée.', 'Druk op ✕ om een foute verbinding te wissen.', 'Tap ✕ to delete a wrong link.', 'Naciśnij ✕, aby usunąć błędne połączenie.', 'Tippe auf ✕, um eine falsche Verbindung zu löschen.', 'Pulsa ✕ para borrar un enlace erróneo.', 'Premi ✕ per eliminare un collegamento errato.'],
+  'Șterge legătura': ['Supprimer la liaison', 'Verbinding wissen', 'Delete link', 'Usuń połączenie', 'Verbindung löschen', 'Borrar enlace', 'Elimina collegamento'],
+  'Mărime:': ['Taille :', 'Grootte:', 'Size:', 'Rozmiar:', 'Größe:', 'Tamaño:', 'Dimensione:'],
+  'Mărimea simbolurilor din zona selectată (apasă din nou ca să revină la mărimea generală)': ['Taille des symboles de la zone sélectionnée (appuyez à nouveau pour revenir à la taille générale)', 'Grootte van de symbolen in de selectie (nogmaals drukken = algemene grootte)', 'Size of the symbols in the selected area (tap again to go back to the general size)', 'Rozmiar symboli w zaznaczonym obszarze (naciśnij ponownie, aby wrócić do ogólnego)', 'Größe der Symbole im gewählten Bereich (nochmals tippen = allgemeine Größe)', 'Tamaño de los símbolos de la zona (pulsa otra vez para volver al tamaño general)', 'Dimensione dei simboli della zona (premi di nuovo per tornare alla dimensione generale)']
+});
+
+/* ---- 1. „Ce ai vrut să atingi?” ---- */
+const AMB_GAP = 10;                                   // dacă al doilea simbol e la mai puțin de atât mai departe decât primul → nu e clar ce ai vrut
+function ambCands(p) {
+  const tol = isCoarse() ? 30 : 22, seen = new Set(), out = [];
+  pages[2].forEach(it => {
+    if (it.t !== 'sym' || STRUCT.includes(it.k) || !pmEditable(it) || (typeof isOpen === 'function' && isOpen(it))) return;
+    const d = Math.hypot(p.x - it.x, p.y - it.y); if (d >= tol) return;
+    out.push({ it, d });
+  });
+  out.sort((a, b) => a.d - b.d);
+  return out.filter(o => { const g = o.it.gid; if (!g) return true; if (seen.has(g)) return false; seen.add(g); return true; });   // lampă + detector puse împreună = una singură
+}
+function ambTap(p) {
+  if (currentPage !== 2 || md !== 'nav') return false;
+  const L = ambCands(p); if (L.length < 2 || L[1].d - L[0].d >= AMB_GAP) return false;   // doar unde e aglomerat
+  ambShow(L.slice(0, 5).map(o => o.it), p); return true;
+}
+function ambClose() { const o = document.getElementById('ambpop'); if (o) o.remove(); ambHi = null; redraw(); }
+let ambHi = null;
+function ambShow(L, p) {
+  ambClose(); ambHi = L; selS = null; redraw();
+  const o = document.createElement('div'); o.id = 'ambpop';
+  const row = (it, i) => '<button type="button" data-i="' + i + '"><b class="n">' + (i + 1) + '</b>' + symIco(it.k, 30) + '<span><b>' + escH(T(nameOf(it.k) || it.k)) + (it.q > 1 ? ' x' + it.q : '') + '</b><em>' +
+    escH([(it.id || '').trim() ? T('Circuit') + ' ' + ((typeof pointLabel === 'function' ? pointLabel(it) : '') || it.id) : T('fără circuit'), it.lbl || ''].filter(Boolean).join(' · ')) + '</em></span></button>';
+  o.innerHTML = '<div class="card" role="dialog" aria-label="' + escA(T('Ce ai vrut să atingi?')) + '"><div class="hd"><b>' + escH(T('Ce ai vrut să atingi?')) + '</b><button type="button" class="x" aria-label="✕">✕</button></div>' + L.map(row).join('') + '</div>';
+  document.body.appendChild(o); symIcoPaint(o);
+  o.addEventListener('pointerdown', e => { if (e.target === o) ambClose(); });
+  o.querySelector('.x').onclick = ambClose;
+  o.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const it = L[+b.dataset.i]; ambClose(); selS = it; redraw(); });
+  const c = o.querySelector('.card'), rc = cv.getBoundingClientRect(), x = rc.left + p.x * rc.width / LW(), y = rc.top + p.y * rc.height / LH(), w = c.offsetWidth, h = c.offsetHeight;
+  c.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px';
+  c.style.top = Math.max(70, Math.min(innerHeight - h - 8, y + 34 + h > innerHeight ? y - h - 34 : y + 34)) + 'px';
+}
+const ambRedraw0 = redraw;
+redraw = function () {                                // numerele 1, 2, 3 și pe plan, ca să vezi care e care
+  const r = ambRedraw0.apply(this, arguments);
+  if (ambHi && currentPage === 2) { const z = 1 / zoom; ct.save(); ct.font = 'bold ' + Math.round(12 * z) + 'px Arial'; ct.textAlign = 'center'; ct.textBaseline = 'middle';
+    ambHi.forEach((it, i) => { const R = 9 * z, x = it.x + 14 * Math.max(.5, symK(it)), y = it.y - 14 * Math.max(.5, symK(it));
+      ct.fillStyle = '#2563eb'; ct.strokeStyle = '#fff'; ct.lineWidth = 2 * z; ct.beginPath(); ct.arc(x, y, R, 0, 7); ct.fill(); ct.stroke(); ct.fillStyle = '#fff'; ct.fillText(String(i + 1), x, y + .5 * z); });
+    ct.restore(); }
+  return r;
+};
+['switchPage', 'setMode', 'showHome'].forEach(fn => { const f0 = window[fn]; if (typeof f0 === 'function') window[fn] = function () { if (document.getElementById('ambpop')) ambClose(); return f0.apply(this, arguments); }; });
+
+/* ---- 2. Legăturile simbolului ---- */
+const lnkOf = it => (it && it.uid) ? pages[2].filter(l => l.t === 'link' && (l.from === it.uid || l.to === it.uid)) : [];
+const lnkBar0 = opBar;
+opBar = function () {
+  const r = lnkBar0.apply(this, arguments), b = document.getElementById('opbar');
+  if (!b || b.style.display === 'none' || !isBarSym(selS) || currentPage !== 2) return r;
+  const n = lnkOf(selS).length; if (!n) return r;
+  const w0 = b.offsetWidth, t = document.createElement('button'); t.type = 'button'; t.dataset.s = 'lnk';
+  t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>' + escH(T('Legături ({0})', n));
+  const del = b.querySelector('[data-s="del"]'); b.insertBefore(t, del);
+  t.addEventListener('click', e => { e.stopPropagation(); lnkSheet(selS); });
+  const l = parseFloat(b.style.left) || 0; b.style.left = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, l - (b.offsetWidth - w0) / 2)) + 'px';
+  return r;
+};
+function lnkSheet(it) {
+  const L = lnkOf(it); if (!L.length) { symSheetClose(); return; }
+  const U = {}; ALLP().forEach(x => { if (x.uid) U[x.uid] = x; });
+  const body = '<p class="lnkhint">' + escH(T('Apasă ✕ ca să ștergi o legătură greșită.')) + '</p><div class="grp">' + L.map((l, i) => { const o = U[l.from === it.uid ? l.to : l.from] || {};
+    return '<div class="row lnkrow">' + (o.k ? symIco(o.k, 28) : '') + '<span><b>' + escH(T(nameOf(o.k) || o.k || '?')) + (o.q > 1 ? ' x' + o.q : '') + '</b><em>' + escH([(o.id || '').trim() ? T('Circuit') + ' ' + o.id : T('fără circuit'), o.lbl || ''].filter(Boolean).join(' · ')) + '</em></span>' +
+      '<button type="button" class="lnkdel" data-l="' + i + '" aria-label="' + escA(T('Șterge legătura')) + '">✕</button></div>'; }).join('') + '</div>';
+  const o = symSheetShell(it, T('Legături ({0})', L.length), body);
+  o.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+    try { verSnap(current, snap(), true); } catch (_) {}
+    const k = pages[2].indexOf(L[+b.dataset.l]); if (k >= 0) pages[2].splice(k, 1);
+    redraw(); save(); if (lnkOf(it).length) lnkSheet(it); else symSheetClose();
+  });
+}
+
+/* ---- 3. Mărimea simbolurilor într-o zonă ---- */
+const SCZ = [.4, .65, 1];
+const scBar0 = rsBar;
+rsBar = function () {
+  const r = scBar0.apply(this, arguments), b = document.getElementById('gselbar');
+  if (!b || !rsSel || !rsSel.length) return r;
+  const S2 = rsSel.filter(i => i.t === 'sym' && !STRUCT.includes(i.k)); if (!S2.length) return r;
+  const cur = S2.every(i => i.sc === S2[0].sc) ? S2[0].sc : null;
+  const g = document.createElement('span'); g.className = 'gsc'; g.title = T('Mărimea simbolurilor din zona selectată (apasă din nou ca să revină la mărimea generală)');
+  g.innerHTML = '<i>' + escH(T('Mărime:')) + '</i>' + SCZ.map(v => '<button type="button" data-sc="' + v + '" class="' + (cur === v ? 'on' : '') + '" aria-pressed="' + (cur === v) + '">' + Math.round(v * 100) + '%</button>').join('');
+  b.insertBefore(g, b.querySelector('.gdel'));
+  g.querySelectorAll('[data-sc]').forEach(t => t.onclick = () => {
+    try { verSnap(current, snap(), true); } catch (_) {}
+    const v = +t.dataset.sc, off = cur === v; S2.forEach(i => { if (off) delete i.sc; else i.sc = v; });
+    rsBar(); redraw(); save();
+  });
+  return r;
 };
 </script>
 <script type="text/plain" id="vtB">
