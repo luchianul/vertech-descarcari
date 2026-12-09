@@ -1816,16 +1816,14 @@ let PW = null, PH = null;                               // mărimea logică a pa
 const LW = () => PW != null ? PW : cv.width / R, LH = () => PH != null ? PH : cv.height / R;
 /* ---- „Camera” (09.12, doar PC, pagina Plan): canvasul are mărimea ecranului și se redesenează la fiecare zoom / derulare,
    la claritatea ecranului. Pagina (foaia albă) e un div separat (#cvpg); coordonatele rămân cele logice ca înainte. ---- */
-const CAM = { on: false, tx: 0, ty: 0, key: '' }; let CAM_OFF = 0, camRaf = 0;
+const CAM = { on: false, tx: 0, ty: 0, r: null }; let CAM_OFF = 0, camRaf = 0;
 const cvPg = () => (CAM.on && document.getElementById('cvpg')) || cv;
 const cvRect = () => cvPg().getBoundingClientRect(), cvOX = () => cvPg().offsetLeft, cvOY = () => cvPg().offsetTop, cvOW = () => cvPg().offsetWidth;
-function camOn() {
-  if (currentPage !== 2 || window.__printing) return false;
+function camOn() {                                     // 09.12: pe toate aparatele, la Unifilar și Plan
+  if ((currentPage !== 1 && currentPage !== 2) || window.__printing) return false;
   try { if (localStorage.getItem('vt_cam') === '0') return false; } catch (_) {}
-  const w = document.getElementById('canvas-wrap'); if (!w || !w.clientWidth) return false;
-  return typeof pcOn === 'function' && pcOn() && !(typeof isCoarse === 'function' && isCoarse());
+  const w = document.getElementById('canvas-wrap'); return !!(w && w.clientWidth);
 }
-function camKey() { const w = document.getElementById('canvas-wrap'); return w ? [w.scrollLeft, w.scrollTop, w.clientWidth, w.clientHeight, zoom, PW, PH, devicePixelRatio].join() : ''; }
 function camSet(on) {
   const w = document.getElementById('canvas-wrap');
   if (on) {
@@ -1834,26 +1832,44 @@ function camSet(on) {
     ['backgroundColor', 'backgroundImage', 'backgroundRepeat', 'boxShadow', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'borderRadius', 'outline', 'outlineOffset', 'boxSizing'].forEach(k => pg.style[k] = cs[k]);
     pg.style.display = 'block'; pg.style.flex = 'none';
     if (pg.parentNode !== cv.parentNode || pg.nextSibling !== cv) cv.parentNode.insertBefore(pg, cv);
-    CAM.on = true; document.body.classList.add('cam'); cv.style.margin = '';
+    CAM.on = true; CAM.r = null; document.body.classList.add('cam'); cv.style.margin = '';
     if (w && getComputedStyle(w).position === 'static') w.style.position = 'relative';
     if (w) w.style.overflowAnchor = 'none';               // altfel browserul „ajută” și sare derularea când camera pornește / se oprește
-    if (w && !w.__cam) { w.__cam = 1; w.addEventListener('scroll', () => { if (CAM.on && camKey() !== CAM.key) redraw(); }, { passive: true }); }
+    if (w && !w.__cam) { w.__cam = 1; w.addEventListener('scroll', () => { if (CAM.on && camNeed()) { if (camLazy()) camLater(); else redraw(); } }, { passive: true }); }
   } else {
-    CAM.on = false; document.body.classList.remove('cam'); const pg = document.getElementById('cvpg'); if (pg) pg.remove();
-    cv.style.left = cv.style.top = ''; PW = PH = null; CAM.key = ''; if (typeof cvM !== 'undefined') cvM.el = null;
+    CAM.on = false; CAM.r = null; document.body.classList.remove('cam'); const pg = document.getElementById('cvpg'); if (pg) pg.remove();
+    cv.style.left = cv.style.top = ''; PW = PH = null; if (typeof cvM !== 'undefined') cvM.el = null;
   }
 }
-function camPlace() {                                   // canvasul acoperă doar bucata de pagină care se vede
-  const w = document.getElementById('canvas-wrap'), pg = document.getElementById('cvpg'); if (!w || !pg) return;
-  const dpr = Math.max(1, Math.min(3, devicePixelRatio || 1)), ox = pg.offsetLeft + pg.clientLeft, oy = pg.offsetTop + pg.clientTop, cw = LW() * zoom, ch = LH() * zoom;
-  let x0 = Math.floor(Math.max(0, w.scrollLeft - ox)), y0 = Math.floor(Math.max(0, w.scrollTop - oy)), x1 = Math.ceil(Math.min(cw, w.scrollLeft + w.clientWidth - ox)), y1 = Math.ceil(Math.min(ch, w.scrollTop + w.clientHeight - oy));
+/* Canvasul acoperă bucata de pagină care se vede plus o margine în jur (derularea mică nu cere redesenare).
+   CAM.r = bucata desenată, în coordonatele planului, și zoom-ul la care a fost desenată. */
+const CAM_OV = .3, CAM_MAXPX = 12e6;
+function camView() { const w = document.getElementById('canvas-wrap'), pg = document.getElementById('cvpg'); if (!w || !pg) return null;
+  const ox = pg.offsetLeft + pg.clientLeft, oy = pg.offsetTop + pg.clientTop;
+  return { w, ox, oy, x0: (w.scrollLeft - ox) / zoom, y0: (w.scrollTop - oy) / zoom, x1: (w.scrollLeft + w.clientWidth - ox) / zoom, y1: (w.scrollTop + w.clientHeight - oy) / zoom }; }
+function camNeed() { const r = CAM.r, v = camView(); if (!r || !v) return true;
+  if (r.z !== zoom || r.pw !== PW || r.ph !== PH || r.cw !== v.w.clientWidth || r.ch !== v.w.clientHeight || r.dpr !== devicePixelRatio) return true;
+  const e = 1 / zoom; return Math.max(0, v.x0) < r.x0 - e || Math.max(0, v.y0) < r.y0 - e || Math.min(PW, v.x1) > r.x1 + e || Math.min(PH, v.y1) > r.y1 + e; }
+function camPlace() {
+  const v = camView(); if (!v) return; const w = v.w, cw = LW() * zoom, ch = LH() * zoom, ow = w.clientWidth * CAM_OV, oh = w.clientHeight * CAM_OV;
+  let x0 = Math.floor(Math.max(0, w.scrollLeft - v.ox - ow)), y0 = Math.floor(Math.max(0, w.scrollTop - v.oy - oh)), x1 = Math.ceil(Math.min(cw, w.scrollLeft + w.clientWidth - v.ox + ow)), y1 = Math.ceil(Math.min(ch, w.scrollTop + w.clientHeight - v.oy + oh));
   if (x1 - x0 < 1 || y1 - y0 < 1) { x0 = y0 = 0; x1 = y1 = 1; }
-  const st = cv.style; st.left = (ox + x0) + 'px'; st.top = (oy + y0) + 'px'; st.width = (x1 - x0) + 'px'; st.height = (y1 - y0) + 'px';
-  const bw = Math.round((x1 - x0) * dpr), bh = Math.round((y1 - y0) * dpr); if (cv.width !== bw) cv.width = bw; if (cv.height !== bh) cv.height = bh;
-  R = zoom * dpr; CAM.tx = -x0 * dpr; CAM.ty = -y0 * dpr; CAM.key = camKey();
+  let dpr = Math.max(1, Math.min(3, devicePixelRatio || 1)); const px = (x1 - x0) * (y1 - y0) * dpr * dpr; if (px > CAM_MAXPX) dpr *= Math.sqrt(CAM_MAXPX / px);   // tabletă: nu mai mult de ~12 milioane de pixeli
+  const bw = Math.max(1, Math.round((x1 - x0) * dpr)), bh = Math.max(1, Math.round((y1 - y0) * dpr)); if (cv.width !== bw) cv.width = bw; if (cv.height !== bh) cv.height = bh;
+  R = zoom * dpr; CAM.tx = -x0 * dpr; CAM.ty = -y0 * dpr;
+  CAM.r = { x0: x0 / zoom, y0: y0 / zoom, x1: x1 / zoom, y1: y1 / zoom, z: zoom, pw: PW, ph: PH, cw: w.clientWidth, ch: w.clientHeight, dpr: devicePixelRatio };
+  camFit();
 }
-function camKick() { if (!CAM.on || camRaf) return; camRaf = requestAnimationFrame(() => { camRaf = 0; if (CAM.on && camKey() !== CAM.key) redraw(); }); }
-function camSync() { if (CAM.on && camKey() !== CAM.key) redraw(); }
+function camFit() {                                     // așază canvasul desenat peste foaie la zoom-ul de acum (fără redesenare; la ciupit e întins puțin până se redesenează)
+  const r = CAM.r, pg = document.getElementById('cvpg'); if (!CAM.on || !r || !pg) return;
+  const ox = pg.offsetLeft + pg.clientLeft, oy = pg.offsetTop + pg.clientTop, st = cv.style;
+  st.left = (ox + r.x0 * zoom) + 'px'; st.top = (oy + r.y0 * zoom) + 'px'; st.width = ((r.x1 - r.x0) * zoom) + 'px'; st.height = ((r.y1 - r.y0) * zoom) + 'px';
+}
+let camT = 0;
+const camLazy = () => typeof gest !== 'undefined' && !!gest;     // ciupit cu două degete: redesenăm când se oprește mișcarea
+function camLater() { clearTimeout(camT); camT = setTimeout(() => { camT = 0; if (CAM.on && camNeed()) redraw(); }, 140); }
+function camKick() { if (!CAM.on) return; camFit(); if (camLazy()) { camLater(); return; } if (camRaf) return; camRaf = requestAnimationFrame(() => { camRaf = 0; if (CAM.on && camNeed()) redraw(); }); }
+function camSync() { if (CAM.on && camNeed()) redraw(); }
 let CAM_R = 0;                                          // rezoluția folosită cât timp camera e oprită pentru o miniatură (mică = rapid)
 function camFull(fn, r) { return function () { if (!CAM.on) return fn.apply(this, arguments); CAM_OFF++; CAM_R = r || 0; try { redraw(); return fn.apply(this, arguments); } finally { CAM_OFF--; CAM_R = 0; redraw(); } }; }
 const hiRes = (() => { try { return localStorage.getItem('vt_hires') !== '0'; } catch (_) { return true; } })();
@@ -2370,7 +2386,7 @@ function redraw(ghost) {
     if (cam) { if (!CAM.on) camSet(true); PW = w; PH = h; }
     else if (CAM.on) camSet(false);
     if (!cam || CAM_OFF) {                           // fără cameră, sau o clipă pagina întreagă pentru PDF / miniatură (nu se vede pe ecran: totul e sincron)
-    if (cam) { CAM.tx = CAM.ty = 0; CAM.key = ''; }
+    if (cam) { CAM.tx = CAM.ty = 0; CAM.r = null; }
     R = CAM_R ? CAM_R : hiRes ? Math.max(1, Math.min(2, Math.floor(Math.sqrt(16e6 / (w * h)) * 2) / 2)) : 1;      // maxim ~16 milioane de pixeli, ca să nu încarce tableta
     if (cv.width !== Math.round(w * R)) cv.width = Math.round(w * R); if (cv.height !== Math.round(h * R)) cv.height = Math.round(h * R); } }
   applyZoom();
@@ -2688,7 +2704,7 @@ function applyZoom() {
   const w = document.getElementById('canvas-wrap');
   if (w && w.clientWidth) {                        // loc liber în jurul paginii (jumătate de ecran pe fiecare parte): zoom-ul rămâne unde ții degetele, pagina nu mai fuge în sus
     if (!cvPad) { cvPad = document.createElement('div'); cvPad.id = 'cvpad'; cv.parentNode.insertBefore(cvPad, cv); cvPad.appendChild(cv); cv.style.display = 'block'; }
-    const big = window.__wheelZ || (typeof pcOn === 'function' && pcOn()), mx = Math.round(w.clientWidth * (big ? 2 : .5)), my = Math.round(w.clientHeight * (big ? 2 : .5));   // PC (rotița): loc liber cât un ecran întreg, ca zoom-ul să rămână exact sub mouse și la pagină mică (09.12)
+    const big = window.__wheelZ || CAM.on || (typeof pcOn === 'function' && pcOn()), mx = Math.round(w.clientWidth * (big ? 2 : .5)), my = Math.round(w.clientHeight * (big ? 2 : .5));   // PC (rotița): loc liber cât un ecran întreg, ca zoom-ul să rămână exact sub mouse și la pagină mică (09.12)
     cvPad.style.width = (cw + 2 * mx) + 'px'; cvPad.style.height = (ch + 2 * my) + 'px';
     if (mx !== cvM.x || my !== cvM.y) { el.style.margin = my + 'px 0 0 ' + mx + 'px'; w.scrollLeft += mx - cvM.x; w.scrollTop += my - cvM.y; cvM = { x:mx, y:my, el }; }
     else if (cvM.el !== el) { el.style.margin = my + 'px 0 0 ' + mx + 'px'; cvM.el = el; }       // camera pornită / oprită: marginea trece pe foaia albă
@@ -3277,7 +3293,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 239;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 240;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3337,7 +3353,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '1f049df3bd9c';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '27762c48157f';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
