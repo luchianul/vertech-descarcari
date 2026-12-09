@@ -1822,7 +1822,8 @@ const cvRect = () => cvPg().getBoundingClientRect(), cvOX = () => cvPg().offsetL
 function camOn() {                                     // 09.12: pe toate aparatele, la Unifilar și Plan
   if ((currentPage !== 1 && currentPage !== 2) || window.__printing) return false;
   try { if (localStorage.getItem('vt_cam') === '0') return false; } catch (_) {}
-  const w = document.getElementById('canvas-wrap'); return !!(w && w.clientWidth);
+  const w = document.getElementById('canvas-wrap'); if (!w || !w.clientWidth) return false;
+  return typeof pcOn === 'function' && pcOn() && !(typeof isCoarse === 'function' && isCoarse());   // 09.12 seara: pe tabletă/telefon ciupitul nu mergea → acolo desenul vechi până găsim cauza
 }
 function camSet(on) {
   const w = document.getElementById('canvas-wrap');
@@ -3332,7 +3333,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 243;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 244;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3392,7 +3393,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '4036fdabfea2';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'd791bbcd4182';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
