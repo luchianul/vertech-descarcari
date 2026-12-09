@@ -2255,7 +2255,13 @@ function symText(c, it) {
 }
 const STRUCT = ['door', 'window', 'stair', 'stair_r'];
 let SS = .5;
-const symK = it => (it && it.sc) || SS;          // mărimea unui simbol din plan: a lui (zonă aleasă de tine) sau cea generală                                 // mărimea simbolurilor din plan (1 = 100%)
+const symK = it => (it && it.sc) || SS;
+function symC(it) {                                     // centrul simbolului așa cum se vede pe plan (cele lipite de perete se micșorează spre perete)
+  const wm = currentPage === 2 && it.t === 'sym' && !STRUCT.includes(it.k) && WALLMOUNT[it.k], k = symK(it);
+  if (!wm || k === 1) return { x: it.x, y: it.y };
+  const lx = wm[0] * (1 - k), ly = wm[1] * (1 - k), a = it.a || 0;
+  return { x: it.x + Math.cos(a) * lx - Math.sin(a) * ly, y: it.y + Math.sin(a) * lx + Math.cos(a) * ly };
+}          // mărimea unui simbol din plan: a lui (zonă aleasă de tine) sau cea generală                                 // mărimea simbolurilor din plan (1 = 100%)
 let BT = null;                               // arborele tablourilor importat din Trikker: { kids:[ {c:'A'} | {d:'diff'|'feeder'|'sect', b:{kids:[…]}} ] }
 const SSV = [1, .8, .65, .5, .4];
 function ssText() { const b = document.getElementById('ssbtn'); if (b) b.textContent = 'Simboluri: ' + Math.round(SS * 100) + '%'; }
@@ -2797,12 +2803,13 @@ function wallHit(p) {                              // peretele de sub deget (dac
   pages[2].forEach(w => { if (!isWall(w) || !pmEditable(w)) return; const d = w.bw ? arcDist(p, w) : distSeg(p, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }); if (d < bd) { bd = d; best = w; } });
   return best;
 }
-function symHit(p) {                            // simbolul de pe plan de sub deget (cele mici înaintea scărilor)
-  const L = pages[2], tol = isCoarse() ? 30 : 22;
+function symHit(p) {                            // simbolul de pe plan de sub deget: cel mai apropiat (după centrul lui văzut), apoi ușă / fereastră, apoi scări
+  const L = pages[2], tol = isCoarse() ? 30 : 22; let best = null, bd = tol, dw = null;
   for (let i = L.length - 1; i >= 0; i--) { const it = L[i]; if (it.t !== 'sym' || STAIRS.includes(it.k) || !pmEditable(it)) continue;
-    if (it.k === 'door') { const D = it.dw || 40, F = selFrame(it), [lx, ly] = F.inv(p), b = F.b; if (lx >= b[0] - 6 && lx <= b[2] + 6 && ly >= b[1] - 6 && ly <= b[3] + 6) return it; continue; }
-    if (it.k === 'window') { const len = it.len || 50; if (distSeg(p, it, { x: it.x + Math.cos(it.a) * len, y: it.y + Math.sin(it.a) * len }) < 14) return it; continue; }
-    if (Math.hypot(p.x - it.x, p.y - it.y) < tol) return it; }
+    if (it.k === 'door') { if (!dw) { const F = selFrame(it), [lx, ly] = F.inv(p), b = F.b; if (lx >= b[0] - 6 && lx <= b[2] + 6 && ly >= b[1] - 6 && ly <= b[3] + 6) dw = it; } continue; }
+    if (it.k === 'window') { const len = it.len || 50; if (!dw && distSeg(p, it, { x: it.x + Math.cos(it.a) * len, y: it.y + Math.sin(it.a) * len }) < 14) dw = it; continue; }
+    const c = symC(it), d = Math.hypot(p.x - c.x, p.y - c.y); if (d < bd) { bd = d; best = it; } }
+  if (best) return best; if (dw) return dw;
   for (let i = L.length - 1; i >= 0; i--) { const it = L[i]; if (it.t === 'sym' && STAIRS.includes(it.k) && pmEditable(it) && stairHit(it, p, 0)) return it; }
   return null;
 }
@@ -3293,7 +3300,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 240;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 241;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3353,7 +3360,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '27762c48157f';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'f469773e0ecd';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -3625,7 +3632,7 @@ function drawHandles(only) {                      // mânere albastre când e ac
 const newUid = () => Math.random().toString(36).slice(2, 10);
 function hitSym(p) {
   let best = null, bd = isCoarse() ? 36 : 24; if (typeof isPhone === 'function' && isPhone()) bd = Math.max(bd, 34 / (zoom || 1));   // telefon: desenul e mic, degetul gros → zonă de atingere mai mare
-  pages[currentPage].forEach(it => { if (it.t === 'sym' && it.uid && IDSYM.includes(it.k)) { const d = Math.hypot(p.x-it.x, p.y-it.y); if (d < bd) { bd = d; best = it; } } });
+  pages[currentPage].forEach(it => { if (it.t === 'sym' && it.uid && IDSYM.includes(it.k)) { const c = symC(it), d = Math.hypot(p.x-c.x, p.y-c.y); if (d < bd) { bd = d; best = it; } } });
   return best;
 }
 function setComponentId(uid, id) {          // toate simbolurile legate între ele primesc același circuit
@@ -6481,7 +6488,7 @@ const noCircAll = () => ALLP().filter(i => i.t === 'sym' && CAT[i.k] && !(i.id |
 let ncPulse = null, ncIdx = 0;
 function drawNoCirc() {                              // în desenul planului: doar pata roșie (fixă); inelul care pulsează e pe un strat separat, mic (09.12: înainte se redesena tot planul de ~6 ori pe secundă)
   const L = noCircList(); if (!L.length) return;
-  ct.save(); ct.globalAlpha = .26; ct.fillStyle = '#e11d2e'; L.forEach(i => { ct.beginPath(); ct.arc(i.x, i.y, 22 * Math.max(.45, symK(i)), 0, 7); ct.fill(); }); ct.restore();   // 09.12: doar o pată roz-roșie transparentă, cât simbolul, fără margine și fără puls
+  ct.save(); ct.globalAlpha = .26; ct.fillStyle = '#e11d2e'; L.forEach(i => { const c = symC(i); ct.beginPath(); ct.arc(c.x, c.y, 22 * Math.max(.45, symK(i)), 0, 7); ct.fill(); }); ct.restore();   // 09.12: doar o pată roz-roșie transparentă, cât simbolul, fără margine și fără puls
 }
 let ncOv = null;
 function ncPulseDraw() {                             // stratul cu inelele care pulsează: se desenează doar inelele, nu planul
@@ -10249,7 +10256,7 @@ function ambCands(p) {
   const tol = isCoarse() ? 30 : 22, seen = new Set(), out = [];
   pages[2].forEach(it => {
     if (it.t !== 'sym' || STRUCT.includes(it.k) || !pmEditable(it) || (typeof isOpen === 'function' && isOpen(it))) return;
-    const d = Math.hypot(p.x - it.x, p.y - it.y); if (d >= tol) return;
+    const c = symC(it), d = Math.hypot(p.x - c.x, p.y - c.y); if (d >= tol) return;
     out.push({ it, d });
   });
   out.sort((a, b) => a.d - b.d);
@@ -10280,7 +10287,7 @@ const ambRedraw0 = redraw;
 redraw = function () {                                // numerele 1, 2, 3 și pe plan, ca să vezi care e care
   const r = ambRedraw0.apply(this, arguments);
   if (ambHi && currentPage === 2) { const z = 1 / zoom; ct.save(); ct.font = 'bold ' + Math.round(12 * z) + 'px Arial'; ct.textAlign = 'center'; ct.textBaseline = 'middle';
-    ambHi.forEach((it, i) => { const R = 9 * z, x = it.x + 14 * Math.max(.5, symK(it)), y = it.y - 14 * Math.max(.5, symK(it));
+    ambHi.forEach((it, i) => { const R = 9 * z, c = symC(it), x = c.x + 14 * Math.max(.5, symK(it)), y = c.y - 14 * Math.max(.5, symK(it));
       ct.fillStyle = '#2563eb'; ct.strokeStyle = '#fff'; ct.lineWidth = 2 * z; ct.beginPath(); ct.arc(x, y, R, 0, 7); ct.fill(); ct.stroke(); ct.fillStyle = '#fff'; ct.fillText(String(i + 1), x, y + .5 * z); });
     ct.restore(); }
   return r;
