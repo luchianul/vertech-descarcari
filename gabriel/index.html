@@ -1717,6 +1717,9 @@ body.pcd.pcdset #ndaside > .ndusr { background: #0f1a2e !important; }
 #gselbar .gsc button.on { background: #2563eb; }
 @media print { #ambpop { display: none !important; } }
 #gselbar { max-width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; } #gselbar > span:first-child { white-space: nowrap; }
+/* Camera pe PC (09.12): foaia albă e #cvpg, canvasul stă deasupra doar pe bucata care se vede */
+html body.cam #c { position: absolute !important; margin: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; outline: none !important; border-radius: 0 !important; }
+html body.cam #canvas-wrap { overflow-anchor: none; }
 </style>
 </head>
 <body>
@@ -1809,7 +1812,50 @@ const cv = document.getElementById('c'), ct = cv.getContext('2d');
 const pdNew = () => ({ m: { g: {}, c: {}, d: {}, inc: false }, rv: '', rd: '' });      // date de predare ale proiectului (măsurători, revizie), salvate odată cu el
 let PD = pdNew();
 let R = 1;                                              // claritate pe ecran: desenul se face la R× rezoluție (1–2), dar toate coordonatele rămân cele „logice”; exportul/tipărirea rămân ca înainte
-const LW = () => cv.width / R, LH = () => cv.height / R;
+let PW = null, PH = null;                               // mărimea logică a paginii când desenăm „cu cameră” (pe PC, la Plan)
+const LW = () => PW != null ? PW : cv.width / R, LH = () => PH != null ? PH : cv.height / R;
+/* ---- „Camera” (09.12, doar PC, pagina Plan): canvasul are mărimea ecranului și se redesenează la fiecare zoom / derulare,
+   la claritatea ecranului. Pagina (foaia albă) e un div separat (#cvpg); coordonatele rămân cele logice ca înainte. ---- */
+const CAM = { on: false, tx: 0, ty: 0, key: '' }; let CAM_OFF = 0, camRaf = 0;
+const cvPg = () => (CAM.on && document.getElementById('cvpg')) || cv;
+const cvRect = () => cvPg().getBoundingClientRect(), cvOX = () => cvPg().offsetLeft, cvOY = () => cvPg().offsetTop, cvOW = () => cvPg().offsetWidth;
+function camOn() {
+  if (currentPage !== 2 || window.__printing) return false;
+  try { if (localStorage.getItem('vt_cam') === '0') return false; } catch (_) {}
+  const w = document.getElementById('canvas-wrap'); if (!w || !w.clientWidth) return false;
+  return typeof pcOn === 'function' && pcOn() && !(typeof isCoarse === 'function' && isCoarse());
+}
+function camKey() { const w = document.getElementById('canvas-wrap'); return w ? [w.scrollLeft, w.scrollTop, w.clientWidth, w.clientHeight, zoom, PW, PH, devicePixelRatio].join() : ''; }
+function camSet(on) {
+  const w = document.getElementById('canvas-wrap');
+  if (on) {
+    let pg = document.getElementById('cvpg'); if (!pg) { pg = document.createElement('div'); pg.id = 'cvpg'; }
+    document.body.classList.remove('cam'); const cs = getComputedStyle(cv);
+    ['backgroundColor', 'backgroundImage', 'backgroundRepeat', 'boxShadow', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'borderRadius', 'outline', 'outlineOffset', 'boxSizing'].forEach(k => pg.style[k] = cs[k]);
+    pg.style.display = 'block'; pg.style.flex = 'none';
+    if (pg.parentNode !== cv.parentNode || pg.nextSibling !== cv) cv.parentNode.insertBefore(pg, cv);
+    CAM.on = true; document.body.classList.add('cam'); cv.style.margin = '';
+    if (w && getComputedStyle(w).position === 'static') w.style.position = 'relative';
+    if (w) w.style.overflowAnchor = 'none';               // altfel browserul „ajută” și sare derularea când camera pornește / se oprește
+    if (w && !w.__cam) { w.__cam = 1; w.addEventListener('scroll', () => { if (CAM.on && camKey() !== CAM.key) redraw(); }, { passive: true }); }
+  } else {
+    CAM.on = false; document.body.classList.remove('cam'); const pg = document.getElementById('cvpg'); if (pg) pg.remove();
+    cv.style.left = cv.style.top = ''; PW = PH = null; CAM.key = ''; if (typeof cvM !== 'undefined') cvM.el = null;
+  }
+}
+function camPlace() {                                   // canvasul acoperă doar bucata de pagină care se vede
+  const w = document.getElementById('canvas-wrap'), pg = document.getElementById('cvpg'); if (!w || !pg) return;
+  const dpr = Math.max(1, Math.min(3, devicePixelRatio || 1)), ox = pg.offsetLeft + pg.clientLeft, oy = pg.offsetTop + pg.clientTop, cw = LW() * zoom, ch = LH() * zoom;
+  let x0 = Math.floor(Math.max(0, w.scrollLeft - ox)), y0 = Math.floor(Math.max(0, w.scrollTop - oy)), x1 = Math.ceil(Math.min(cw, w.scrollLeft + w.clientWidth - ox)), y1 = Math.ceil(Math.min(ch, w.scrollTop + w.clientHeight - oy));
+  if (x1 - x0 < 1 || y1 - y0 < 1) { x0 = y0 = 0; x1 = y1 = 1; }
+  const st = cv.style; st.left = (ox + x0) + 'px'; st.top = (oy + y0) + 'px'; st.width = (x1 - x0) + 'px'; st.height = (y1 - y0) + 'px';
+  const bw = Math.round((x1 - x0) * dpr), bh = Math.round((y1 - y0) * dpr); if (cv.width !== bw) cv.width = bw; if (cv.height !== bh) cv.height = bh;
+  R = zoom * dpr; CAM.tx = -x0 * dpr; CAM.ty = -y0 * dpr; CAM.key = camKey();
+}
+function camKick() { if (!CAM.on || camRaf) return; camRaf = requestAnimationFrame(() => { camRaf = 0; if (CAM.on && camKey() !== CAM.key) redraw(); }); }
+function camSync() { if (CAM.on && camKey() !== CAM.key) redraw(); }
+let CAM_R = 0;                                          // rezoluția folosită cât timp camera e oprită pentru o miniatură (mică = rapid)
+function camFull(fn, r) { return function () { if (!CAM.on) return fn.apply(this, arguments); CAM_OFF++; CAM_R = r || 0; try { redraw(); return fn.apply(this, arguments); } finally { CAM_OFF--; CAM_R = 0; redraw(); } }; }
 const hiRes = (() => { try { return localStorage.getItem('vt_hires') !== '0'; } catch (_) { return true; } })();
 const G = 10;                                   // pasul de aliniere (px)
 let plans = [{ name:'Parter', items:[] }], lvl = 0;   // planul casei: mai multe niveluri
@@ -2112,7 +2158,7 @@ function ftx(c, tag, it, t, x, y) {      // fillText care își notează caseta 
   if (!noRec && t) {
     const m = c.getTransform(), kk = c === ct ? R : 1, w = c.measureText(t).width, h = parseInt((c.font.match(/(\d+)px/) || [0,12])[1]);
     const x0 = c.textAlign === 'center' ? x - w/2 : c.textAlign === 'right' ? x - w : x, y0 = c.textBaseline === 'middle' ? y - h/2 : y - h*0.8;
-    const P = [[x0,y0],[x0+w,y0],[x0,y0+h],[x0+w,y0+h]].map(([a,b]) => [(m.a*a + m.c*b + m.e) / kk, (m.b*a + m.d*b + m.f) / kk]);
+    const P = [[x0,y0],[x0+w,y0],[x0,y0+h],[x0+w,y0+h]].map(([a,b]) => [(m.a*a + m.c*b + m.e - (c === ct && CAM.on ? CAM.tx : 0)) / kk, (m.b*a + m.d*b + m.f - (c === ct && CAM.on ? CAM.ty : 0)) / kk]);
     TB.push({ it, tag, x0:Math.min(...P.map(q => q[0])), x1:Math.max(...P.map(q => q[0])), y0:Math.min(...P.map(q => q[1])), y1:Math.max(...P.map(q => q[1])) });
   }
   c.fillText(t, x, y);
@@ -2310,7 +2356,7 @@ function textAt(r) {                       // ultimul text desenat sub cursor
   for (let i = TB.length-1; i >= 0; i--) { const q = TB[i]; if (r.x >= q.x0-4 && r.x <= q.x1+4 && r.y >= q.y0-4 && r.y <= q.y1+4 && !(currentPage === 2 && typeof pmEditable === 'function' && !pmEditable(q.it))) return { it:q.it, tag:q.tag }; }
   return null;
 }
-function rawPos(e) { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * LW() / r.width, y:(e.clientY - r.top) * LH() / r.height }; }
+function rawPos(e) { const r = cvRect(); return { x:(e.clientX - r.left) * LW() / r.width, y:(e.clientY - r.top) * LH() / r.height }; }
 function redraw(ghost) {
   lblBoxes = [];
   if (currentPage === 1 && pages[1].length) {      // ce iese în sus/stânga foii nu se vede: coborâm tot desenul ca să încapă
@@ -2320,15 +2366,23 @@ function redraw(ghost) {
   }
   { let mw = 0, mh = 0; pages[currentPage].forEach(i => { mw = Math.max(mw, i.x || 0, i.x1 || 0, i.x2 || 0); mh = Math.max(mh, i.y || 0, i.y1 || 0, i.y2 || 0); });
     const w = Math.max(1100, mw + 90), h = Math.max(900, mh + (currentPage === 1 ? 130 : 90));
-    R = hiRes ? Math.max(1, Math.min(2, Math.floor(Math.sqrt(16e6 / (w * h)) * 2) / 2)) : 1;      // maxim ~16 milioane de pixeli, ca să nu încarce tableta
-    if (cv.width !== Math.round(w * R)) cv.width = Math.round(w * R); if (cv.height !== Math.round(h * R)) cv.height = Math.round(h * R); }
+    const cam = camOn();
+    if (cam) { if (!CAM.on) camSet(true); PW = w; PH = h; }
+    else if (CAM.on) camSet(false);
+    if (!cam || CAM_OFF) {                           // fără cameră, sau o clipă pagina întreagă pentru PDF / miniatură (nu se vede pe ecran: totul e sincron)
+    if (cam) { CAM.tx = CAM.ty = 0; CAM.key = ''; }
+    R = CAM_R ? CAM_R : hiRes ? Math.max(1, Math.min(2, Math.floor(Math.sqrt(16e6 / (w * h)) * 2) / 2)) : 1;      // maxim ~16 milioane de pixeli, ca să nu încarce tableta
+    if (cv.width !== Math.round(w * R)) cv.width = Math.round(w * R); if (cv.height !== Math.round(h * R)) cv.height = Math.round(h * R); } }
   applyZoom();
-  ct.setTransform(R, 0, 0, R, 0, 0); ct.clearRect(0, 0, LW(), LH()); TB = []; noRec = false;
+  if (CAM.on && !CAM_OFF) camPlace();
+  ct.setTransform(R, 0, 0, R, CAM.on ? CAM.tx : 0, CAM.on ? CAM.ty : 0); ct.clearRect(0, 0, LW(), LH()); TB = []; noRec = false;
   U = {}; pages[currentPage].forEach(i => { if (i.uid) U[i.uid] = i; });
   const isSt = it => it.t === 'sym' && STAIRS.includes(it.k);   // scările se desenează primele, sub restul
   const pmOn = currentPage === 2 && !window.__printing && typeof PM !== 'undefined';     // Plan casă / Plan electric (doar pe ecran; PDF-ul are tot)
   const vis = it => !(pmOn && PM === 'casa' && isElecItem(it));
-  const dr = it => { if (pmOn && PM === 'el' && isHouseItem(it)) {   // și numele camerelor scrise în Plan casă, ca pereții (05.12)
+  const cull = CAM.on && !CAM_OFF, vx0 = -CAM.tx / R - 160, vy0 = -CAM.ty / R - 160, vx1 = vx0 + cv.width / R + 320, vy1 = vy0 + cv.height / R + 320;   // camera: simbolurile din afara ecranului nu se desenează
+  const dr = it => { if (cull && it.t === 'sym' && !STRUCT.includes(it.k) && (it.x < vx0 || it.x > vx1 || it.y < vy0 || it.y > vy1)) return;
+    if (pmOn && PM === 'el' && isHouseItem(it)) {   // și numele camerelor scrise în Plan casă, ca pereții (05.12)
     ct.save(); ct.globalAlpha = .5; drawItem(ct, it); ct.restore(); } else drawItem(ct, it); };
   pages[currentPage].filter(it => isSt(it) && vis(it)).forEach(dr);
   pages[currentPage].filter(it => !isSt(it) && vis(it)).forEach(dr);
@@ -2630,21 +2684,23 @@ function quickLink() { setMode('link'); }
 let zoom = 1;
 let cvPad = null, cvM = { x:0, y:0 };
 function applyZoom() {
-  const cw = Math.round(LW() * zoom), ch = Math.round(LH() * zoom); cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.style.backgroundSize = (20*zoom) + 'px ' + (20*zoom) + 'px';
+  const el = cvPg(), cw = Math.round(LW() * zoom), ch = Math.round(LH() * zoom); el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.backgroundSize = (20*zoom) + 'px ' + (20*zoom) + 'px';
   const w = document.getElementById('canvas-wrap');
   if (w && w.clientWidth) {                        // loc liber în jurul paginii (jumătate de ecran pe fiecare parte): zoom-ul rămâne unde ții degetele, pagina nu mai fuge în sus
     if (!cvPad) { cvPad = document.createElement('div'); cvPad.id = 'cvpad'; cv.parentNode.insertBefore(cvPad, cv); cvPad.appendChild(cv); cv.style.display = 'block'; }
     const big = window.__wheelZ || (typeof pcOn === 'function' && pcOn()), mx = Math.round(w.clientWidth * (big ? 2 : .5)), my = Math.round(w.clientHeight * (big ? 2 : .5));   // PC (rotița): loc liber cât un ecran întreg, ca zoom-ul să rămână exact sub mouse și la pagină mică (09.12)
     cvPad.style.width = (cw + 2 * mx) + 'px'; cvPad.style.height = (ch + 2 * my) + 'px';
-    if (mx !== cvM.x || my !== cvM.y) { cv.style.margin = my + 'px 0 0 ' + mx + 'px'; w.scrollLeft += mx - cvM.x; w.scrollTop += my - cvM.y; cvM = { x:mx, y:my }; }
+    if (mx !== cvM.x || my !== cvM.y) { el.style.margin = my + 'px 0 0 ' + mx + 'px'; w.scrollLeft += mx - cvM.x; w.scrollTop += my - cvM.y; cvM = { x:mx, y:my, el }; }
+    else if (cvM.el !== el) { el.style.margin = my + 'px 0 0 ' + mx + 'px'; cvM.el = el; }       // camera pornită / oprită: marginea trece pe foaia albă
   }
   wrapGrid();
+  if (CAM.on) camKick();
 }
-function wrapGrid() { const w = document.getElementById('canvas-wrap'); if (!w) return; const g = 20 * zoom; w.style.backgroundSize = g + 'px ' + g + 'px'; w.style.backgroundPosition = (((cv.offsetLeft % g) + g) % g) + 'px ' + (((cv.offsetTop % g) + g) % g) + 'px'; }
+function wrapGrid() { const w = document.getElementById('canvas-wrap'); if (!w) return; const g = 20 * zoom; w.style.backgroundSize = g + 'px ' + g + 'px'; w.style.backgroundPosition = (((cvOX() % g) + g) % g) + 'px ' + (((cvOY() % g) + g) % g) + 'px'; }
 window.addEventListener('resize', () => setTimeout(wrapGrid, 50));
 function setZoom(z) { zoom = Math.max(.3, Math.min(3, z)); applyZoom(); }
-function zoomBy(f) { const w = document.getElementById('canvas-wrap'), cx = (w.scrollLeft + w.clientWidth/2 - cv.offsetLeft) / zoom, cy = (w.scrollTop + w.clientHeight/2 - cv.offsetTop) / zoom; setZoom(zoom * f); w.scrollLeft = cx*zoom + cv.offsetLeft - w.clientWidth/2; w.scrollTop = cy*zoom + cv.offsetTop - w.clientHeight/2; }
-function zoomFit() { const w = document.getElementById('canvas-wrap'); setZoom(Math.min((w.clientWidth - 60) / LW(), (w.clientHeight - 60) / LH(), 2)); w.scrollLeft = cv.offsetLeft - (w.clientWidth - LW() * zoom) / 2; w.scrollTop = cv.offsetTop - (w.clientHeight - LH() * zoom) / 2; }   // pagina întreagă, pe mijlocul ecranului
+function zoomBy(f) { const w = document.getElementById('canvas-wrap'), cx = (w.scrollLeft + w.clientWidth/2 - cvOX()) / zoom, cy = (w.scrollTop + w.clientHeight/2 - cvOY()) / zoom; setZoom(zoom * f); w.scrollLeft = cx*zoom + cvOX() - w.clientWidth/2; w.scrollTop = cy*zoom + cvOY() - w.clientHeight/2; camSync(); }
+function zoomFit() { const w = document.getElementById('canvas-wrap'); setZoom(Math.min((w.clientWidth - 60) / LW(), (w.clientHeight - 60) / LH(), 2)); w.scrollLeft = cvOX() - (w.clientWidth - LW() * zoom) / 2; w.scrollTop = cvOY() - (w.clientHeight - LH() * zoom) / 2; camSync(); }   // pagina întreagă, pe mijlocul ecranului
 window.addEventListener('resize', () => setTimeout(() => { try { applyZoom(); } catch (_) {} }, 80));
 
 /* rotița mouse-ului: zoom lin exact sub mouse (ca la planul colegului, 08.12); Shift + rotița = derulare stânga-dreapta */
@@ -2659,9 +2715,10 @@ document.getElementById('canvas-wrap').addEventListener('wheel', e => {
   wzRaf = requestAnimationFrame(() => {
     wzRaf = 0; const f = wzF; wzF = 1; if (Math.abs(f - 1) < 1e-4) return;
     const w = document.getElementById('canvas-wrap'), r = w.getBoundingClientRect();
-    const cx = (w.scrollLeft + wzX - r.left - cv.offsetLeft) / zoom, cy = (w.scrollTop + wzY - r.top - cv.offsetTop) / zoom;
+    const cx = (w.scrollLeft + wzX - r.left - cvOX()) / zoom, cy = (w.scrollTop + wzY - r.top - cvOY()) / zoom;
     setZoom(zoom * f);
-    w.scrollLeft = cx * zoom + cv.offsetLeft - (wzX - r.left); w.scrollTop = cy * zoom + cv.offsetTop - (wzY - r.top);
+    w.scrollLeft = cx * zoom + cvOX() - (wzX - r.left); w.scrollTop = cy * zoom + cvOY() - (wzY - r.top);
+    camSync();                                     // camera: redesenează imediat, în același cadru
   });
 }, { passive: false });
 /* ---------- Simbol selectat pe plan: mânere direct pe el (mută, rotește, întoarce, mărește, editează, șterge) ---------- */
@@ -3220,7 +3277,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 238;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 239;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3280,7 +3337,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '4184b71e2d67';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '1f049df3bd9c';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -3299,7 +3356,7 @@ function exportPNG() {
 
 /* ---------- Mouse (coordonate corecte chiar dacă pagina e scalată) ---------- */
 function pos(e) {
-  const r = cv.getBoundingClientRect();
+  const r = cvRect();
   return { x: Math.round((e.clientX - r.left) * LW() / r.width / G) * G,
            y: Math.round((e.clientY - r.top)  * LH() / r.height / G) * G };
 }
@@ -3843,7 +3900,7 @@ function ensureLoupe() { let l = document.getElementById('loupe'); if (!l) { l =
 function showLoupe(e, q) {
   if (!touchLike(e) || !q) return;
   const l = ensureLoupe(), c = l.getContext('2d'), S = 70;
-  c.fillStyle = '#fff'; c.fillRect(0, 0, 140, 140); c.drawImage(cv, (q.x - S / 2) * R, (q.y - S / 2) * R, S * R, S * R, 0, 0, 140, 140);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 140, 140); c.drawImage(cv, (q.x - S / 2) * R + (CAM.on ? CAM.tx : 0), (q.y - S / 2) * R + (CAM.on ? CAM.ty : 0), S * R, S * R, 0, 0, 140, 140);
   c.strokeStyle = '#c0392b'; c.lineWidth = 1; c.beginPath(); c.moveTo(70, 52); c.lineTo(70, 88); c.moveTo(52, 70); c.lineTo(88, 70); c.stroke();
   let left = e.clientX - 70, top = e.clientY - 190; if (top < 6) top = e.clientY + 50; left = Math.max(6, Math.min(innerWidth - 146, left));
   l.style.left = left + 'px'; l.style.top = top + 'px'; l.style.display = 'block';
@@ -4194,7 +4251,7 @@ function cufarGo(ids) {                            // du-mă la circuit: pe nive
   const xs = L.map(i => i.x), ys = L.map(i => i.y), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const w = document.getElementById('canvas-wrap'); if (!w) return;
   const cp = document.getElementById('cufar'), off = cp && cp.offsetWidth ? Math.max(0, cp.getBoundingClientRect().right - w.getBoundingClientRect().left) : 0;   // centrăm în partea vizibilă (nu sub Cufăr)
-  w.scrollTo({ left: cx * zoom + cv.offsetLeft - (off + (w.clientWidth - off) / 2), top: cy * zoom + cv.offsetTop - w.clientHeight / 2, behavior: 'smooth' });
+  w.scrollTo({ left: cx * zoom + cvOX() - (off + (w.clientWidth - off) / 2), top: cy * zoom + cvOY() - w.clientHeight / 2, behavior: 'smooth' });
 }
 function buildCufar() {
   let el = document.getElementById('cufar');
@@ -4309,9 +4366,9 @@ function moveGesture() {
   if (touches.size < 2) return;
   const p = gPts(), w = document.getElementById('canvas-wrap'), r = w.getBoundingClientRect();
   const d = Math.hypot(p[0].clientX - p[1].clientX, p[0].clientY - p[1].clientY), mx = (p[0].clientX + p[1].clientX)/2, my = (p[0].clientY + p[1].clientY)/2;
-  const cx = (gest.sl0 + gest.mx0 - r.left - cv.offsetLeft) / gest.z0, cy = (gest.st0 + gest.my0 - r.top - cv.offsetTop) / gest.z0;
+  const cx = (gest.sl0 + gest.mx0 - r.left - cvOX()) / gest.z0, cy = (gest.st0 + gest.my0 - r.top - cvOY()) / gest.z0;
   setZoom(gest.z0 * d / gest.d0);
-  w.scrollLeft = cx*zoom + cv.offsetLeft - (mx - r.left); w.scrollTop = cy*zoom + cv.offsetTop - (my - r.top);   // punctul dintre degete rămâne sub degete, la orice mărime
+  w.scrollLeft = cx*zoom + cvOX() - (mx - r.left); w.scrollTop = cy*zoom + cvOY() - (my - r.top);   // punctul dintre degete rămâne sub degete, la orice mărime
 }
 cv.addEventListener('pointerdown', e => {
   if (panMode) return;
@@ -4455,7 +4512,7 @@ function sigPad(cv, initial) {                 // câmp de semnat cu degetul / m
   const g = cv.getContext('2d'); g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#111';
   let down = false, last = null, dirty = false, has = !!initial;
   if (initial) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, cv.width, cv.height); im.src = initial; }
-  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  const pt = e => { const r = cvRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
   cv.style.touchAction = 'none';
   cv.addEventListener('pointerdown', e => { down = true; last = pt(e); cv.setPointerCapture(e.pointerId); g.beginPath(); g.arc(last[0], last[1], 1.2, 0, 7); g.fillStyle = '#111'; g.fill(); e.preventDefault(); });
   cv.addEventListener('pointermove', e => { if (!down) return; const p = pt(e); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; dirty = has = true; });
@@ -6412,14 +6469,14 @@ function drawNoCirc() {                              // în desenul planului: do
 }
 let ncOv = null;
 function ncPulseDraw() {                             // stratul cu inelele care pulsează: se desenează doar inelele, nu planul
-  const show = currentPage === 2 && !(typeof PM !== 'undefined' && PM === 'casa') && !document.getElementById('ov') && cv && cv.offsetWidth;
+  const show = currentPage === 2 && !(typeof PM !== 'undefined' && PM === 'casa') && !document.getElementById('ov') && cv && cvOW();
   const L = show ? noCircList() : [];
   if (!L.length) { if (ncOv) ncOv.style.display = 'none'; return; }
   if (!ncOv || !ncOv.isConnected) { ncOv = document.createElement('canvas'); ncOv.id = 'ncov'; ncOv.setAttribute('aria-hidden', 'true'); ncOv.style.cssText = 'position:absolute;pointer-events:none;z-index:2'; }
   if (ncOv.parentNode !== cv.parentNode) { cv.parentNode.insertBefore(ncOv, cv.nextSibling); if (getComputedStyle(cv.parentNode).position === 'static') cv.parentNode.style.position = 'relative'; }
-  const W = cv.offsetWidth, k = W / LW(), dpr = Math.min(2, devicePixelRatio || 1), wr = document.getElementById('canvas-wrap'), rc = cv.getBoundingClientRect(), rw = wr ? wr.getBoundingClientRect() : rc;
+  const W = cvOW(), k = W / LW(), dpr = Math.min(2, devicePixelRatio || 1), wr = document.getElementById('canvas-wrap'), rc = cvRect(), rw = wr ? wr.getBoundingClientRect() : rc;
   const vx0 = Math.max(0, rw.left - rc.left), vy0 = Math.max(0, rw.top - rc.top), vw = Math.max(1, Math.min(rc.width, rw.right - rc.left) - vx0), vh = Math.max(1, Math.min(rc.height, rw.bottom - rc.top) - vy0);   // doar partea vizibilă (strat mic, și la zoom mare)
-  ncOv.style.display = 'block'; ncOv.style.left = (cv.offsetLeft + vx0) + 'px'; ncOv.style.top = (cv.offsetTop + vy0) + 'px'; ncOv.style.width = vw + 'px'; ncOv.style.height = vh + 'px';
+  ncOv.style.display = 'block'; ncOv.style.left = (cvOX() + vx0) + 'px'; ncOv.style.top = (cvOY() + vy0) + 'px'; ncOv.style.width = vw + 'px'; ncOv.style.height = vh + 'px';
   const wpx = Math.round(vw * dpr), hpx = Math.round(vh * dpr); if (ncOv.width !== wpx || ncOv.height !== hpx) { ncOv.width = wpx; ncOv.height = hpx; }
   const c = ncOv.getContext('2d'), t = (Date.now() % 1200) / 1200, a = .35 + .5 * (1 - Math.abs(Math.sin(Math.PI * t))), r = 16 + 8 * Math.sin(Math.PI * t);
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, wpx, hpx); c.setTransform(k * dpr, 0, 0, k * dpr, -vx0 * dpr, -vy0 * dpr);
@@ -6446,7 +6503,7 @@ function noCircGo() {                                  // du-mă la următorul s
   if (currentPage !== 2) switchPage(2);
   if (!L.length) return; const it = L[ncIdx++ % L.length]; selS = it;
   try { clearTimeout(fitT); } catch (_) {}   // sari la simbol, nu la pagina întreagă
-  const w = document.getElementById('canvas-wrap'); if (w) { w.scrollLeft = it.x * zoom + cv.offsetLeft - w.clientWidth / 2; w.scrollTop = it.y * zoom + cv.offsetTop - w.clientHeight / 2; }
+  const w = document.getElementById('canvas-wrap'); if (w) { w.scrollLeft = it.x * zoom + cvOX() - w.clientWidth / 2; w.scrollTop = it.y * zoom + cvOY() - w.clientHeight / 2; }
   redraw();
 }
 function noCircWarn(loud) { noCircTick(); if (loud) { const n = noCircAll(); if (n) setTimeout(() => alert(T('{0} simboluri din plan nu au circuit, deci NU sunt în unifilar. Le vezi cu roșu în plan; atinge eticheta roșie ca să mergi la fiecare.', n)), 300); } }
@@ -8673,7 +8730,7 @@ function opBar() {
   const btn = (a, t) => '<button type="button" data-a="' + a + '"' + (a === 'del' ? ' class="del" aria-label="' + escA(T('Șterge')) + '"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[a] + '</svg>' + (t ? escH(T(t)) : '') + '</button>';
   b.innerHTML = (dt === 'usa' ? btn('fx', 'Balama') : dt === 'sl' ? btn('fx', 'Direcția') : '') + (dt === 'usa' || dt === 'sl' || dt === 'gar' ? btn('fy', 'Partea') : '') + btn('del');
   b.style.display = 'flex';
-  const rc = cv.getBoundingClientRect(), kx = rc.width / LW(), ky = rc.height / LH(), F = selFrame(it), [x0, y0, x1, y1] = F.b, P = [F.g(x0, y0), F.g(x1, y0), F.g(x1, y1), F.g(x0, y1)].map(q => ({ x: rc.left + q.x * kx, y: rc.top + q.y * ky }));
+  const rc = cvRect(), kx = rc.width / LW(), ky = rc.height / LH(), F = selFrame(it), [x0, y0, x1, y1] = F.b, P = [F.g(x0, y0), F.g(x1, y0), F.g(x1, y1), F.g(x0, y1)].map(q => ({ x: rc.left + q.x * kx, y: rc.top + q.y * ky }));
   const L = Math.min(...P.map(q => q.x)), R = Math.max(...P.map(q => q.x)), Tp = Math.min(...P.map(q => q.y)), Bt = Math.max(...P.map(q => q.y)), w = b.offsetWidth, h = b.offsetHeight, pad = opR() * kx * 2.2 + 12;
   let y = Bt + pad; if (y + h > innerHeight - 80) y = Tp - pad - h;                  // dedesubt, sau deasupra dacă nu încape
   b.style.left = Math.max(8, Math.min(innerWidth - w - 8, (L + R) / 2 - w / 2)) + 'px'; b.style.top = Math.max(70, y) + 'px';
@@ -8762,7 +8819,7 @@ opBar = function () {
     if (txt && tOk(selT)) { const it = selT; if (t.dataset.t === 'edit') ask('Text:', it.txt || '', v => { v = String(v || '').trim(); if (!v) return; it.txt = v; redraw(); save(); }); else { pages[2].splice(pages[2].indexOf(it), 1); selT = null; redraw(); save(); } return; }
     if (wall) { selDelete(); opBar(); } };
   b.style.display = 'flex';
-  const rc = cv.getBoundingClientRect(), kx = rc.width / LW(), ky = rc.height / LH(); let L, R, Tp, Bt;
+  const rc = cvRect(), kx = rc.width / LW(), ky = rc.height / LH(); let L, R, Tp, Bt;
   if (txt) { const bx = tBox(selT); L = bx.x0; R = bx.x1; Tp = bx.y0; Bt = bx.y1; } else { const w = selS, m = w.bw ? arcMid(w) : { x: (w.x1 + w.x2) / 2, y: (w.y1 + w.y2) / 2 }; L = Math.min(w.x1, w.x2, m.x); R = Math.max(w.x1, w.x2, m.x); Tp = Math.min(w.y1, w.y2, m.y); Bt = Math.max(w.y1, w.y2, m.y); }
   L = rc.left + L * kx; R = rc.left + R * kx; Tp = rc.top + Tp * ky; Bt = rc.top + Bt * ky;
   const w = b.offsetWidth, h = b.offsetHeight, pad = opR() * kx * 2.2 + 14; let x = (L + R) / 2 - w / 2, y = Bt + pad;
@@ -9018,7 +9075,7 @@ opBar = function () {
   b.onclick = e => { const t = e.target.closest('[data-s]'); if (!t || !isBarSym(selS)) return; const s = selS, a = t.dataset.s;
     if (a === 'del') { selDelete(); opBar(); } else if (a === 'edit') symSheet(s); else if (a === 'add') symBeside(s); };
   b.style.display = 'flex';
-  const rc = cv.getBoundingClientRect(), kx = rc.width / LW(), ky = rc.height / LH(), R = symR();
+  const rc = cvRect(), kx = rc.width / LW(), ky = rc.height / LH(), R = symR();
   const L = rc.left + (it.x - R) * kx, Rt = rc.left + (it.x + R) * kx, Tp = rc.top + (it.y - R) * ky, Bt = rc.top + (it.y + R) * ky;
   const w = b.offsetWidth, h = b.offsetHeight, pad = 10; let y = Bt + pad; if (y + h > innerHeight - 80) y = Tp - pad - h;
   b.style.left = Math.max(8, Math.min(innerWidth - w - 8, (L + Rt) / 2 - w / 2)) + 'px'; b.style.top = Math.max(70, Math.min(innerHeight - h - 70, y)) + 'px';
@@ -9394,7 +9451,7 @@ opBar = function () {
     opBar(); };
   b.style.display = 'flex';
   const bx = itemBox(it); if (!bx) { b.style.display = 'none'; return; }
-  const rc = cv.getBoundingClientRect(), kx = rc.width / LW(), ky = rc.height / LH();
+  const rc = cvRect(), kx = rc.width / LW(), ky = rc.height / LH();
   const L = rc.left + bx.x0 * kx, R = rc.left + bx.x1 * kx, Tp = rc.top + bx.y0 * ky, Bt = rc.top + bx.y1 * ky, w = b.offsetWidth, h = b.offsetHeight, pad = 12;
   let y = Bt + pad; if (y + h > innerHeight - 80) y = Tp - pad - h;
   b.style.left = Math.max(8, Math.min(innerWidth - w - 8, (L + R) / 2 - w / 2)) + 'px'; b.style.top = Math.max(70, Math.min(innerHeight - h - 70, y)) + 'px';
@@ -10199,7 +10256,7 @@ function ambShow(L, p) {
   o.addEventListener('pointerdown', e => { if (e.target === o) ambClose(); });
   o.querySelector('.x').onclick = ambClose;
   o.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const it = L[+b.dataset.i]; ambClose(); selS = it; redraw(); });
-  const c = o.querySelector('.card'), rc = cv.getBoundingClientRect(), x = rc.left + p.x * rc.width / LW(), y = rc.top + p.y * rc.height / LH(), w = c.offsetWidth, h = c.offsetHeight;
+  const c = o.querySelector('.card'), rc = cvRect(), x = rc.left + p.x * rc.width / LW(), y = rc.top + p.y * rc.height / LH(), w = c.offsetWidth, h = c.offsetHeight;
   c.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px';
   c.style.top = Math.max(70, Math.min(innerHeight - h - 8, y + 34 + h > innerHeight ? y - h - 34 : y + 34)) + 'px';
 }
@@ -10260,6 +10317,9 @@ rsBar = function () {
   });
   return r;
 };
+/* Camera (09.12): exporturile care citesc pixelii din canvas (PDF, PNG, miniatura proiectului) au nevoie de pagina întreagă →
+   pe durata lor desenăm ca înainte (foaia întreagă), apoi revenim la cameră. */
+capture = camFull(capture); exportPNG = camFull(exportPNG); makeThumb = camFull(makeThumb, .5);
 </script>
 <script type="text/plain" id="vtB">
 /* ---------- Licență: codul se activează o dată (online), apoi merge și fără internet până la reconfirmare ---------- */
