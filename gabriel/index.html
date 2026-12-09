@@ -2271,6 +2271,7 @@ const lblAdd = (x, y, w, h) => lblBoxes.push({ x0: x - w / 2, y0: y - h / 2, x1:
 function idLabel(c, it) {          // litera circuitului: în partea dinspre cameră, ca să știi a cui e fiecare priză
   if (currentPage === 2 && it.gid) { const f = pages[2].find(o => o.t === 'sym' && o.gid === it.gid); if (f && f !== it) return; }   // grup (lampă + siguranță + detector): o singură literă
     const ux = Math.sin(it.a), uy = -Math.cos(it.a), d0 = QTY.includes(it.k) ? 28 : (WALLMOUNT[it.k] ? 22 : 24), wm0 = WALLMOUNT[it.k] ? WALLMOUNT[it.k][1] : 0, ks = (currentPage === 2 && !STRUCT.includes(it.k)) ? symK(it) : 1, d = (d0 + wm0 + (window.ND ? 16 : 0)) * ks - wm0;   // design nou: pastila stă mai departe de simbol
+  if (window.ND && c === ct && CAM.on && !CAM_OFF && !window.__lblSlow && typeof circColor === 'function') { lblFast(it, ux, uy, d, ks); return; }   // camera: pastila din memorie (mult mai repede pe tabletă)
   c.save(); const o = offOf(it, 'id'); if (o) c.translate(o[0], o[1]); style(c, 1); c.font = 'bold ' + Math.round(13 * Math.max(ks, .75)) + 'px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const L = (currentPage === 2 && typeof pointLabel === 'function') ? pointLabel(it) : it.id;   // A1, A2… dacă circuitul are mai multe puncte
   const x = it.x + ux*d, y = it.y + uy*d; lblAdd(x, y, c.measureText(L).width + 4, 16);
@@ -2278,6 +2279,25 @@ function idLabel(c, it) {          // litera circuitului: în partea dinspre cam
     const w = c.measureText(L).width + 10, h = 17; c.fillStyle = circColor(it.id); c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - h / 2, w, h, 5); else c.rect(x - w / 2, y - h / 2, w, h); c.fill(); c.fillStyle = '#fff'; ftx(c, 'id', it, L, x, y);
   } else { c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeText(L, x, y); ftx(c, 'id', it, L, x, y); }
   c.restore();
+}
+/* Pastila cu litera circuitului, desenată o dată și ținută în memorie (la mărimea de pe ecran), apoi doar lipită.
+   Textul și culoarea ies identic; caseta pentru atingere / mutare se notează ca înainte. */
+const LBLC = new Map(), LBLW = new Map(); let lblMC = null;
+function lblTW(font, L) { const k = font + '|' + L; let w = LBLW.get(k); if (w == null) { if (!lblMC) lblMC = document.createElement('canvas').getContext('2d'); lblMC.font = font; w = lblMC.measureText(L).width; if (LBLW.size > 5000) LBLW.clear(); LBLW.set(k, w); } return w; }
+function lblImg(L, col, font, sc) {
+  const k = L + '|' + col + '|' + font + '|' + sc.toFixed(3); let e = LBLC.get(k); if (e) return e;
+  const tw = lblTW(font, L), w = tw + 10, h = 17, p = 1, cv2 = document.createElement('canvas'); cv2.width = Math.max(1, Math.ceil((w + 2 * p) * sc)); cv2.height = Math.max(1, Math.ceil((h + 2 * p) * sc));
+  const g = cv2.getContext('2d'); g.scale(sc, sc); g.translate(p + w / 2, p + h / 2); g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, 5); else g.rect(-w / 2, -h / 2, w, h); g.fill();
+  g.fillStyle = '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L, 0, 0);
+  e = { cv: cv2, ax: p + w / 2, ay: p + h / 2 }; if (LBLC.size > 3000) LBLC.clear(); LBLC.set(k, e); return e;
+}
+function lblFast(it, ux, uy, d, ks) {
+  const fs = Math.round(13 * Math.max(ks, .75)), font = 'bold ' + fs + 'px Arial', L = (currentPage === 2 && typeof pointLabel === 'function') ? pointLabel(it) : it.id;
+  const o = offOf(it, 'id'), ox = o ? o[0] : 0, oy = o ? o[1] : 0, x = it.x + ux * d, y = it.y + uy * d, tw = lblTW(font, L);
+  lblAdd(x, y, tw + 4, 16);
+  const e = lblImg(L, circColor(it.id), font, R), dx = Math.round((x + ox) * R + CAM.tx - e.ax * R), dy = Math.round((y + oy) * R + CAM.ty - e.ay * R);
+  ct.setTransform(1, 0, 0, 1, 0, 0); ct.drawImage(e.cv, dx, dy); ct.setTransform(R, 0, 0, R, CAM.tx, CAM.ty);      // pixel pe pixel: la fel de clar ca scris direct
+  if (!noRec) TB.push({ it, tag: 'id', x0: x + ox - tw / 2, x1: x + ox + tw / 2, y0: y + oy - fs / 2, y1: y + oy + fs / 2 });
 }
 function qtyLabel(c, it) {         // „x3” lângă simbol
   c.save(); const o = offOf(it, 'q'); if (o) c.translate(o[0], o[1]); style(c, 1); c.font = 'bold 13px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -2322,13 +2342,22 @@ function fillLine(c, l, x, y, i, n, it) {
   ftx(c, 'txt', it, l, x, y);
 }
 
+function linkCol(a, b) { const cs = [CAT[a.k], b.k ? CAT[b.k] : '']; return cs.includes('m') ? '#27ae60' : cs.includes('f') ? '#8e44ad' : cs.includes('s') ? '#c0392b' : (cs.includes('l') || cs.includes('w')) ? '#2471a3' : '#e67e22'; }   // priză = roșu, iluminat = albastru, ventilator = violet, motor = verde
+function drawLinks(L, box) {                          // toate legăturile de aceeași culoare într-o singură trăsătură (mult mai repede la proiecte mari)
+  if (hideLinks || !L.length) return; const G = {};
+  L.forEach(it => { const a = U[it.from], b = it.to ? U[it.to] : it.pt; if (!a || !b) return;
+    if (box && (Math.max(a.x, b.x) < box[0] || Math.min(a.x, b.x) > box[2] || Math.max(a.y, b.y) < box[1] || Math.min(a.y, b.y) > box[3])) return;
+    (G[linkCol(a, b)] = G[linkCol(a, b)] || []).push(a, b); });
+  Object.keys(G).forEach(col => { const P = G[col]; ct.save(); ct.strokeStyle = col; ct.lineWidth = 1.2; ct.setLineDash([6, 4]); ct.beginPath();
+    for (let i = 0; i < P.length; i += 2) { ct.moveTo(P[i].x, P[i].y); ct.lineTo(P[i + 1].x, P[i + 1].y); } ct.stroke(); ct.restore(); });
+}
 const wallW = () => { const v = typeof PD !== 'undefined' && PD ? +PD.wt : 0; return v > 0 ? v : 4; };   // grosimea pereților pe plan (în proiect, PD.wt; implicit 4)
 function drawItem(c, it) {
   style(c);
   if (it.t === 'link') {
     if (hideLinks) return;
     const a = U[it.from], b = it.to ? U[it.to] : it.pt; if (!a || !b) return;
-    const cs = [CAT[a.k], b.k ? CAT[b.k] : ''], lc = cs.includes('m') ? '#27ae60' : cs.includes('f') ? '#8e44ad' : cs.includes('s') ? '#c0392b' : (cs.includes('l') || cs.includes('w')) ? '#2471a3' : '#e67e22';   // priză = roșu, iluminat = albastru, ventilator = violet, motor = verde
+    const lc = linkCol(a, b);
     c.save(); c.strokeStyle = lc; c.lineWidth = 1.2; c.setLineDash([6,4]);
     c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); c.restore(); return;
   }
@@ -2403,11 +2432,14 @@ function redraw(ghost) {
   const pmOn = currentPage === 2 && !window.__printing && typeof PM !== 'undefined';     // Plan casă / Plan electric (doar pe ecran; PDF-ul are tot)
   const vis = it => !(pmOn && PM === 'casa' && isElecItem(it));
   const cull = CAM.on && !CAM_OFF, vx0 = -CAM.tx / R - 160, vy0 = -CAM.ty / R - 160, vx1 = vx0 + cv.width / R + 320, vy1 = vy0 + cv.height / R + 320;   // camera: simbolurile din afara ecranului nu se desenează
-  const dr = it => { if (cull && it.t === 'sym' && !STRUCT.includes(it.k) && (it.x < vx0 || it.x > vx1 || it.y < vy0 || it.y > vy1)) return;
+  const LK = [];
+  const dr = it => { if (it.t === 'link' && currentPage === 2) { LK.push(it); return; }
+    if (cull && it.t === 'sym' && !STRUCT.includes(it.k) && (it.x < vx0 || it.x > vx1 || it.y < vy0 || it.y > vy1)) return;
     if (pmOn && PM === 'el' && isHouseItem(it)) {   // și numele camerelor scrise în Plan casă, ca pereții (05.12)
     ct.save(); ct.globalAlpha = .5; drawItem(ct, it); ct.restore(); } else drawItem(ct, it); };
   pages[currentPage].filter(it => isSt(it) && vis(it)).forEach(dr);
   pages[currentPage].filter(it => !isSt(it) && vis(it)).forEach(dr);
+  drawLinks(LK, cull ? [vx0, vy0, vx1, vy1] : null);
   if (currentPage === 2) drawNames(ct, pages[2]);
   if (linkFrom && U[linkFrom]) { ct.strokeStyle = '#c0392b'; ct.lineWidth = 2; ct.beginPath(); ct.arc(U[linkFrom].x, U[linkFrom].y, (typeof isPhone === 'function' && isPhone()) ? Math.max(18, 16 / (zoom || 1)) : 18, 0, 7); ct.stroke(); }
   if (selTxt && (md === 'move' || md === 'edit')) TB.forEach(q => { if (q.it === selTxt) { ct.save(); ct.strokeStyle = '#2980b9'; ct.lineWidth = 2; ct.strokeRect(q.x0 - 4, q.y0 - 4, q.x1 - q.x0 + 8, q.y1 - q.y0 + 8); ct.restore(); } });
@@ -3300,7 +3332,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 242;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 243;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3360,7 +3392,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '368928d5cf93';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '4036fdabfea2';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
