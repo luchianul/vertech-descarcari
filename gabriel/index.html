@@ -3195,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 236;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 237;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'd3953857ab00';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'd6666b854167';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -6381,19 +6381,32 @@ Object.assign(TT, {
 const noCircList = () => (plans[lvl] ? plans[lvl].items : pages[2]).filter(i => i.t === 'sym' && CAT[i.k] && !(i.id || '').trim());
 const noCircAll = () => ALLP().filter(i => i.t === 'sym' && CAT[i.k] && !(i.id || '').trim()).length;
 let ncPulse = null, ncIdx = 0;
-function drawNoCirc() {
+function drawNoCirc() {                              // în desenul planului: doar pata roșie (fixă); inelul care pulsează e pe un strat separat, mic (09.12: înainte se redesena tot planul de ~6 ori pe secundă)
   const L = noCircList(); if (!L.length) return;
-  const t = (Date.now() % 1200) / 1200, a = .35 + .5 * (1 - Math.abs(Math.sin(Math.PI * t))), r = 16 + 8 * Math.sin(Math.PI * t);
-  ct.save(); L.forEach(i => { ct.globalAlpha = a; ct.strokeStyle = '#e11d2e'; ct.lineWidth = 3; ct.beginPath(); ct.arc(i.x, i.y, r, 0, 7); ct.stroke(); ct.globalAlpha = .18; ct.fillStyle = '#e11d2e'; ct.beginPath(); ct.arc(i.x, i.y, 14, 0, 7); ct.fill(); });
-  ct.restore();
+  ct.save(); ct.globalAlpha = .18; ct.fillStyle = '#e11d2e'; L.forEach(i => { ct.beginPath(); ct.arc(i.x, i.y, 14, 0, 7); ct.fill(); }); ct.restore();
+}
+let ncOv = null;
+function ncPulseDraw() {                             // stratul cu inelele care pulsează: se desenează doar inelele, nu planul
+  const show = currentPage === 2 && !(typeof PM !== 'undefined' && PM === 'casa') && !document.getElementById('ov') && cv && cv.offsetWidth;
+  const L = show ? noCircList() : [];
+  if (!L.length) { if (ncOv) ncOv.style.display = 'none'; return; }
+  if (!ncOv || !ncOv.isConnected) { ncOv = document.createElement('canvas'); ncOv.id = 'ncov'; ncOv.setAttribute('aria-hidden', 'true'); ncOv.style.cssText = 'position:absolute;pointer-events:none;z-index:2'; }
+  if (ncOv.parentNode !== cv.parentNode) { cv.parentNode.insertBefore(ncOv, cv.nextSibling); if (getComputedStyle(cv.parentNode).position === 'static') cv.parentNode.style.position = 'relative'; }
+  const W = cv.offsetWidth, k = W / LW(), dpr = Math.min(2, devicePixelRatio || 1), wr = document.getElementById('canvas-wrap'), rc = cv.getBoundingClientRect(), rw = wr ? wr.getBoundingClientRect() : rc;
+  const vx0 = Math.max(0, rw.left - rc.left), vy0 = Math.max(0, rw.top - rc.top), vw = Math.max(1, Math.min(rc.width, rw.right - rc.left) - vx0), vh = Math.max(1, Math.min(rc.height, rw.bottom - rc.top) - vy0);   // doar partea vizibilă (strat mic, și la zoom mare)
+  ncOv.style.display = 'block'; ncOv.style.left = (cv.offsetLeft + vx0) + 'px'; ncOv.style.top = (cv.offsetTop + vy0) + 'px'; ncOv.style.width = vw + 'px'; ncOv.style.height = vh + 'px';
+  const wpx = Math.round(vw * dpr), hpx = Math.round(vh * dpr); if (ncOv.width !== wpx || ncOv.height !== hpx) { ncOv.width = wpx; ncOv.height = hpx; }
+  const c = ncOv.getContext('2d'), t = (Date.now() % 1200) / 1200, a = .35 + .5 * (1 - Math.abs(Math.sin(Math.PI * t))), r = 16 + 8 * Math.sin(Math.PI * t);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, wpx, hpx); c.setTransform(k * dpr, 0, 0, k * dpr, -vx0 * dpr, -vy0 * dpr);
+  c.globalAlpha = a; c.strokeStyle = '#e11d2e'; c.lineWidth = 3; c.beginPath(); L.forEach(i => { c.moveTo(i.x + r, i.y); c.arc(i.x, i.y, r, 0, 7); }); c.stroke();
 }
 function noCircTick() {                               // pulsează doar cât timp ești în plan și există simboluri fără circuit
   const n = noCircAll(), b = document.getElementById('ncbadge');
-  if (!current || !n || document.getElementById('home') && document.getElementById('home').style.display !== 'none') { if (b) b.remove(); clearInterval(ncPulse); ncPulse = null; return; }
+  if (!current || !n || document.getElementById('home') && document.getElementById('home').style.display !== 'none') { if (b) b.remove(); clearInterval(ncPulse); ncPulse = null; if (ncOv) ncOv.style.display = 'none'; return; }
   if (!b) { const d = document.createElement('button'); d.id = 'ncbadge'; d.onclick = noCircGo; document.body.appendChild(d); }
   document.getElementById('ncbadge').textContent = T('⚠ {0} fără circuit', n);
   ncPlace();
-  if (!ncPulse) ncPulse = setInterval(() => { if (currentPage === 2 && !(typeof start !== 'undefined' && start) && !(typeof touches !== 'undefined' && touches.size) && !document.getElementById('ov') && noCircList().length) redraw(); }, 160);
+  if (!ncPulse) ncPulse = setInterval(() => { try { ncPulseDraw(); } catch (_) {} }, 120);
 }
 function ncPlace() {                                 // eticheta roșie stă pe același rând cu „Navigare”, imediat în dreapta lui
   const b = document.getElementById('ncbadge'), c = document.getElementById('chip'); if (!b) return;
