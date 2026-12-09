@@ -2756,7 +2756,7 @@ function selFrame(it) {                         // cadrul simbolului în coordon
   else if (it.k === 'window') b = [0, -9, it.len || 50, 9];
   else if (it.k === 'stair') { const hw = (it.w || 40) / 2, Ln = (it.n || 8) * 10; b = [-hw, -Ln, hw, 0]; }
   else if (it.k === 'stair_r') { const r = it.r || 45; b = [-r, -r, r, r]; }
-  else b = [-24, -24, 24, 24];
+  else { const wm = currentPage === 2 && !STRUCT.includes(it.k) && WALLMOUNT[it.k], k = symK(it), lx = wm ? wm[0] * (1 - k) : 0, ly = wm ? wm[1] * (1 - k) : 0; b = [lx - 24, ly - 24, lx + 24, ly + 24]; }   // centrat pe simbolul văzut (cele micșorate stau lipite de perete)
   const c = Math.cos(it.a || 0), s = Math.sin(it.a || 0);
   return { b, g: (lx, ly) => ({ x: it.x + lx * c - ly * s, y: it.y + lx * s + ly * c }), inv: p => { const dx = p.x - it.x, dy = p.y - it.y; return [dx * c + dy * s, -dx * s + dy * c]; } };
 }
@@ -3300,7 +3300,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 241;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 242;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3360,7 +3360,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'f469773e0ecd';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '368928d5cf93';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -3660,7 +3660,7 @@ function hit(p) {                                   // ce e sub deget: dintre to
     if (it.t === 'sym' && it.k === 'u_ground') { const d = distSeg(p, it, { x: it.x - Math.sin(it.a)*112, y: it.y + Math.cos(it.a)*112 }); if (d < 16) take(i, d); }
     if (it.t === 'sym' && it.k === 'door') { const d = Math.hypot(p.x-(it.x+Math.cos(it.a)*((it.dw||40)/2)), p.y-(it.y+Math.sin(it.a)*((it.dw||40)/2))); if (d < Math.max(30, (it.dw||40)/2 + 10)) take(i, d); }
     if (it.t === 'sym' && it.k === 'window') { const d = distSeg(p, it, { x: it.x + Math.cos(it.a) * (it.len || 50), y: it.y + Math.sin(it.a) * (it.len || 50) }); if (d < 12) take(i, d); }
-    if (it.t === 'sym' && !STAIRS.includes(it.k)) { const d = Math.hypot(p.x-it.x, p.y-it.y); if (d < 22) take(i, d); }
+    if (it.t === 'sym' && !STAIRS.includes(it.k)) { const c = symC(it), d = Math.hypot(p.x-c.x, p.y-c.y); if (d < 22) take(i, d); }
     if (it.t === 'note') { const d = Math.hypot(p.x - it.x, p.y - it.y); if (d < 20) take(i, d); }
     if (it.t === 'text') { if (it.a) TB.forEach(q => { if (q.it === it && inBox(q, 4)) take(i, boxD(q)); }); else if (p.x > it.x-4 && p.x < it.x + it.txt.length*8 && Math.abs(p.y-it.y+5) < 10) take(i, 0); }
   }
@@ -3673,7 +3673,8 @@ function itemBox(it) {                              // dreptunghiul în care st�
   TB.forEach(q => { if (q.it === it) add(q.x0, q.y0, q.x1, q.y1); });
   if (it.t === 'line') add(Math.min(it.x1, it.x2) - 4, Math.min(it.y1, it.y2) - 4, Math.max(it.x1, it.x2) + 4, Math.max(it.y1, it.y2) + 4);
   else if (it.t === 'sym' && currentPage === 1 && (it.k === 'u_mcb' || it.k === 'u_diff_g')) { const Lh = it.L || 60, sx = Math.abs(Math.sin(it.a || 0)) * Lh, sy = Math.abs(Math.cos(it.a || 0)) * Lh; add(it.x - sx - 10, it.y - sy - 10, it.x + sx + 10, it.y + sy + 10); }
-  else if (it.t === 'sym' || it.t === 'note') add(it.x - 18, it.y - 18, it.x + 18, it.y + 18);
+  else if (it.t === 'sym') { const c = symC(it); add(c.x - 18, c.y - 18, c.x + 18, c.y + 18); }
+  else if (it.t === 'note') add(it.x - 18, it.y - 18, it.x + 18, it.y + 18);
   else if (it.t === 'text' && x0 === Infinity) add(it.x - 2, it.y - 14, it.x + String(it.txt || '').length * 8, it.y + 4);
   return x0 === Infinity ? null : { x0, y0, x1, y1 };
 }
@@ -7988,7 +7989,7 @@ function coteNear(p) {                                 // cota de sub deget (lin
 }
 function coteSym(p) {                                  // becul / spotul / motorul cel mai apropiat (nu pereți, uși)
   let best = null, bd = isCoarse() ? 44 : 30;
-  (pages[2] || []).forEach(it => { if (it.t === 'sym' && !STRUCT.includes(it.k)) { const d = Math.hypot(p.x - it.x, p.y - it.y); if (d < bd) { bd = d; best = it; } } });
+  (pages[2] || []).forEach(it => { if (it.t === 'sym' && !STRUCT.includes(it.k)) { const c = symC(it), d = Math.hypot(p.x - c.x, p.y - c.y); if (d < bd) { bd = d; best = it; } } });
   return best;
 }
 function coteLine(a, b) {                              // linie dreaptă: orizontală sau verticală, după cum e mai aproape
