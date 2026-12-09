@@ -3195,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 234;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 235;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'e68aea79446e';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '93da199fe660';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -9331,16 +9331,19 @@ function uDelete(it) {
   if (g) (pages.del = pages.del || []).push(g);
   pages[1].splice(i, 1); try { healChain(); } catch (_) {} redraw(); save();
 }
+Object.assign(TT, { 'La loc': ['Remettre en place', 'Terugzetten', 'Reset position', 'Na miejsce', 'Zurücksetzen', 'Recolocar', 'Rimetti a posto'] });
 const uBar0 = opBar;
 opBar = function () {
   const on = uOn() && uOk() && !document.getElementById('ov') && !(UD && UD.moved);
   if (!on) return uBar0.apply(this, arguments);
   let b = document.getElementById('opbar'); if (!b) { b = document.createElement('div'); b.id = 'opbar'; b.setAttribute('role', 'toolbar'); document.body.appendChild(b); }
-  const it = uSel, ICO = { edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', rot: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', del: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>' };
+  const it = uSel, ICO = { edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', rot: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', del: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>', home: '<path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/>' };
   const btn = (a, t, cls) => '<button type="button" data-u="' + a + '"' + (cls ? ' class="' + cls + '" aria-label="' + escA(T('Șterge')) + '"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[a] + '</svg>' + (t ? escH(T(t)) : '') + '</button>';
-  b.innerHTML = btn('edit', 'Editează') + (it.t === 'text' ? btn('rot', 'Rotește') : '') + btn('del', '', 'del');
+  const moved = it.off && Object.keys(it.off).length;   // textul mutat (ex. din greșeală la derulare): „La loc” îl pune înapoi lângă aparat
+  b.innerHTML = btn('edit', 'Editează') + (it.t === 'text' ? btn('rot', 'Rotește') : '') + (moved ? btn('home', 'La loc') : '') + btn('del', '', 'del');
   b.onclick = e => { const t = e.target.closest('[data-u]'); if (!t || !uOk()) return; const s = uSel, a = t.dataset.u;
     if (a === 'del') { uDelete(s); opBar(); return; }
+    if (a === 'home') { delete s.off; redraw(); save(); opBar(); return; }
     if (a === 'rot') { s.a = ((s.a || 0) + 1) % 4; if (!s.a) delete s.a; redraw(); save(); return; }
     if (s.t === 'text') { selTxt = s; ask('Text:', s.txt || '', v => { if (String(v || '').trim()) { s.txt = v; redraw(); save(); } }); }
     else editAtPoint(uPt(s));
@@ -9360,23 +9363,29 @@ editAtPoint = function (p) { if (uOn()) { const i = hit(p); uSel = i >= 0 ? page
 new MutationObserver(() => { if (uSel && !document.getElementById('ov') && currentPage === 1) { try { redraw(); } catch (_) {} } }).observe(document.body, { childList: true });
 
 window.addEventListener('pointerdown', e => {
+  if (UD && e.pointerId !== UD.id) { try { cv.releasePointerCapture(UD.id); } catch (_) {} UD = null; return; }   // al doilea deget: zoom, nu mutare
   if (e.target !== cv || !uOn() || (e.pointerType === 'mouse' && e.button !== 0) || spaceHeld) return;
   const p = rawPos(e), h = textAt(p);
   if (!h) { if (uSel && hit(p) < 0) { uSel = null; redraw(); } return; }      // aparat / cablu: merge mai departe la editarea directă
-  UD = { h, sx: p.x, sy: p.y, cx: e.clientX, cy: e.clientY, o: h.tag === 'free' ? [h.it.x, h.it.y] : (offOf(h.it, h.tag) || [0, 0]).slice(), id: e.pointerId, moved: false };
+  const W = document.getElementById('canvas-wrap');   /* 09.12 tabletă: cu degetul/creionul, un text se mută doar dacă e deja selectat; altfel tragerea mișcă foaia (înainte, derularea muta etichetele) */
+  UD = { h, sx: p.x, sy: p.y, cx: e.clientX, cy: e.clientY, o: h.tag === 'free' ? [h.it.x, h.it.y] : (offOf(h.it, h.tag) || [0, 0]).slice(), id: e.pointerId, moved: false,
+    pan: e.pointerType !== 'mouse' && uSel !== h.it, sl: W ? W.scrollLeft : 0, st: W ? W.scrollTop : 0 };
   try { tapC = null; } catch (_) {} try { clearTimeout(rsT); rsT = null; } catch (_) {}
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.stopImmediatePropagation(); e.preventDefault();
 }, true);
 window.addEventListener('pointermove', e => {
   if (!UD || e.pointerId !== UD.id) return; e.stopImmediatePropagation(); e.preventDefault();
   if (!UD.moved && Math.hypot(e.clientX - UD.cx, e.clientY - UD.cy) < 6) return;
-  UD.moved = true; const p = rawPos(e), dx = Math.round(p.x - UD.sx), dy = Math.round(p.y - UD.sy), it = UD.h.it;
+  UD.moved = true;
+  if (UD.pan) { const W = document.getElementById('canvas-wrap'); if (W) { W.scrollLeft = UD.sl - (e.clientX - UD.cx); W.scrollTop = UD.st - (e.clientY - UD.cy); } return; }
+  const p = rawPos(e), dx = Math.round(p.x - UD.sx), dy = Math.round(p.y - UD.sy), it = UD.h.it;
   if (UD.h.tag === 'free') { it.x = UD.o[0] + dx; it.y = UD.o[1] + dy; it.mv = true; }
   else { it.off = it.off || {}; it.off[UD.h.tag] = [UD.o[0] + dx, UD.o[1] + dy]; }
   uSel = it; redraw();
 }, true);
 ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => {
   if (!UD || e.pointerId !== UD.id) return; const d = UD; UD = null; try { cv.releasePointerCapture(e.pointerId); } catch (_) {} e.stopImmediatePropagation();
+  if (d.moved && d.pan) return;                                                                            // a fost doar derulare
   if (d.moved) { if (d.h.tag !== 'free') d.h.it.edited = true; uSel = d.h.it; redraw(); save(); return; }
   if (t !== 'pointerup') return;
   if (d.h.tag === 'free' || d.h.it.t === 'text') { uSel = d.h.it; selTxt = d.h.it; redraw(); return; }   // text liber: bara Editează · Rotește · Șterge
