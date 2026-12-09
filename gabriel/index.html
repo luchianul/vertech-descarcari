@@ -812,8 +812,8 @@ body.nd .nddel { height: 44px; border: 0; border-radius: 12px; background: #fdec
 @keyframes ncp { 0%,100% { box-shadow: 0 0 0 0 rgba(225,29,46,.55); } 50% { box-shadow: 0 0 0 10px rgba(225,29,46,0); } }
 @media print { #ncbadge { display: none !important; } }
 
-#combopop { position: fixed; z-index: 100001; overflow-y: auto; background: #fff; border: 1px solid #d9dce2; border-radius: 12px; box-shadow: 0 14px 38px rgba(20,24,40,.18); padding: 4px; font: 15px Arial, sans-serif; color: #14161b; }
-#combopop .co { padding: 11px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#combopop { position: fixed; z-index: 100001; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: #fff; border: 1px solid #d9dce2; border-radius: 12px; box-shadow: 0 14px 38px rgba(20,24,40,.18); padding: 4px; font: 15px Arial, sans-serif; color: #14161b; }
+#combopop .co { padding: 12px 12px; min-height: 20px; user-select: none; -webkit-user-select: none; border-radius: 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #combopop .co:hover { background: #f1f2f5; } #combopop .co.on { background: #eef3ff; color: #1d4ed8; font-weight: 700; } #combopop .co.none { color: #9aa1ad; cursor: default; }
 
 /* niveluri în bara de circuite (un singur rând jos) */
@@ -3195,7 +3195,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 233;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 234;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3255,7 +3255,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'f889e5feb987';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'e68aea79446e';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -6426,28 +6426,30 @@ function cableDlg(it, done) {
 
 /* ---------- Liste (mărci, cabluri, aparate): arată MEREU toate variantele, nu doar ce e scris deja ---------- */
 (function () {
-  let pop = null, cur = null;
+  let pop = null, cur = null, tapT = 0, lastF = '';   // 09.12: lista se derulează cu degetul (atingerea alege doar la „tap”, nu când tragi)
   const close = () => { if (pop) { pop.remove(); pop = null; } cur = null; };
   const opts = inp => { const id = inp.dataset.list; const dl = id && document.getElementById(id); return dl ? [...dl.options].map(o => o.value).filter(Boolean) : []; };
   const show = (inp, filter) => {
     const all = opts(inp); if (!all.length) return close();
     const f = (filter || '').toLowerCase(), L = f ? all.filter(v => v.toLowerCase().includes(f)) : all;
-    if (!pop) { pop = document.createElement('div'); pop.id = 'combopop'; document.body.appendChild(pop); }
-    cur = inp; const r = inp.getBoundingClientRect(), below = innerHeight - r.bottom;
+    if (!pop) { pop = document.createElement('div'); pop.id = 'combopop'; pop.setAttribute('role', 'listbox'); pop.addEventListener('pointerdown', () => { tapT = Date.now(); }); pop.addEventListener('mousedown', e => e.preventDefault()); document.body.appendChild(pop); }
+    cur = inp; lastF = filter || ''; const r = inp.getBoundingClientRect(), vv = window.visualViewport, vt = vv ? vv.offsetTop : 0, vh = vv ? vv.height : innerHeight, below = vt + vh - r.bottom, aboveS = r.top - vt;
     pop.style.left = Math.max(4, Math.min(r.left, innerWidth - Math.max(r.width, 200) - 4)) + 'px'; pop.style.width = Math.max(r.width, 200) + 'px';
-    if (below > 180 || below > r.top) { pop.style.top = (r.bottom + 2) + 'px'; pop.style.bottom = ''; pop.style.maxHeight = Math.min(320, below - 10) + 'px'; }
-    else { pop.style.top = ''; pop.style.bottom = (innerHeight - r.top + 2) + 'px'; pop.style.maxHeight = Math.min(320, r.top - 10) + 'px'; }
+    if (below > 180 || below > aboveS) { pop.style.top = (r.bottom + 2) + 'px'; pop.style.bottom = ''; pop.style.maxHeight = Math.max(110, Math.min(320, below - 10)) + 'px'; }
+    else { pop.style.top = ''; pop.style.bottom = (innerHeight - r.top + 2) + 'px'; pop.style.maxHeight = Math.max(110, Math.min(320, aboveS - 10)) + 'px'; }
     pop.innerHTML = L.length ? L.map(v => '<div class="co' + (v === inp.value ? ' on' : '') + '">' + escH(v) + '</div>').join('') : '<div class="co none">—</div>';
-    pop.querySelectorAll('.co').forEach((d, i) => { if (!L[i]) return; d.onpointerdown = e => { e.preventDefault(); inp.value = L[i]; inp.dataset.orig = L[i]; close(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }; });
+    pop.querySelectorAll('.co').forEach((d, i) => { if (!L[i]) return; d.onclick = e => { e.preventDefault(); inp.value = L[i]; inp.dataset.orig = L[i]; close(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }; });
     const on = pop.querySelector('.co.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   };
   const prep = t => { if (t && t.tagName === 'INPUT') { const id = t.getAttribute('list'); if (id) { t.dataset.list = id; t.removeAttribute('list'); } } return t && t.dataset && t.dataset.list; };
   document.addEventListener('focusin', e => { const t = e.target; if (!prep(t)) return; t.dataset.orig = t.value; show(t, ''); }, true);
   document.addEventListener('click', e => { const t = e.target; if (prep(t) && !pop) { t.dataset.orig = t.value; show(t, ''); } }, true);
   document.addEventListener('input', e => { const t = e.target; if (t === cur && t.dataset.list) show(t, t.value === t.dataset.orig ? '' : t.value); }, true);
-  document.addEventListener('focusout', e => { if (e.target === cur) setTimeout(() => { if (document.activeElement !== cur) close(); }, 180); }, true);
+  document.addEventListener('focusout', e => { if (e.target === cur) setTimeout(() => { if (document.activeElement !== cur && Date.now() - tapT > 800) close(); }, 220); }, true);
+  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && e.target !== cur) close(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) close(); }, true);
-  document.addEventListener('scroll', e => { if (pop && e.target !== pop && !pop.contains(e.target)) close(); }, true);
+  document.addEventListener('scroll', e => { if (pop && cur && e.target !== pop && !pop.contains(e.target)) { if (cur.isConnected) show(cur, lastF); else close(); } }, true);   // pagina/fereastra se mișcă (ex. apare tastatura): lista o urmează, nu dispare
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (pop && cur && cur.isConnected) show(cur, lastF); });
 })();
 Object.assign(TT, { '⇄ Schimbă tipul': ['⇄ Changer le type', '⇄ Type wijzigen', '⇄ Change type', '⇄ Zmień typ', '⇄ Typ ändern', '⇄ Cambiar tipo', '⇄ Cambia tipo'] });
 
