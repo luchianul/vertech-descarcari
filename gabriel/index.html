@@ -1844,7 +1844,8 @@ function camSet(on) {
 }
 /* Canvasul acoperă bucata de pagină care se vede plus o margine în jur (derularea mică nu cere redesenare).
    CAM.r = bucata desenată, în coordonatele planului, și zoom-ul la care a fost desenată. */
-const CAM_OV = .3, CAM_MAXPX = 12e6;
+const camTouch = () => { try { return isCoarse() || (typeof tbOn === 'function' && tbOn()); } catch (_) { return false; } };   // la pornire tbOn încă nu e gata
+const camOV = () => camTouch() ? .15 : .3, camMax = () => camTouch() ? 6e6 : 12e6;   // 10.12: pe tabletă jumătate de memorie (Tab S6 Lite se bloca după mult zoom)
 function camView() { const w = document.getElementById('canvas-wrap'), pg = document.getElementById('cvpg'); if (!w || !pg) return null;
   const ox = pg.offsetLeft + pg.clientLeft, oy = pg.offsetTop + pg.clientTop;
   return { w, ox, oy, x0: (w.scrollLeft - ox) / zoom, y0: (w.scrollTop - oy) / zoom, x1: (w.scrollLeft + w.clientWidth - ox) / zoom, y1: (w.scrollTop + w.clientHeight - oy) / zoom }; }
@@ -1852,11 +1853,16 @@ function camNeed() { const r = CAM.r, v = camView(); if (!r || !v) return true;
   if (r.z !== zoom || r.pw !== PW || r.ph !== PH || r.cw !== v.w.clientWidth || r.ch !== v.w.clientHeight || r.dpr !== devicePixelRatio) return true;
   const e = 1 / zoom; return Math.max(0, v.x0) < r.x0 - e || Math.max(0, v.y0) < r.y0 - e || Math.min(PW, v.x1) > r.x1 + e || Math.min(PH, v.y1) > r.y1 + e; }
 function camPlace() {
-  const v = camView(); if (!v) return; const w = v.w, cw = LW() * zoom, ch = LH() * zoom, ow = w.clientWidth * CAM_OV, oh = w.clientHeight * CAM_OV;
+  const v = camView(); if (!v) return; const w = v.w, cw = LW() * zoom, ch = LH() * zoom, ow = w.clientWidth * camOV(), oh = w.clientHeight * camOV();
   let x0 = Math.floor(Math.max(0, w.scrollLeft - v.ox - ow)), y0 = Math.floor(Math.max(0, w.scrollTop - v.oy - oh)), x1 = Math.ceil(Math.min(cw, w.scrollLeft + w.clientWidth - v.ox + ow)), y1 = Math.ceil(Math.min(ch, w.scrollTop + w.clientHeight - v.oy + oh));
   if (x1 - x0 < 1 || y1 - y0 < 1) { x0 = y0 = 0; x1 = y1 = 1; }
-  let dpr = Math.max(1, Math.min(3, devicePixelRatio || 1)); const px = (x1 - x0) * (y1 - y0) * dpr * dpr; if (px > CAM_MAXPX) dpr *= Math.sqrt(CAM_MAXPX / px);   // tabletă: nu mai mult de ~12 milioane de pixeli
-  const bw = Math.max(1, Math.round((x1 - x0) * dpr)), bh = Math.max(1, Math.round((y1 - y0) * dpr)); if (cv.width !== bw) cv.width = bw; if (cv.height !== bh) cv.height = bh;
+  let dpr = Math.max(1, Math.min(3, devicePixelRatio || 1)); const px = (x1 - x0) * (y1 - y0) * dpr * dpr; if (px > camMax()) dpr *= Math.sqrt(camMax() / px);   // tabletă: nu mai mult de ~12 milioane de pixeli
+  const bw = Math.max(1, Math.round((x1 - x0) * dpr)), bh = Math.max(1, Math.round((y1 - y0) * dpr));
+  /* pânza nu se mai refăcută la fiecare mică schimbare: o păstrăm dacă e destul de mare (până la +40%), altfel una nouă rotunjită în sus la 256 px; bucata desenată se lărgește cât pânza */
+  const fit = (cur, need) => cur >= need && cur <= need * 1.4 + 256 ? cur : Math.ceil(need / 256) * 256, nw = fit(cv.width, bw), nh = fit(cv.height, bh);
+  if (cv.width !== nw) cv.width = nw; else ct.setTransform(1, 0, 0, 1, 0, 0), ct.clearRect(0, 0, cv.width, cv.height);
+  if (cv.height !== nh) cv.height = nh;
+  x1 = x0 + cv.width / dpr; y1 = y0 + cv.height / dpr;
   R = zoom * dpr; CAM.tx = -x0 * dpr; CAM.ty = -y0 * dpr;
   CAM.r = { x0: x0 / zoom, y0: y0 / zoom, x1: x1 / zoom, y1: y1 / zoom, z: zoom, pw: PW, ph: PH, cw: w.clientWidth, ch: w.clientHeight, dpr: devicePixelRatio };
   camFit();
@@ -2287,7 +2293,7 @@ const LBLC = new Map(), LBLW = new Map(); let lblMC = null;
 function lblTW(font, L) { const k = font + '|' + L; let w = LBLW.get(k); if (w == null) { if (!lblMC) lblMC = document.createElement('canvas').getContext('2d'); lblMC.font = font; w = lblMC.measureText(L).width; if (LBLW.size > 5000) LBLW.clear(); LBLW.set(k, w); } return w; }
 let LBLA = null;                                         // o singură pânză (atlas) cu toate pastilele, nu câte una pentru fiecare (pe Android sute de pânze blocau tableta)
 function lblAtlas(sc) {
-  if (!LBLA) { const c2 = document.createElement('canvas'); c2.width = 2048; c2.height = 1024; LBLA = { cv: c2, g: c2.getContext('2d'), sc: 0 }; }
+  if (!LBLA) { const c2 = document.createElement('canvas'), tch = typeof camTouch === 'function' && camTouch(); c2.width = tch ? 1024 : 2048; c2.height = 1024; LBLA = { cv: c2, g: c2.getContext('2d'), sc: 0 }; }
   if (LBLA.sc !== sc) { LBLA.sc = sc; lblAReset(); } return LBLA;
 }
 function lblAReset() { const A = LBLA; A.g.setTransform(1, 0, 0, 1, 0, 0); A.g.clearRect(0, 0, A.cv.width, A.cv.height); A.x = A.y = A.rh = 0; LBLC.clear(); }
@@ -3341,7 +3347,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 247;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 248;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3401,7 +3407,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '10f76a646ed3';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'c60ef5ab2d44';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
