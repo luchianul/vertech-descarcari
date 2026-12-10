@@ -3341,7 +3341,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 246;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 247;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3401,7 +3401,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'd1ff60395610';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '10f76a646ed3';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -5312,7 +5312,7 @@ function trikToData(txt) {
     });
     plans.push({ name: pi === 0 ? 'Parter' : 'Etaj ' + pi, items });
   });
-  Object.keys(prim).forEach(id => { const aw = byId[id].getAttribute('Aantal') || '', N = ({ Twee:2, Drie:3, Vier:4, Vijf:5, Zes:6, Zeven:7, Acht:8, Negen:9, Tien:10 })[aw] || parseInt(aw, 10) || 0; if (N > posN[id]) prim[id].q = N - posN[id] + 1; });   // Aantal mai mare decât pozițiile puse pe plan
+  Object.keys(prim).forEach(id => { const aw = byId[id].getAttribute('Aantal') || '', N = ({ Twee:2, Drie:3, Vier:4, Vijf:5, Zes:6, Zeven:7, Acht:8, Negen:9, Tien:10 })[aw] || parseInt(aw, 10) || 0; if (prim[id].k === 'sk_2' && N <= 2) return; if (N > posN[id]) prim[id].q = N - posN[id] + 1; });   // priza dublă (Aantal=Twee) are deja 2 în simbol: nu și x2   // Aantal mai mare decât pozițiile puse pe plan
   // legăturile întrerupător–bec din lanțurile Trikker
   Object.keys(devParent).forEach(cid => { if (!uidOf[cid]) return; let p = devParent[cid]; while (p && !uidOf[p]) p = devParent[p]; if (!p) return;
     const pl = plans.find(q => q.items.some(i => i.uid === uidOf[cid])); if (pl) pl.items.push({ t:'link', from:uidOf[p], to:uidOf[cid] }); });
