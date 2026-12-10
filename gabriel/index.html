@@ -1720,6 +1720,8 @@ body.pcd.pcdset #ndaside > .ndusr { background: #0f1a2e !important; }
 /* Camera pe PC (09.12): foaia albă e #cvpg, canvasul stă deasupra doar pe bucata care se vede */
 html body.cam #c { position: absolute !important; margin: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; outline: none !important; border-radius: 0 !important; }
 html body.cam #canvas-wrap { overflow-anchor: none; }
+#pdfimpov { position: fixed; inset: 0; z-index: 99999; background: rgba(10,20,35,.45); display: grid; place-items: center; }
+#pdfimpov > div { background: #fff; color: #14304f; border-radius: 16px; padding: 22px 28px; font: 600 17px Inter, system-ui, sans-serif; box-shadow: 0 18px 44px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
@@ -3355,7 +3357,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 249;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 250;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3415,7 +3417,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'f3650d5f48b8';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '2db889a7fff3';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -4638,27 +4640,29 @@ async function pageToJpeg(el) {
   const b64 = c.toDataURL('image/jpeg', 0.9).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return { b: u, w: c.width, h: c.height };
 }
-function makePdf(jp) {                                // PDF minimal: câte o poză JPEG pe pagină (A4 peisaj)
+function makePdf(jp, proj) {                          // PDF minimal: câte o poză JPEG pe pagină (A4 peisaj); proj = proiectul pus ascuns înăuntru (atașament), ca să se poată reimporta exact
   const enc = new TextEncoder(), parts = [], off = []; let len = 0; const PW = 796.5, PH = 544.2;
   const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
   const obj = (n, body) => { off[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
-  push('%PDF-1.4\n'); const N = jp.length;
-  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  push('%PDF-1.4\n'); const N = jp.length, EF = proj ? 3 + 3 * N : 0, PJ = proj ? enc.encode(proj) : null;
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R' + (proj ? ' /Names << /EmbeddedFiles << /Names [(unifil-proiect.json) ' + (EF + 1) + ' 0 R] >> >>' : '') + ' >>'));
   obj(2, () => push('<< /Type /Pages /Count ' + N + ' /Kids [' + jp.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ') + '] >>'));
   jp.forEach((p, i) => { const a = 3 + 3 * i, cs = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
     obj(a, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (a + 2) + ' 0 R >> >> /Contents ' + (a + 1) + ' 0 R >>'));
     obj(a + 1, () => push('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'));
     obj(a + 2, () => { push('<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.b.length + ' >>\nstream\n'); push(p.b); push('\nendstream'); }); });
-  const xr = len, T = 3 + 3 * N; push('xref\n0 ' + T + '\n0000000000 65535 f \n'); for (let n = 1; n < T; n++) push(String(off[n]).padStart(10, '0') + ' 00000 n \n');
+  if (proj) { obj(EF, () => { push('<< /Type /EmbeddedFile /Subtype /application#2Fjson /Unifil 1 /Length ' + PJ.length + ' >>\nstream\n'); push(PJ); push('\nendstream'); });
+    obj(EF + 1, () => push('<< /Type /Filespec /F (unifil-proiect.json) /UF (unifil-proiect.json) /Desc (Proiect Unifil) /EF << /F ' + EF + ' 0 R >> >>')); }
+  const xr = len, T = 3 + 3 * N + (proj ? 2 : 0); push('xref\n0 ' + T + '\n0000000000 65535 f \n'); for (let n = 1; n < T; n++) push(String(off[n]).padStart(10, '0') + ' 00000 n \n');
   push('trailer\n<< /Size ' + T + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
   const out = new Uint8Array(len); let o = 0; parts.forEach(b => { out.set(b, o); o += b.length; }); return out;
 }
-async function clientPdfB64() {
+async function clientPdfB64(withProj) {             // withProj: pune și proiectul ascuns în PDF (nu la copia pentru client)
   buildPrint(); const pa = document.getElementById('pa'), els = [...pa.querySelectorAll('.pg')];
   try { if (!els.length) throw new Error('Nu e nimic de trimis: desenează întâi unifilarul sau planul.');
     await Promise.all([...pa.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
     const jp = []; for (const e of els) jp.push(await pageToJpeg(e));
-    const pdf = makePdf(jp); let bin = ''; for (let i = 0; i < pdf.length; i += 0x8000) bin += String.fromCharCode.apply(null, pdf.subarray(i, i + 0x8000)); return btoa(bin);
+    const pdf = makePdf(jp, withProj ? pdfProj() : null); let bin = ''; for (let i = 0; i < pdf.length; i += 0x8000) bin += String.fromCharCode.apply(null, pdf.subarray(i, i + 0x8000)); return btoa(bin);
   } finally { pa.innerHTML = ''; }
 }
 function clientCopyDlg() {
@@ -4924,7 +4928,7 @@ function closeCMenu() { const m = document.getElementById('cmenu'); if (m) m.rem
 function showCMenu(ev, name) {
   ev.stopPropagation(); closeCMenu();
   const m = document.createElement('div'); m.id = 'cmenu';
-  [['Deschide', () => openProject(name)], ['Redenumește', () => renameProject(name)], ['Copie', () => copyProject(name)], ['Exportă (fișier)', () => exportProject(name)], ['Exportă Trikker (.trik)', () => exportTrik(name)], ['Șterge', () => deleteProject(name)]].forEach(([t, fn]) => {
+  [['Deschide', () => openProject(name)], ['Redenumește', () => renameProject(name)], ['Copie', () => copyProject(name)], ['Exportă (fișier)', () => exportProject(name)], ['Exportă Trikker (.trik)', () => exportTrik(name)], ['Salvează PDF (cu proiectul)', () => pdfWithProj(name)], ['Șterge', () => deleteProject(name)]].forEach(([t, fn]) => {
     const d = document.createElement('div'); d.textContent = t; d.onclick = e => { e.stopPropagation(); closeCMenu(); fn(); }; m.appendChild(d); });
   m.style.left = Math.max(4, Math.min(ev.clientX - 20, innerWidth - 180)) + 'px'; m.style.top = Math.min(ev.clientY + 8, innerHeight - 230) + 'px';
   document.body.appendChild(m);
@@ -9351,6 +9355,7 @@ function tbNew(btn) {
   row('file', 'Proiect nou', 'Plan gol', () => newProject());
   row('trik', 'Importă .trik (Trikker)', 'Din Trikker', () => importTrik());
   row('up', 'Importă fișier .json', 'Copie Unifil', () => importProject());
+  row('file', 'Importă PDF', 'Unifil, Trikker, Tricity', () => importPdf());
   document.getElementById('home').appendChild(m); m.querySelector('button').focus();
   setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target) && !btn.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true), 0);
 }
@@ -9468,7 +9473,7 @@ function pcImport() {                                 // „Importă ▾” în 
   act.insertBefore(b, act.firstChild);
   b.onclick = e => { e.stopPropagation(); let m = document.getElementById('pcimp'); if (m) return m.remove(); pcClose();
     m = document.createElement('div'); m.id = 'pcimp'; m.setAttribute('role', 'menu');
-    [['Importă .trik (Trikker)', 'Din Trikker', importTrik], ['Importă fișier .json', 'Copie Unifil', importProject]].forEach(([t, s, fn]) => { const r = document.createElement('button'); r.type = 'button'; r.setAttribute('role', 'menuitem'); r.innerHTML = '<b>' + escH(T(t)) + '</b><small>' + escH(T(s)) + '</small>'; r.onclick = () => { m.remove(); fn(); }; m.appendChild(r); });
+    [['Importă .trik (Trikker)', 'Din Trikker', importTrik], ['Importă fișier .json', 'Copie Unifil', importProject], ['Importă PDF', 'Unifil, Trikker, Tricity', () => importPdf()]].forEach(([t, s, fn]) => { const r = document.createElement('button'); r.type = 'button'; r.setAttribute('role', 'menuitem'); r.innerHTML = '<b>' + escH(T(t)) + '</b><small>' + escH(T(s)) + '</small>'; r.onclick = () => { m.remove(); fn(); }; m.appendChild(r); });
     document.getElementById('home').appendChild(m); const r = b.getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = (r.bottom + 6) + 'px'; m.querySelector('button').focus(); };
 }
 
@@ -9696,7 +9701,7 @@ function pdfPreview() {
   setTimeout(() => { const x = o.querySelector('[data-p="close"]'); if (x) x.focus(); }, 30);
 }
 function pdfClose() { const o = document.getElementById('pdfpv'); if (o) o.remove(); pdfB64 = null; }
-async function pdfMake() { if (pdfB64) return pdfB64; pdfB64 = await clientPdfB64(); return pdfB64; }
+async function pdfMake() { if (pdfB64) return pdfB64; pdfB64 = await clientPdfB64(true); return pdfB64; }   // Salvează / Trimite: cu proiectul ascuns înăuntru
 const pdfFile = b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], pdfName(), { type: 'application/pdf' }); };
 async function pdfAct(a) {
   const o = document.getElementById('pdfpv'), wt = o && o.querySelector('.pvwait'); if (wt) wt.hidden = false;
@@ -10085,7 +10090,7 @@ function pcdGrid(list, inf, empty) { return list.length ? '<div class="pcdgrid">
 function pcdBtns(folder) {
   return '<div class="pcdbtns"><button type="button" class="pcdpri" data-k="' + (folder ? 'newin' : 'new') + '">' + pcdS('plus', 16) + escH(folder ? T('Proiect în dosar') : T('Proiect nou')) + '</button>' +
     (folder ? (folder === DZ_DONE ? '' : '<button type="button" class="pcdsec2" data-k="ren">' + escH(T('Redenumește')) + '</button><button type="button" class="pcdround" data-k="fmenu" aria-label="' + escA(T('Opțiuni dosar')) + '">' + pcdS('dots', 16) + '</button>')
-      : '<button type="button" class="pcdsec2" data-k="trik">' + pcdS('down', 16) + escH(T('Importă .trik')) + '</button>') + '</div>';
+      : '<button type="button" class="pcdsec2" data-k="trik">' + pcdS('down', 16) + escH(T('Importă .trik')) + '</button>' + '<button type="button" class="pcdsec2" data-k="pdfi">' + pcdS('down', 16) + escH(T('Importă PDF')) + '</button>') + '</div>';
 }
 
 function pcdDash(all, inf) {
@@ -10168,6 +10173,7 @@ function pcdWire(r) {
     if (k === 'new') return newProject();
     if (k === 'newin') { PCD_NEWF = { f: DZ_VIEW, before: projList.slice() }; return newProject(); }
     if (k === 'trik') return importTrik();
+    if (k === 'pdfi') return importPdf();
     if (k === 'ren') return dzRename(DZ_VIEW);
     if (k === 'fmenu') { const f = DZ_VIEW; let m = document.getElementById('cmenu'); if (m) m.remove(); m = document.createElement('div'); m.id = 'cmenu';
       const d = document.createElement('div'); d.innerHTML = dzI('del', '#b42318', 17) + escH(T('Șterge dosarul')); d.style.cssText = 'display:flex;align-items:center;gap:8px;color:#b42318'; d.onclick = ev => { ev.stopPropagation(); m.remove(); dzDelete(f); }; m.appendChild(d);
@@ -10415,6 +10421,325 @@ tbProf = function () {
   b.onclick = () => { try { localStorage.setItem('vt_cam', on ? '0' : '1'); } catch (_) {} tbProf(); try { redraw(); } catch (_) {} };
   l.appendChild(b); return r;
 };
+/* ===== PDF: proiectul ascuns în PDF-urile făcute de Unifil + import din PDF (10.12)
+   • „Salvează PDF” / „Trimite” (tabletă) și „Salvează PDF (cu proiectul)” din meniul proiectului pun proiectul întreg ca atașament în PDF
+     → „Importă PDF” îl redeschide exact. Copia pentru client NU îl conține.
+   • PDF-uri din Trikker / Tricity / alte programe: citesc textul și liniile (pdf.js, se încarcă la nevoie, trebuie internet)
+     și refac tablourile, diferențialele, circuitele, cablurile și punctele; pe plan, punctele cu etichetă text (Trikker) ajung la locul lor,
+     celelalte pe un nivel „Puncte de așezat”. Testat în artefactul „Import din PDF – test”. ===== */
+Object.assign(TT, {
+  'Importă PDF': ['Importer un PDF', 'PDF importeren', 'Import PDF', 'Importuj PDF', 'PDF importieren', 'Importar PDF', 'Importa PDF'],
+  'Unifil, Trikker, Tricity': ['Unifil, Trikker, Tricity', 'Unifil, Trikker, Tricity', 'Unifil, Trikker, Tricity', 'Unifil, Trikker, Tricity', 'Unifil, Trikker, Tricity', 'Unifil, Trikker, Tricity', 'Unifil, Trikker, Tricity'],
+  'Salvează PDF (cu proiectul)': ['Enregistrer le PDF (avec le projet)', 'PDF opslaan (met project)', 'Save PDF (with the project)', 'Zapisz PDF (z projektem)', 'PDF speichern (mit Projekt)', 'Guardar PDF (con el proyecto)', 'Salva PDF (con il progetto)'],
+  'Se citește PDF-ul…': ['Lecture du PDF…', 'PDF wordt gelezen…', 'Reading the PDF…', 'Czytam PDF…', 'PDF wird gelesen…', 'Leyendo el PDF…', 'Lettura del PDF…'],
+  'Puncte de așezat': ['Points à placer', 'Te plaatsen punten', 'Points to place', 'Punkty do ułożenia', 'Zu platzierende Punkte', 'Puntos por colocar', 'Punti da posizionare']
+});
+function pdfProj() { try { if (typeof save === 'function') save(); const d = lsGet(lsKey(current)); return d ? JSON.stringify({ app: 'proiect-electric', name: current, data: JSON.parse(d) }) : null; } catch (_) { return null; } }
+async function pdfWithProj(name) {
+  if (name && name !== current) { try { openProject(name); } catch (_) {} await new Promise(r => setTimeout(r, 300)); }
+  try { const b64 = await clientPdfB64(true), bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    saveBlobAs(new Blob([u], { type: 'application/pdf' }), (current || 'proiect').replace(/[\\/:*?"<>|]/g, '_') + '.pdf'); }
+  catch (e) { alert(e.message || e); }
+}
+function pdfEmbedded(u) {                               // proiectul pus de Unifil în PDF (atașament necomprimat cu „/Unifil 1”)
+  const s = new TextDecoder('latin1').decode(u), m = /\/Unifil 1 \/Length (\d+) >>\r?\nstream\r?\n/.exec(s); if (!m) return null;
+  const st = m.index + m[0].length, n = +m[1]; try { return JSON.parse(new TextDecoder('utf-8').decode(u.subarray(st, st + n))); } catch (_) { return null; }
+}
+function pdfOpenProj(o, fname) {
+  const d = o.data || o; if (!d || !d[1]) throw new Error('proiect gol');
+  const nm = uniqueName(o.name || fname || 'Proiect importat'), dat = JSON.stringify(d);
+  lsSet(lsKey(nm), dat); lsSet('proiect_data:' + nm, new Date().toISOString()); projList.push(nm); saveList(); renderHome();
+  try { if (switchProject(nm) !== false) hideHome(); } catch (_) {} try { cloudPut(nm, dat); } catch (_) {}
+  return nm;
+}
+let pdfLibP = null;
+function pdfLib() {                                     // pdf.js de pe cdnjs, doar când e nevoie (aplicația rămâne mică)
+  if (window.pdfjsLib && pdfjsLib.getDocument) return Promise.resolve(pdfjsLib);
+  if (pdfLibP) return pdfLibP;
+  const B = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  pdfLibP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = B + 'pdf.min.js'; s.onload = async () => {
+      try { const t = await (await fetch(B + 'pdf.worker.min.js')).text(); pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); } catch (_) { pdfjsLib.GlobalWorkerOptions.workerSrc = B + 'pdf.worker.min.js'; }
+      ok(pdfjsLib); };
+    s.onerror = () => { pdfLibP = null; no(new Error('Pentru PDF-urile din Trikker / Tricity e nevoie de internet (o singură dată, la import).')); }; document.head.appendChild(s); });
+  return pdfLibP;
+}
+/* Import PDF (test) – citește un PDF de unifilar / plan și reface tablourile, diferențialele, circuitele și punctele.
+   Lucrează pe textul și liniile din PDF (nu pe poză), deci merge la PDF-urile scoase din programe (Tricity/Trikker, Unifil...). */
+const IMP = (() => {
+  const OPS = () => pdfjsLib.OPS;
+
+  async function pageData(page) {
+    const vp = page.getViewport({ scale: 1 }), H = vp.height, W = vp.width;
+    const tc = await page.getTextContent(), words = [], rot = [];
+    for (const it of tc.items) {
+      const s = (it.str || '').replace(/\s+/g, ' '); if (!s.trim()) continue;
+      const t = it.transform, fs = Math.hypot(t[2], t[3]) || Math.hypot(t[0], t[1]), x = t[4], y = H - t[5];
+      if (Math.abs(t[1]) > 0.01 || Math.abs(t[2]) > 0.01) { rot.push({ s: s.trim(), x, y, fs, len: it.width || s.length * fs * .5, ang: Math.atan2(t[1], t[0]) }); continue; }
+      const cw = (it.width || s.length * fs * .5) / s.length; let i = 0;
+      s.split(' ').forEach(p => { if (p) words.push({ s: p, x: x + i * cw, y, w: p.length * cw, fs }); i += p.length + 1; });
+    }
+    const ol = await page.getOperatorList(), O = OPS(), segs = [], st = []; let m = [1, 0, 0, 1, 0, 0], lw = 1;
+    const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+    const P = (x, y) => [m[0] * x + m[2] * y + m[4], H - (m[1] * x + m[3] * y + m[5])];
+    for (let i = 0; i < ol.fnArray.length; i++) {
+      const f = ol.fnArray[i], a = ol.argsArray[i];
+      if (f === O.save) st.push([m, lw]); else if (f === O.restore) { const v = st.pop(); if (v) { m = v[0]; lw = v[1]; } }
+      else if (f === O.transform) m = mul(m, a);
+      else if (f === O.setLineWidth) lw = a[0];
+      else if (f === O.constructPath) {
+        const ops = a[0], c = a[1]; let k = 0, cur = null, start = null; const sc = Math.hypot(m[0], m[1]);
+        for (const op of ops) {
+          if (op === O.moveTo) { cur = P(c[k], c[k + 1]); start = cur; k += 2; }
+          else if (op === O.lineTo) { const n = P(c[k], c[k + 1]); k += 2; if (cur) segs.push({ x1: cur[0], y1: cur[1], x2: n[0], y2: n[1], lw: lw * sc }); cur = n; }
+          else if (op === O.curveTo) { cur = P(c[k + 4], c[k + 5]); k += 6; }
+          else if (op === O.curveTo2 || op === O.curveTo3) { cur = P(c[k + 2], c[k + 3]); k += 4; }
+          else if (op === O.rectangle) { k += 4; }
+          else if (op === O.closePath) { if (cur && start) segs.push({ x1: cur[0], y1: cur[1], x2: start[0], y2: start[1], lw: lw * sc }); cur = start; }
+        }
+      }
+    }
+    return { W, H, words, rot, segs };
+  }
+
+  const near = (L, f) => { let b = null, bd = 1e9; L.forEach(w => { const d = f(w); if (d != null && d < bd) { bd = d; b = w; } }); return b; };
+  const CAB = /^(XVB|VOB|XGB|EXVB|VVB|XFVB|VTMB|EXAVB|XAVB|SVV|VMVK|H07V-?[UKR]?)$/i;
+
+  function parseUnif(pd) {
+    const W = pd.words.filter(w => w.y < pd.H - 120), used = new Set(), dev = [];
+    const wAt = (x, y, dx, dy, re) => W.filter(w => !used.has(w) && Math.abs(w.x - x) <= dx && w.y >= y + dy[0] && w.y <= y + dy[1] && re.test(w.s));
+    const isDI = w => w.s === 'ΔI' || w.s === '∆I' || (w.s === 'I' && W.some(v => v.s === 'Type' && Math.abs(v.y - w.y) < 2 && v.x > w.x && v.x - w.x < 14));
+    // întrerupătoare: „C” + „16A”
+    W.forEach(w => {
+      if (!/^[BCDK]$/.test(w.s)) return;
+      const a = W.find(v => v !== w && /^\d+(,\d+)?A$/.test(v.s) && Math.abs(v.y - w.y) < 2 && v.x > w.x && v.x - (w.x + w.w) < 8); if (!a) return;
+      if (W.some(v => isDI(v) && Math.abs(v.x - w.x) < 25 && w.y - v.y > 3 && w.y - v.y < 14)) return;   // „C 16A” sub „ΔI” = diferențial cu protecție
+      dev.push({ t: 'mcb', curve: w.s, A: parseFloat(a.s), x: w.x, y: w.y, ws: [w, a] });
+    });
+    // diferențiale: „ΔI Type A” + „40A - 30mA” (sau „C 16A - 10mA” = diferențial cu siguranță)
+    W.forEach(w => {
+      if (!isDI(w)) return;
+      const row = W.filter(v => Math.abs(v.y - w.y) < 2 && v.x > w.x && v.x - w.x < 50).sort((a, b) => a.x - b.x);
+      const typ = (row.find(v => v.s === 'Type') ? (row[row.findIndex(v => v.s === 'Type') + 1] || {}).s : '') || 'A';
+      const r2 = W.filter(v => v.y - w.y > 4 && v.y - w.y < 14 && v.x >= w.x - 14 && v.x - w.x < 60).sort((a, b) => a.x - b.x);
+      const A = r2.find(v => /^\d+A$/.test(v.s)), mA = r2.find(v => /^\d+mA$/.test(v.s)), cur = r2.find(v => /^[BCD]$/.test(v.s));
+      dev.push({ t: cur ? 'rcbo' : 'rcd', curve: cur ? cur.s : '', A: A ? parseFloat(A.s) : 0, mA: mA ? parseFloat(mA.s) : 0, type: typ, x: w.x, y: A ? A.y : w.y + 9, ws: [w, ...row, ...r2] });
+    });
+    dev.forEach(d => d.ws.forEach(w => used.add(w)));
+    dev.forEach(d => {
+      const p = near(W.filter(w => /^\dP$/.test(w.s) && Math.abs(w.y - (d.y - 6)) < 6 && d.x - w.x > 0 && d.x - w.x < 40), w => d.x - w.x); d.poles = p ? parseInt(p.s) : 2;
+      const k = near(W.filter(w => /^\d{4,5}$/.test(w.s) && Math.abs(w.y - d.y) < 3 && d.x - w.x > 0 && d.x - w.x < 45), w => d.x - w.x); d.kA = k ? +k.s : 0;
+      const n = near(W.filter(w => !used.has(w) && w.y - d.y > 5 && w.y - d.y < 18 && Math.abs(w.x - d.x) < 22 && !/^\d/.test(w.s)), w => Math.abs(w.y - d.y - 11) + Math.abs(w.x - d.x));
+      d.name = n ? n.s.replace(/\.$/, '') : ''; if (n) used.add(n);
+      // denumirea completă (ex. „Général .” sau „Dif.4”)
+    });
+    // coloana fiecărui aparat = linia verticală cea mai apropiată
+    const V = pd.segs.filter(s => Math.abs(s.x1 - s.x2) < .6 && Math.abs(s.y1 - s.y2) > 8).map(s => ({ x: s.x1, y1: Math.min(s.y1, s.y2), y2: Math.max(s.y1, s.y2) }));
+    dev.forEach(d => { const v = near(V.filter(v => v.x < d.x + 6 && d.x - v.x < 14 && v.y2 > d.y - 60 && v.y1 < d.y + 5), v => Math.abs(d.x - 4 - v.x)); d.cx = v ? v.x : d.x - 4; });
+    // bare orizontale groase (busuri)
+    let Hs = pd.segs.filter(s => Math.abs(s.y1 - s.y2) < .6 && Math.abs(s.x1 - s.x2) > 15 && s.lw >= .6).map(s => ({ y: s.y1, x1: Math.min(s.x1, s.x2), x2: Math.max(s.x1, s.x2) })).filter(h => h.y < pd.H - 120 && h.y > 20 && h.x2 - h.x1 < pd.W - 60);
+    Hs.sort((a, b) => a.y - b.y || a.x1 - b.x1); const bus = [];
+    Hs.forEach(h => { const b = bus.find(b => Math.abs(b.y - h.y) < 1 && h.x1 <= b.x2 + 3 && h.x2 >= b.x1 - 3); if (b) { b.x1 = Math.min(b.x1, h.x1); b.x2 = Math.max(b.x2, h.x2); } else bus.push({ ...h }); });
+    bus.forEach(b => { b.par = near(dev.filter(d => d.y > b.y && d.y - b.y < 90 && d.cx >= b.x1 - 4 && d.cx <= b.x2 + 4), d => d.y - b.y); });
+    dev.forEach(d => {
+      const b = near(bus.filter(b => b.y > d.y && b.y - d.y < 70 && d.cx >= b.x1 - 4 && d.cx <= b.x2 + 4), b => b.y - d.y);
+      if (b && b.par !== d) { d.bus = b; d.par = b.par; return; }
+      const u = near(dev.filter(o => o !== d && Math.abs(o.cx - d.cx) < 6 && o.y > d.y && o.y - d.y < 130), o => o.y - d.y); if (u) d.par = u;   // direct dedesubt, fără bară
+    });
+    // cablu deasupra fiecărui aparat (scris vertical „VOB Eca2.5” sau orizontal „XVB Eca10 mm²”)
+    const cabTxt = s => { const m = /^(\S+)\s+([A-Z]ca)?\s*([\d.,]+)?/.exec(s); return m && CAB.test(m[1]) ? { typ: m[1].toUpperCase(), cls: m[2] || '', mm: (m[3] || '').replace('.', ',') } : null; };
+    dev.forEach(d => {
+      let c = null;
+      const r = near(pd.rot.filter(r => cabTxt(r.s) && Math.abs(r.x - (d.cx - 12)) < 16 && d.y - r.y > 0 && d.y - r.y < 90), r => Math.abs(r.x - (d.cx - 12)) + (d.y - r.y) / 4);
+      if (r) c = cabTxt(r.s);
+      else { const w = near(W.filter(w => CAB.test(w.s) && Math.abs(w.y - d.y) < 90 && Math.abs(w.x - d.cx) < 120), w => Math.abs(w.x - d.cx) + Math.abs(w.y - d.y));
+        if (w) { const nx = W.filter(v => Math.abs(v.y - w.y) < 2 && v.x > w.x && v.x - w.x < 40).sort((a, b) => a.x - b.x).map(v => v.s).join(' '); c = cabTxt(w.s + ' ' + nx); } }
+      if (!c) return; const nC = d.poles >= 4 ? 5 : d.poles === 3 ? 4 : 3;
+      d.cab = c.typ + ' ' + nC + 'G' + c.mm + (c.cls ? ' ' + c.cls : '');
+    });
+    // puncte (A.1, J.3…), cu denumirea scrisă vertical deasupra și „x4” lângă
+    const pts = W.filter(w => /^[A-Z]{1,2}\d{0,2}\.\d{1,2}$/.test(w.s)).map(w => ({ id: w.s, c: w.s.split('.')[0], n: +w.s.split('.')[1], x: w.x, y: w.y }));
+    pts.forEach(p => {
+      const q = near(W.filter(w => /^x\d+/.test(w.s) && Math.abs(w.y - p.y) < 22 && w.x > p.x - 5 && w.x - p.x < 90), w => Math.abs(w.x - p.x) + Math.abs(w.y - p.y));
+      if (q) { const m = /^x(\d+)/.exec(q.s); p.q = +m[1]; }
+      const d = near(pd.rot.filter(r => Math.abs(r.x - p.x) < 14 && p.y - r.y > -10 && p.y - r.y < 200), r => Math.abs(r.x - p.x) * 3 + Math.abs(p.y - r.y)); if (d) p.desc = d.s;
+    });
+    const title = near(pd.words.filter(w => w.y < 60 && w.x < 200 && w.fs >= 9), w => w.y);
+    const tLine = title ? pd.words.filter(w => Math.abs(w.y - title.y) < 2 && w.x < 300).sort((a, b) => a.x - b.x).map(w => w.s).join(' ') : '';
+    const meter = pd.words.some(w => w.s === 'kWh');
+    return { title: tLine, dev, pts, bus, meter };
+  }
+
+  /* ---- Trikker: textul aparatelor e scris vertical („2P - C 20A”, „Type A - Δ30mA”, „XGB C ca 3G2,5”), numele circuitului orizontal dedesubt ---- */
+  const isTrik = pd => pd.rot.some(r => /^\dP - ([BCDK] )?[\d,]+A$/.test(r.s));
+  function lines(pd) {                                   // cuvintele orizontale strânse în rânduri (pentru partea de jos: contor, general)
+    const L = []; pd.words.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach(w => { const l = L.find(l => Math.abs(l.y - w.y) < 1.5 && w.x - l.x2 < 8 && w.x >= l.x1); if (l) { l.s += ' ' + w.s; l.x2 = w.x + w.w; l.ws.push(w); } else L.push({ s: w.s, x1: w.x, x2: w.x + w.w, y: w.y, ws: [w] }); }); return L;
+  }
+  function parseTrik(pd) {
+    const R = pd.rot.filter(r => r.y < pd.H - 100), W = pd.words.filter(w => w.y < pd.H - 100), dev = [];
+    const cabTxt = s => { s = s.replace(/\bC ca\b/, 'Cca'); const m = /^(\S+)\s+([A-Z]ca)?\s*([\dGx,.]+)?/.exec(s); return m && CAB.test(m[1].replace(/-.*/, '')) ? m[1].toUpperCase() + ' ' + (m[3] || '') + (m[2] ? ' ' + m[2] : '') : ''; };
+    const col = (x, y) => R.filter(r => Math.abs(r.x - x) < 2.5 && r.y <= y + 2);
+    R.forEach(r => {
+      let m = /^(\d)P - ([BCDK]) ([\d,]+)A$/.exec(r.s), d = null;
+      if (m) d = { t: 'mcb', poles: +m[1], curve: m[2], A: parseFloat(m[3].replace(',', '.')) };
+      else if ((m = /^(\d)P - ([\d,]+)A$/.exec(r.s))) { const ty = R.find(o => /Type (\S+) - Δ(\d+)mA/.test(o.s) && Math.abs(o.x - r.x) < 16 && Math.abs(o.y - r.y) < 30); if (!ty) return; const mm = /Type (\S+) - Δ(\d+)mA/.exec(ty.s); d = { t: 'rcd', poles: +m[1], A: parseFloat(m[2]), mA: +mm[2], type: mm[1] }; }
+      if (!d) return; const k = R.find(o => /^\d{4,5}$/.test(o.s) && Math.abs(o.y - r.y) < 12 && r.x - o.x > 2 && r.x - o.x < 16);
+      d.x = k ? k.x : r.x - 7; d.y = r.y + 2; d.kA = k ? +k.s : 0; d.top = r.y - r.len - 4; dev.push(d);
+    });
+    // aparatele scrise orizontal (partea de jos: general, diferențialul general)
+    const LN = lines(pd).filter(l => l.y < pd.H - 100);
+    LN.forEach(l => { let m = /(\d)P - ([BCDK]) ([\d,]+)A/.exec(l.s); if (m) dev.push({ t: 'mcb', hor: 1, poles: +m[1], curve: m[2], A: parseFloat(m[3]), x: l.x1, y: l.y, top: l.y - 10 });
+      else if ((m = /(\d)P - ([\d,]+)A/.exec(l.s))) { const ty = LN.find(o => /Δ(\d+)mA/.test(o.s) && Math.abs(o.y - l.y) < 16 && Math.abs(o.x2 - l.x1) < 60); if (ty) { const mm = /Type (\S+) - Δ(\d+)mA/.exec(ty.s) || [0, 'A', /Δ(\d+)mA/.exec(ty.s)[1]]; dev.push({ t: 'rcd', hor: 1, poles: +m[1], A: parseFloat(m[2]), mA: +mm[2], type: mm[1], x: l.x1, y: l.y, top: l.y - 10 }); } }
+      if (/kWh/.test(l.s)) pd.meter = true; });
+    dev.forEach(d => {
+      if (d.hor) { d.name = d.t === 'mcb' ? 'Général' : 'Diff. général'; return; }
+      const nl = LN.filter(l => Math.abs(l.y - d.y) < 10 && d.x - l.x2 > -4 && d.x - l.x1 < 30 && /^[A-Z]{1,3}( ?\d+)?$/.test(l.s)).sort((a, b) => (d.x - a.x2) - (d.x - b.x2))[0];
+      d.name = nl ? nl.s : ''; d.cx = d.x - 6;
+      const cb = col(d.x, d.top + 2).filter(o => o.y < d.top + 2 && d.top - o.y < 75 && !/^\d{4,5}$/.test(o.s) && !/Type|VYNCK|HAGER|ABB|SCHNEID|LEGRAND/i.test(o.s)).sort((a, b) => b.y - a.y);
+      const tx = []; for (const o of cb) { tx.push(o.s); if (/\d[Gx]\d|^\d+x\d/.test(o.s)) break; } d.cab = cabTxt(tx.join(' '));
+    });
+    // puncte: cifrele mici din coloana circuitului (1, 2, 3…), „x11” = cantitate, „h” = semietanș
+    const pts = [], PD = dev.filter(d => d.name && !d.hor && d.t === 'mcb' && !/^TD/.test(d.name));
+    W.filter(w => /^\d{1,2}$/.test(w.s) && w.fs < 7.5).forEach(w => {
+      const d = near(PD.filter(d => w.y < d.top - 6 && d.top - w.y < 320 && w.x > d.x - 30 && w.x < d.x + 4), d => d.top - w.y + Math.abs(w.x - d.x) * 2); if (!d) return;
+      const p = { id: d.name + '.' + w.s, c: d.name, n: +w.s, x: w.x, y: w.y };
+      const q = W.find(o => /^x\d+$/.test(o.s) && Math.abs(o.y - w.y) < 12 && o.x > w.x && o.x - w.x < 50); if (q) p.q = +q.s.slice(1);
+      if (W.some(o => o.s === 'h' && Math.abs(o.y - w.y) < 12 && o.x > w.x && o.x - w.x < 30) || R.some(o => o.s === 'h' && Math.abs(o.y - w.y) < 12 && Math.abs(o.x - w.x) < 30)) p.desc = 'semietanș';
+      const ds = R.find(o => Math.abs(o.x - w.x) < 12 && w.y - o.y > -6 && w.y - o.y < 60 && /[a-z]{3}/i.test(o.s) && !CAB.test(o.s.split(' ')[0])); if (ds) p.desc = (p.desc ? p.desc + ' · ' : '') + ds.s;
+      pts.push(p); });
+    // ierarhia: bare orizontale
+    const V = pd.segs.filter(s => Math.abs(s.x1 - s.x2) < .6 && Math.abs(s.y1 - s.y2) > 4).map(s => ({ x: s.x1 }));
+    dev.forEach(d => { if (d.hor) return; const v = near(V.filter(v => Math.abs(v.x - d.cx) < 10), v => Math.abs(v.x - d.cx)); if (v) d.cx = v.x; });
+    let Hs = pd.segs.filter(s => Math.abs(s.y1 - s.y2) < .6 && Math.abs(s.x1 - s.x2) > 15 && s.lw >= .6).map(s => ({ y: s.y1, x1: Math.min(s.x1, s.x2), x2: Math.max(s.x1, s.x2) })).filter(h => h.y < pd.H - 100 && h.y > 20);
+    Hs.sort((a, b) => a.y - b.y || a.x1 - b.x1); const bus = [];
+    Hs.forEach(h => { const b = bus.find(b => Math.abs(b.y - h.y) < 1 && h.x1 <= b.x2 + 3 && h.x2 >= b.x1 - 3); if (b) { b.x1 = Math.min(b.x1, h.x1); b.x2 = Math.max(b.x2, h.x2); } else bus.push({ ...h }); });
+    const V2 = dev.filter(d => !d.hor);
+    bus.forEach(b => { b.par = near(V2.filter(d => d.top > b.y - 3 && d.top - b.y < 80 && d.cx >= b.x1 - 3 && d.cx <= b.x2 + 3), d => d.top - b.y); });
+    V2.forEach(d => { const b = near(bus.filter(b => b.y > d.y - 3 && b.y - d.y < 30 && d.cx >= b.x1 - 3 && d.cx <= b.x2 + 3 && b.par !== d), b => b.y - d.y); if (b) { d.par = b.par; d.bus = b; }
+      if (!d.par) { const u = near(V2.filter(o => o !== d && Math.abs(o.cx - d.cx) < 6 && o.top > d.y - 4 && o.top - d.y < 120), o => o.top - d.y); if (u) d.par = u; } });
+    const H = dev.filter(d => d.hor), gm = H.find(d => d.t === 'mcb'), gd = H.find(d => d.t === 'rcd'); if (gd && gm) gd.par = gm;
+    const top = gd || gm; if (top) V2.forEach(d => { if (!d.par) d.par = top; });
+    const tl = LN.find(l => /^TD ?\d/.test(l.s)); dev.forEach(d => { if (!d.name && d.t === 'rcd') d.name = 'Dif'; });
+    return { title: '', dev, pts, bus, meter: !!pd.meter, trik: true };
+  }
+  function planLabels(pd) {                               // etichetele punctelor de pe plan: „B.1” (Tricity) sau „K1” (Trikker)
+    return pd.words.filter(w => w.y < pd.H - 100 && /^([A-Z]{1,3}\d{0,2})\.(\d{1,2})$|^([A-Z]{1,3})(\d{1,2})$/.test(w.s)).map(w => { const m = /^([A-Z]{1,3}\d{0,2})\.(\d{1,2})$/.exec(w.s) || /^([A-Z]{1,3})(\d{1,2})$/.exec(w.s); return { id: m[1] + '.' + m[2], c: m[1], n: +m[2], x: w.x, y: w.y }; });
+  }
+  function kind(pd) {
+    const all = pd.words.map(w => w.s).join(' ');
+    if (/mat[ée]riaux|materialen|Liste ?des ?circuits|Lijst ?van ?de ?kringen/i.test(all)) return 'alt';
+    if (isTrik(pd)) return 'unif';
+    const s = pd.words.map(w => w.s).join(' ');
+    if (/ΔI|\b\d+A\b/.test(s) && /\b\dP\b/.test(s)) return 'unif';
+    if (pd.words.some(w => w.s === 'kWh')) return 'unif';
+    if (pd.segs.length > 30) return 'plan';
+    return 'alt';
+  }
+
+  async function run(pdf, onPage) {
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) { const pg = await pdf.getPage(i), pd = await pageData(pg); pd.i = i; pd.kind = kind(pd); if (pd.kind === 'unif') pd.u = isTrik(pd) ? parseTrik(pd) : parseUnif(pd); if (pd.kind === 'plan') pd.lab = planLabels(pd); pages.push(pd); if (onPage) onPage(pd, pg); }
+    // tablourile: o pagină fără titlu continuă tabloul de dinainte
+    const TD = []; let cur = null;
+    pages.filter(p => p.kind === 'unif').forEach(p => {
+      const t = p.u.title.trim();
+      if (t || !cur) { cur = { name: t || 'Tablou', pages: [p.i], dev: [], pts: [] }; TD.push(cur); } else cur.pages.push(p.i);
+      const orphanBus = p.u.dev.filter(d => !d.par && !p.u.dev.some(o => o.par === d) === false);
+      p.u.dev.forEach(d => { d.page = p.i; cur.dev.push(d); });
+      // aparatele de pe pagina de continuare fără părinte → sub ultimul diferențial de bară de pe pagina de dinainte
+      if (cur.pages.length > 1) { const prev = cur.lastBusPar; p.u.dev.forEach(d => { if (!d.par && prev && !p.u.dev.some(o => o.par === d)) d.par = prev; }); }
+      const bp = p.u.bus.filter(b => b.par).sort((a, b) => b.x2 - a.x2)[0]; if (bp && bp.x2 > p.W - 120) cur.lastBusPar = bp.par;
+      if (cur.pages.length > 1 && cur.root) p.u.dev.forEach(d => { if (!d.par && d !== cur.root) d.par = cur.root; });
+      if (!cur.root) cur.root = p.u.trik ? (p.u.dev.find(d => d.hor && d.t === 'rcd') || p.u.dev.find(d => d.hor)) : p.u.dev.filter(d => !d.par).sort((a, b) => b.y - a.y || b.A - a.A)[0] || null;
+      p.u.pts.forEach(x => cur.pts.push(x));
+      if (p.u.meter) cur.meter = true;
+    });
+    const LAB = pages.filter(p => p.lab).flatMap(p => p.lab.map(l => ({ ...l, page: p.i })));
+    TD.forEach(td => td.pts.forEach(p => { p.plan = LAB.filter(l => l.id === p.id).length; }));
+    TD.forEach(td => {
+      td.circ = td.dev.filter(d => d.t === 'mcb' || d.t === 'rcbo').filter(d => td.pts.some(p => p.c === d.name) || /^[A-Z]{1,2}\d{0,2}$/.test(d.name));
+      td.circ.forEach(c => { c.pts = td.pts.filter(p => p.c === c.name).sort((a, b) => a.n - b.n); });
+    });
+    return { pages, TD, LAB };
+  }
+  return { run, pageData, parseUnif, parseTrik };
+})();
+
+/* ---- din ce am citit → fișier Trikker → trikToData (aceeași conversie ca la importul .trik) ---- */
+function impToTrik(R) {
+  let uid = 0; const id = p => (p || 'n') + (++uid), x = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const POL = { 2: 'Tweepolig', 3: 'Driepolig', 4: 'Vierpolig' }, AANT = ['', '', 'Twee', 'Drie', 'Vier', 'Vijf', 'Zes', 'Zeven'];
+  const TD = R.TD.filter(t => t.dev.length), byTD = {}; TD.forEach(t => { const m = /^TD\s?(\d+)/i.exec(t.name); if (m) byTD['TD' + m[1]] = t; });
+  const used = new Set(), nodes = {}, placed = {}, rep = { circ: 0, pts: 0, onPlan: 0, parked: 0, guessed: 0 };
+  const cabOf = s => { const m = /^(\S+)\s+(\d)(G|x)([\d,]+)/.exec(s || ''); return m ? { t: m[1], n: m[2], g: m[3], mm: m[4] } : null; };
+  const kindOf = (p, cab) => { const d = (p.desc || '').toLowerCase(); if (/prise|stopcontact|contactdoos|priz/.test(d)) return 's'; if (/lumi|lamp|spot|éclair|eclair|licht|verlicht|led/.test(d)) return 'l';
+    rep.guessed++; const c = cabOf(cab); return c && parseFloat(c.mm.replace(',', '.')) <= 1.5 ? 'l' : 's'; };
+  const ptXml = (p, cab) => { const nid = id('p'); nodes[p.id] = nid; rep.pts++; const k = kindOf(p, cab), q = p.q || 1, h = /semietan/.test(p.desc || '') ? ' HalfWaterdicht="Ja"' : '';
+    const note = p.desc && !/^semietanș$/.test(p.desc) ? '<Children><Nota Id="' + id('t') + '" Tekst="' + x(p.desc.replace(/^semietanș · /, '')) + '" /></Children>' : '';
+    if (k === 'l') return '<Lichtpunt Id="' + nid + '"' + (q > 1 ? ' Aantal="' + q + '"' : '') + '>' + note + '</Lichtpunt>';
+    return '<Contactdoos Id="' + nid + '"' + (q > 1 && q <= 7 ? ' Aantal="' + AANT[q] + '" Width="' + (6 + 3 * (q - 1)) + '"' : ' Width="6"') + h + '>' + note + '</Contactdoos>'; };
+  const leid = (cab, inner) => { const c = cabOf(cab) || { t: 'VOB', n: '3', g: 'G', mm: '2,5' }; return '<Leiding Id="' + id('l') + '" GeleiderType="' + x(c.t) + '" GeleiderDoorsnede="' + x(c.mm) + '" AantalGeleiders="' + c.n + '"' + (c.g === 'x' ? ' Beschermingsgeleider="Nee"' : '') + ' Plaatsing="InWand"><Children>' + inner + '</Children></Leiding>'; };
+  const brk = (d, inner, extra) => '<AutomatischeSchakelaar Id="' + id('a') + '"' + (extra || '') + ' AantalPolen="' + (POL[d.poles] || 'Tweepolig') + '" Kortsluitstroom="' + (d.kA || 3000) + '" NominaleStroomsterkte="' + (d.A || 16) + '"' +
+    (d.mA ? ' VerliesStroomsterkte="' + d.mA + '" VerliesstroomschakelaarType="Type ' + x(d.type || 'A') + '"' : ' Uitschakelcurve="' + x(d.curve || 'C') + '"') + '><Children>' + inner + '</Children></AutomatischeSchakelaar>';
+  function devXml(d, td) {
+    if (used.has(d)) return ''; used.add(d);
+    const kids = td.dev.filter(o => o.par === d).sort((a, b) => (a.page - b.page) || (a.x - b.x)), pts = td.pts.filter(p => p.c === d.name).sort((a, b) => a.n - b.n);
+    const sub = pts.map(p => /^TD\s?\d/i.test(p.desc || '') && byTD[p.desc.replace(/\s/g, '').toUpperCase().slice(0, 3)] ? null : p).filter(Boolean);
+    const feedTo = pts.map(p => { const m = /^TD\s?(\d+)/i.exec(p.desc || ''); return m && byTD['TD' + m[1]]; }).find(Boolean);
+    if (d.t === 'rcd' || (d.t === 'rcbo' && kids.length)) return brk(d, kids.map(k => devXml(k, td)).join(''));
+    if (feedTo) { rep.circ++; return brk(d, leid(d.cab, '<Verdeelbord Id="' + id('v') + '"><Children>' + boardXml(feedTo) + '</Children></Verdeelbord>'), ' VasteLetter="' + x(d.name) + '"'); }
+    if (/^TD\s?\d/i.test(d.name || '') && kids.length) return brk(d, leid(d.cab, '<Verdeelbord Id="' + id('v') + '"><Children>' + kids.map(k => devXml(k, td)).join('') + '</Children></Verdeelbord>'), ' VasteLetter="' + x(d.name.replace(/\s/g, '')) + '"');
+    if (kids.length) return kids.map(k => devXml(k, td)).join('');      // aparat intermediar fără puncte: copiii merg mai departe
+    rep.circ++; return brk(d, leid(d.cab, sub.map(p => ptXml(p, d.cab)).join('')), ' VasteLetter="' + x(d.name) + '"');
+  }
+  function boardXml(td) { td.fed = true; const roots = td.dev.filter(d => !d.par).sort((a, b) => (a.page - b.page) || (a.x - b.x)); return roots.map(r => devXml(r, td)).join(''); }
+  // tabloul principal = cel care nu e alimentat din altul
+  const fedNames = new Set(); TD.forEach(t => t.pts.forEach(p => { const m = /^TD\s?(\d+)/i.exec(p.desc || ''); if (m) fedNames.add('TD' + m[1]); }));
+  const mains = TD.filter(t => !fedNames.has((/^TD\s?(\d+)/i.exec(t.name) || [])[0] ? 'TD' + /^TD\s?(\d+)/i.exec(t.name)[1] : '#'));
+  let tree = '';
+  mains.forEach(td => {
+    const roots = td.dev.filter(d => !d.par).sort((a, b) => (a.page - b.page) || (a.x - b.x)); let inner = '', head = [];
+    // lanțul de la intrare: general (fără puncte) → diferențial general 300 mA → tablou
+    let cur = roots.length === 1 ? roots[0] : null;
+    while (cur && !td.pts.some(p => p.c === cur.name) && (!cur.mA || cur.mA > 30)) { used.add(cur); head.push(cur); const k = td.dev.filter(o => o.par === cur); if (k.length === 1 && (k[0].t === 'rcd' && k[0].mA > 30)) cur = k[0]; else { inner = k.sort((a, b) => (a.page - b.page) || (a.x - b.x)).map(o => devXml(o, td)).join(''); cur = null; } }
+    if (!head.length) inner = boardXml(td);
+    let xml = '<Verdeelbord Id="' + id('v') + '"><Children>' + inner + '</Children></Verdeelbord>';
+    for (let i = head.length - 1; i >= 0; i--) { const h = head[i]; xml = brk(h, (i === 0 && (td.meter || R.TD.some(t => t.meter)) && !h.mA ? '<Teller Id="' + id('m') + '"><Children>' + xml + '</Children></Teller>' : xml)); }
+    tree += xml;
+  });
+  // planul: etichetele găsite pe paginile de plan → poziții (mm); restul → pagina „Puncte de așezat”
+  const pages = R.pages.filter(p => p.lab && p.lab.length), PG = []; const done = {};
+  pages.forEach(p => { const n = p.lab.filter(l => nodes[l.id]).map(l => { done[l.id] = (done[l.id] || 0) + 1; rep.onPlan++; return '<GrondplanNode><NodeId>' + nodes[l.id] + '</NodeId><Position X="' + Math.round(l.x * 20) + '" Y="' + Math.round(l.y * 20) + '" /><Rotation>0</Rotation></GrondplanNode>'; }).join('');
+    if (n) PG.push('<GrondplanPage Id="' + id('g') + '"><GrondplanElementen /><GrondplanNodes>' + n + '</GrondplanNodes></GrondplanPage>'); });
+  const rest = Object.keys(nodes).filter(k => !done[k]); let park = '';
+  rest.forEach((k, i) => { rep.parked++; park += '<GrondplanNode><NodeId>' + nodes[k] + '</NodeId><Position X="' + (1000 + (i % 12) * 900) + '" Y="' + (1000 + Math.floor(i / 12) * 1100) + '" /><Rotation>0</Rotation></GrondplanNode>'; });
+  if (park) PG.push('<GrondplanPage Id="' + id('g') + '" Park="1"><GrondplanElementen /><GrondplanNodes>' + park + '</GrondplanNodes></GrondplanPage>');
+  const xml = '<?xml version="1.0" encoding="utf-8"?><Document Version="2.0.6.0"><Grondplan><Pages>' + PG.join('') + '</Pages></Grondplan><RootNodes><StartNode Id="' + id('s') + '"><Children>' + tree + '</Children></StartNode></RootNodes></Document>';
+  return { xml, rep, park: !!park, nPlan: PG.length - (park ? 1 : 0) };
+}
+function importPdf() {
+  const i = document.createElement('input'); i.type = 'file'; if (!NATIVE) i.accept = '.pdf,application/pdf';
+  i.onchange = async () => {
+    const f = i.files[0]; if (!f) return; const nm0 = f.name.replace(/\.pdf$/i, '');
+    const ov = document.createElement('div'); ov.id = 'pdfimpov'; ov.innerHTML = '<div>⏳ ' + escH(T('Se citește PDF-ul…')) + '</div>'; document.body.appendChild(ov);
+    try {
+      const u = new Uint8Array(await f.arrayBuffer()), emb = pdfEmbedded(u);
+      if (emb) { const nm = pdfOpenProj(emb, nm0); ov.remove(); alert('Proiectul „' + nm + '” a fost redeschis din PDF, exact cum era.'); return; }
+      await pdfLib(); const pdf = await pdfjsLib.getDocument({ data: u }).promise, R = await IMP.run(pdf);
+      if (!R.TD.some(t => t.dev.length)) { ov.remove(); alert(R.pages.every(p => p.kind === 'poza') ? 'PDF-ul e făcut doar din poze (de ex. „Microsoft Print to PDF” sau scanat) – din el nu pot citi schema.' : 'N-am găsit niciun unifilar în acest PDF.'); return; }
+      const t = impToTrik(R), o = trikToData(t.xml);
+      if (t.park && o.data.plans && o.data.plans.length) o.data.plans[o.data.plans.length - 1].name = T('Puncte de așezat');
+      const nm = uniqueName(nm0 || 'Proiect din PDF'), dat = JSON.stringify(o.data);
+      lsSet(lsKey(nm), dat); lsSet('proiect_data:' + nm, new Date().toISOString()); projList.push(nm); saveList(); renderHome();
+      let ok = false; try { if (switchProject(nm) !== false) { hideHome(); switchPage(2); generate(true); ok = true; } } catch (_) {}
+      if (!ok) try { cloudPut(nm, dat); } catch (_) {}
+      ov.remove();
+      const r = t.rep; alert('Importat din PDF: ' + r.circ + ' circuite, ' + r.pts + ' puncte.' + (r.onPlan ? '\n' + r.onPlan + ' simboluri puse pe plan la locul lor.' : '') +
+        (r.parked ? '\n' + r.parked + ' puncte n-au loc pe plan în PDF → sunt pe nivelul „' + T('Puncte de așezat') + '”, mută-le unde trebuie.' : '') +
+        (r.guessed ? '\n' + r.guessed + ' puncte: tipul (priză / lampă) e ghicit după cablu – verifică-le.' : '') + '\nPereții nu se preiau din PDF.');
+    } catch (e) { ov.remove(); alert('Nu am putut importa PDF-ul: ' + (e.message || e)); }
+  };
+  i.click();
+}
 </script>
 <script type="text/plain" id="vtB">
 /* ---------- Licență: codul se activează o dată (online), apoi merge și fără internet până la reconfirmare ---------- */
