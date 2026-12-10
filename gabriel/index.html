@@ -1998,10 +1998,9 @@ const S = {
   u_trafo:c => { c.beginPath(); c.arc(-5,0,7,0,7); c.stroke(); c.beginPath(); c.arc(5,0,7,0,7); c.stroke(); },   // transformator (doar pe unifilar, înaintea spotului)
   lp_neon:c => { c.strokeRect(-25,-5,50,10); c.beginPath(); c.moveTo(-25,-5); c.lineTo(25,5); c.moveTo(25,-5); c.lineTo(-25,5); c.stroke(); },
   fan:    c => { c.beginPath(); c.arc(0,0,13,0,7); c.stroke(); for (let i=0;i<4;i++){ c.save(); c.rotate(i*Math.PI/2); c.beginPath(); c.ellipse(0,-7,3,6,0,0,7); c.fill(); c.restore(); } },
-  sk_1:   c => { sockBody(c, 0, 14); },
-  sk_2:   (c, it) => { sockBody(c, 0, 14);
-                      c.save(); c.font = 'bold 11px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.translate(22,-12); c.rotate(-((it && it.a) || 0)); c.fillText('2',0,0); c.restore(); },
-  sk_ip:  (c, it) => { sockBody(c, 0, 14);
+  sk_1:   (c, it) => { sockBody(c, 0, 14, false, sockN(it, 'sk_1')); },
+  sk_2:   (c, it) => { sockBody(c, 0, 14, false, sockN(it, 'sk_2')); },        // 10.12: priza dublă = două arcuri, ca în Trikker (nu „2” mic)
+  sk_ip:  (c, it) => { sockBody(c, 0, 14, false, sockN(it, 'sk_ip'));
                       c.save(); c.font = 'bold 11px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.translate(22,-12); c.rotate(-((it && it.a) || 0)); c.fillText('h',0,0); c.restore(); },
     sk_3:   c => { sockBody(c, 0, 19, true); c.beginPath(); [14,10,6].forEach(y => { c.moveTo(-3.5,y+2.5); c.lineTo(3.5,y-2.5); }); c.stroke(); },   // trifazată 3/N/PE
   sw_1:   c => { sw(c); c.beginPath(); c.moveTo(11,-11); c.lineTo(16,-8); c.stroke(); },
@@ -2063,11 +2062,12 @@ function sockArc(c, cx){                     // UN SINGUR desen al prizei (unifi
   c.moveTo(cx, -10); c.lineTo(cx, -14.5); c.moveTo(cx, 10); c.lineTo(cx, 14.5); c.stroke();
 }
 function sock(c){ sockBody(c, 0, 14); }
-function sockBody(c, fill, st, plain){            // priză: tija pornește din perete, arcul „∪” e spre cameră (ca pe unifilar)
+function sockN(it, k) { const n = (k === 'sk_2' ? 2 : 1) * Math.max(1, (it && it.q) || 1); return Math.min(8, n); }   // câte arcuri: ca în Trikker (x2 = două arcuri, priza dublă = două arcuri)
+function sockBody(c, fill, st, plain, n){            // priză: tija pornește din perete, arcul „∪” e spre cameră (ca pe unifilar); n arcuri unul după altul, spre cameră
   const b = st + 1;                         // b = poziția peretelui
   c.beginPath(); c.moveTo(0,b-2); c.lineTo(0,b-16); c.stroke();      // tija, din perete până la vârful arcului
   if (plain) { c.beginPath(); c.arc(0,b-26,10,0,Math.PI); c.stroke(); }                  // trifazica: arc simplu, ca înainte
-  else { c.save(); c.translate(0,b-26); c.rotate(-Math.PI/2); sockArc(c, 0); c.restore(); }   // același desen ca pe unifilar, deschis spre cameră
+  else { c.save(); c.translate(0,b-26); c.rotate(-Math.PI/2); for (let i = 0; i < (n || 1); i++) sockArc(c, 15 * i); c.restore(); }   // același desen ca pe unifilar, deschis spre cameră
   if (fill) { c.beginPath(); c.arc(0,b-26,10,0,Math.PI); c.fill(); }
 }
 function swRing(c){ c.fillStyle = '#fff'; c.beginPath(); c.arc(0,0,5,0,7); c.fill(); c.stroke(); c.fillStyle = '#000'; }
@@ -2263,10 +2263,12 @@ function symText(c, it) {
 const STRUCT = ['door', 'window', 'stair', 'stair_r'];
 let SS = .5;
 const symK = it => (it && it.sc) || SS;
+const SOCKA = ['sk_1', 'sk_2', 'sk_ip'];
+function symCY(it) { return currentPage === 2 && it.t === 'sym' && SOCKA.includes(it.k) ? -7.5 * (sockN(it, it.k) - 1) : 0; }   // prizele cu mai multe arcuri: mijlocul se mută spre cameră
 function symC(it) {                                     // centrul simbolului așa cum se vede pe plan (cele lipite de perete se micșorează spre perete)
-  const wm = currentPage === 2 && it.t === 'sym' && !STRUCT.includes(it.k) && WALLMOUNT[it.k], k = symK(it);
-  if (!wm || k === 1) return { x: it.x, y: it.y };
-  const lx = wm[0] * (1 - k), ly = wm[1] * (1 - k), a = it.a || 0;
+  const wm = currentPage === 2 && it.t === 'sym' && !STRUCT.includes(it.k) && WALLMOUNT[it.k], k = symK(it), cy = symCY(it);
+  if (!wm && !cy) return { x: it.x, y: it.y };
+  const w0 = wm ? wm[0] : 0, w1 = wm ? wm[1] : 0, kk = wm ? k : 1, lx = w0 + (0 - w0) * kk, ly = w1 + (cy - w1) * kk, a = it.a || 0;
   return { x: it.x + Math.cos(a) * lx - Math.sin(a) * ly, y: it.y + Math.sin(a) * lx + Math.cos(a) * ly };
 }          // mărimea unui simbol din plan: a lui (zonă aleasă de tine) sau cea generală                                 // mărimea simbolurilor din plan (1 = 100%)
 let BT = null;                               // arborele tablourilor importat din Trikker: { kids:[ {c:'A'} | {d:'diff'|'feeder'|'sect', b:{kids:[…]}} ] }
@@ -2277,7 +2279,7 @@ let lblBoxes = [];
 const lblAdd = (x, y, w, h) => lblBoxes.push({ x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 });
 function idLabel(c, it) {          // litera circuitului: în partea dinspre cameră, ca să știi a cui e fiecare priză
   if (currentPage === 2 && it.gid) { const f = pages[2].find(o => o.t === 'sym' && o.gid === it.gid); if (f && f !== it) return; }   // grup (lampă + siguranță + detector): o singură literă
-    const ux = Math.sin(it.a), uy = -Math.cos(it.a), d0 = QTY.includes(it.k) ? 28 : (WALLMOUNT[it.k] ? 22 : 24), wm0 = WALLMOUNT[it.k] ? WALLMOUNT[it.k][1] : 0, ks = (currentPage === 2 && !STRUCT.includes(it.k)) ? symK(it) : 1, d = (d0 + wm0 + (window.ND ? 16 : 0)) * ks - wm0;   // design nou: pastila stă mai departe de simbol
+    const ux = Math.sin(it.a), uy = -Math.cos(it.a), d0 = QTY.includes(it.k) ? 28 - 2 * symCY(it) : (WALLMOUNT[it.k] ? 22 : 24), wm0 = WALLMOUNT[it.k] ? WALLMOUNT[it.k][1] : 0, ks = (currentPage === 2 && !STRUCT.includes(it.k)) ? symK(it) : 1, d = (d0 + wm0 + (window.ND ? 16 : 0)) * ks - wm0;   // design nou: pastila stă mai departe de simbol
   if (window.ND && c === ct && CAM.on && !CAM_OFF && !window.__lblSlow && typeof circColor === 'function') { lblFast(it, ux, uy, d, ks); return; }   // camera: pastila din memorie (mult mai repede pe tabletă)
   c.save(); const o = offOf(it, 'id'); if (o) c.translate(o[0], o[1]); style(c, 1); c.font = 'bold ' + Math.round(13 * Math.max(ks, .75)) + 'px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const L = (currentPage === 2 && typeof pointLabel === 'function') ? pointLabel(it) : it.id;   // A1, A2… dacă circuitul are mai multe puncte
@@ -2319,6 +2321,12 @@ function qtyLabel(c, it) {         // „x3” lângă simbol
   let x, y;
   if (it.k.startsWith('e_')) { x = it.x + 28; y = it.y; }
   else if (currentPage === 1) { x = it.x + (EP[it.k] ? EP[it.k][1] : 14) + 12; y = it.y; }
+  else if (!STRUCT.includes(it.k)) {           // 10.12: pe plan „x3” mic, lipit de simbol, în locul unde priza dublă are „2”-ul ei
+    const k = symK(it), wm = WALLMOUNT[it.k] || [0, 0], lx = (it.k === 'sk_2' ? 33 : 22), ly = -12, px = wm[0] + (lx - wm[0]) * k, py = wm[1] + (ly - wm[1]) * k, a = it.a || 0;
+    x = it.x + Math.cos(a) * px - Math.sin(a) * py; y = it.y + Math.sin(a) * px + Math.cos(a) * py;
+    const fs = Math.max(6, 11 * Math.max(k, .55)); c.font = 'bold ' + fs.toFixed(1) + 'px Arial'; c.textAlign = 'left';
+    lblAdd(x + c.measureText('x' + it.q).width / 2, y, c.measureText('x' + it.q).width + 2, fs + 2);
+    c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeText('x' + it.q, x - 3 * k, y); ftx(c, 'q', it, 'x' + it.q, x - 3 * k, y); c.restore(); return; }
   else { x = it.x + Math.cos(it.a)*20 + Math.sin(it.a)*14; y = it.y + Math.sin(it.a)*20 - Math.cos(it.a)*14; }
   lblAdd(x, y, c.measureText('x' + it.q).width + 4, 16);
   c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeText('x' + it.q, x, y); ftx(c, 'q', it, 'x' + it.q, x, y);
@@ -2410,7 +2418,7 @@ function drawItem(c, it) {
       if (IDSYM.includes(it.k)) idLabel(c, it);
       else if (it.k === 'u_mcb') { c.save(); const o = offOf(it, 'id'); if (o) c.translate(o[0], o[1]); c.font = 'bold 16px Arial'; ftx(c, 'id', it, it.id, it.x - 10 - Math.max(12, c.measureText(it.id).width), it.y - (it.L ? 30 : 6)); c.restore(); }
     }
-if (it.q > 1 && !SOCKU.includes(it.k)) qtyLabel(c, it);
+if (it.q > 1 && !SOCKU.includes(it.k) && !(currentPage === 2 && ['sk_1', 'sk_2', 'sk_ip'].includes(it.k) && sockN(it, it.k) === (it.k === 'sk_2' ? 2 : 1) * it.q)) qtyLabel(c, it);   // prizele de pe plan își arată numărul prin arcuri
   }
 }
 
@@ -2803,7 +2811,7 @@ function selFrame(it) {                         // cadrul simbolului în coordon
   else if (it.k === 'window') b = [0, -9, it.len || 50, 9];
   else if (it.k === 'stair') { const hw = (it.w || 40) / 2, Ln = (it.n || 8) * 10; b = [-hw, -Ln, hw, 0]; }
   else if (it.k === 'stair_r') { const r = it.r || 45; b = [-r, -r, r, r]; }
-  else { const wm = currentPage === 2 && !STRUCT.includes(it.k) && WALLMOUNT[it.k], k = symK(it), lx = wm ? wm[0] * (1 - k) : 0, ly = wm ? wm[1] * (1 - k) : 0; b = [lx - 24, ly - 24, lx + 24, ly + 24]; }   // centrat pe simbolul văzut (cele micșorate stau lipite de perete)
+  else { const wm = currentPage === 2 && !STRUCT.includes(it.k) && WALLMOUNT[it.k], k = symK(it), cy = symCY(it), kk = wm ? k : 1, lx = wm ? wm[0] * (1 - k) : 0, ly = wm ? wm[1] + (cy - wm[1]) * kk : cy; b = [lx - 24, ly - 24 + cy * kk, lx + 24, ly + 24 - cy * kk]; }   // centrat pe simbolul văzut (cele micșorate stau lipite de perete)
   const c = Math.cos(it.a || 0), s = Math.sin(it.a || 0);
   return { b, g: (lx, ly) => ({ x: it.x + lx * c - ly * s, y: it.y + lx * s + ly * c }), inv: p => { const dx = p.x - it.x, dy = p.y - it.y; return [dx * c + dy * s, -dx * s + dy * c]; } };
 }
@@ -3347,7 +3355,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 248;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 249;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3407,7 +3415,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'c60ef5ab2d44';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'f3650d5f48b8';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
