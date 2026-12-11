@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#d6451a">
 <title>Unifil by VerTech – Unifilar și plan</title>
 <script>document.documentElement.classList.add("vtboot");</script>
-<script>function vtThemeApply(){try{var m=localStorage.getItem("vt_theme")||"auto",d=m==="dark";if(m==="auto"){d=window.matchMedia?matchMedia("(prefers-color-scheme: dark)").matches:(new Date().getHours()>=19||new Date().getHours()<7)}document.documentElement.classList.toggle("dark",d&&m!=="ink");document.documentElement.classList.toggle("ink",m==="ink")}catch(e){}}vtThemeApply();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",vtThemeApply)}catch(e){}</script>
+<script>function vtThemeApply(){try{var m=localStorage.getItem("vt_theme")||"auto",d=m==="dark";if(m==="auto"){d=window.matchMedia?matchMedia("(prefers-color-scheme: dark)").matches:(new Date().getHours()>=19||new Date().getHours()<7)}document.documentElement.classList.toggle("dark",d&&m!=="ink"&&m!=="forest");document.documentElement.classList.toggle("ink",m==="ink");document.documentElement.classList.toggle("forest",m==="forest")}catch(e){}}vtThemeApply();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",vtThemeApply)}catch(e){}</script>
 <style>
 :root { --sidebar: 300px; --accent: #2980b9; }
 * { box-sizing: border-box; }
@@ -1722,6 +1722,165 @@ html body.cam #c { position: absolute !important; margin: 0 !important; backgrou
 html body.cam #canvas-wrap { overflow-anchor: none; }
 #pdfimpov { position: fixed; inset: 0; z-index: 99999; background: rgba(10,20,35,.45); display: grid; place-items: center; }
 #pdfimpov > div { background: #fff; color: #14304f; border-radius: 16px; padding: 22px 28px; font: 600 17px Inter, system-ui, sans-serif; box-shadow: 0 18px 44px rgba(0,0,0,.25); }
+/* ===== Tema „Pădure” (11.12): pagina de start de pe PC pe verde închis, ca sticla, cu verde stins (varianta A1 aleasă). ===== */
+html.forest #pcd { color:#1e293b; background:#f3f5f8 }
+html.forest #pcd button { color:inherit }
+html.forest #pcd .pcdside { background:#fff }
+html.forest #pcd .pcdlt { background:#2e8b5e; color:#0f3d2e }
+html.forest #pcd .pcdlogo small { color:#52675c }
+html.forest #pcd .pcdsec { color:#83978b }
+html.forest #pcd .pcdm { border:0; background:transparent; color:#2f4a3d }
+html.forest #pcd .pcdm em { color:#83978b }
+html.forest #pcd .pcdm:hover { background:#e9f7ee }
+html.forest #pcd .pcdm.on { background:linear-gradient(90deg, #2e8b5e, #5fb98a); color:#0f3d2e; box-shadow:0 6px 16px rgba(46,139,94,.28) }
+html.forest #pcd .pcdm.on em { color:rgba(255,255,255,.85) }
+html.forest #pcd .pcdm.on .pcdsq { box-shadow:0 0 0 2px #fff }
+html.forest #pcd .pcdlic.ok { background:linear-gradient(160deg, #eafaf0, #fff); border:1px solid #cdeedb }
+html.forest #pcd .pcdlic.warn { background:linear-gradient(160deg, #fff7e0, #fff); border:1px solid #f6dfa0 }
+html.forest #pcd .pcdlic.exp { background:#fdecec; border:1px solid #f5c9c9 }
+html.forest #pcd .pcdli { color:#fff; background:#16a34a }
+html.forest #pcd .pcdlic.warn .pcdli { background:#d97706 }
+html.forest #pcd .pcdlic.exp .pcdlh b { color:#b91c1c }
+html.forest #pcd .pcdlbar { background:#dcefe3 }
+html.forest #pcd .pcdlic.warn .pcdlbar { background:#f5e6bd }
+html.forest #pcd .pcdlic p { color:#2f4a3d }
+html.forest #pcd .pcdlic button { border:1px solid #cfe3d6; background:#fff }
+html.forest #pcd .pcdlic .pcdlb { background:#dc2626; border-color:#dc2626; color:#fff }
+html.forest #pcd .pcdlic.warn .pcdlb { background:#d97706; border-color:#d97706 }
+html.forest #pcd .pcdq { background:#fff; border:1px solid #d9ece0; color:#52675c }
+html.forest #pcd .pcdq input { border:0; background:transparent; outline:none; color:#1e293b }
+html.forest #pcd .pcdic { border:1px solid #d9ece0; background:#fff; color:#2f4a3d }
+html.forest #pcd .pcdusr { background:#fff; border:1px solid #d9ece0 }
+html.forest #pcd .pcdav { background:#0f3d2e; color:#fff }
+html.forest #pcd .pcdtitle small { color:#52675c }
+html.forest #pcd .pcdtitle h1 em { color:#52675c }
+html.forest #pcd .pcdcrumb a { color:#52675c }
+html.forest #pcd .pcdfi { background:#e9f7ee }
+html.forest #pcd .pcdpri { border:0; background:#2e8b5e; color:#0f3d2e; box-shadow:0 6px 16px rgba(46,139,94,.3) }
+html.forest #pcd .pcdpri:hover { background:#16a34a }
+html.forest #pcd .pcdsec2, html.forest #pcd .pcdhelp + .pcdhv + .pcdsec2 { border:1px solid #d3e7da; background:#fff }
+html.forest #pcd .pcdround { border:1px solid #d3e7da; background:#fff }
+html.forest #pcd .pcdst { background:#fff; border:0 }
+html.forest #pcd .pcdst:hover { box-shadow:0 8px 24px rgba(15,61,46,.08) }
+html.forest #pcd .pcdst small { color:#2f4a3d }
+html.forest #pcd .pcdst em { color:#52675c }
+html.forest #pcd .pcdbox { background:#fff }
+html.forest #pcd .pcdlnk { border:0; background:none; color:#15803d }
+html.forest #pcd .pcdci { border:1px solid #f3f5f8; background:#f8fcf9 }
+html.forest #pcd .pcdci:hover { border-color:#cfe8d8; background:#f2fbf5 }
+html.forest #pcd .pcdci > svg { color:#83978b }
+html.forest #pcd .pcdok { color:#15803d }
+html.forest #pcd .pcdtr { border-top:1px solid #f3f5f8 }
+html.forest #pcd .pcdtr:not(.pcdthr):hover { background:#f5fcf7 }
+html.forest #pcd .pcdthr { border-top:0; color:#52675c }
+html.forest #pcd .pcdmut { color:#52675c }
+html.forest #pcd .pcdbar { background:#f3f5f8 }
+html.forest #pcd .pcdft { color:#2f4a3d }
+html.forest #pcd .pcdsy.drv { background:#eaf7ef; color:#15803d }
+html.forest #pcd .pcdopen { border:0; background:none; color:#15803d }
+html.forest #pcd .pcdinfo { color:#2f4a3d; background:#fff; border:1px solid #d9ece0 }
+html.forest #pcd .pcdinfo svg { color:#15803d }
+html.forest #pcd .pcdmeta { color:#52675c }
+html.forest #pcd .pcdc { background:#fff; border:1px solid #d9ece0 }
+html.forest #pcd .pcdc:hover { box-shadow:0 10px 26px rgba(15,61,46,.1) }
+html.forest #pcd .pcdc.act { border:2px solid #2e8b5e; box-shadow:0 0 0 4px rgba(46,139,94,.12) }
+html.forest #pcd .pcdth { background:#f3faf5; background-image:linear-gradient(#dcf3e4 1px, transparent 1px), linear-gradient(90deg, #dcf3e4 1px, transparent 1px) }
+html.forest #pcd .pcddots { border:0; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.08) }
+html.forest #pcd .pcdempty { background:#fff; color:#52675c }
+html.forest #pcdlm { background:#fff; border:1px solid #d3e7da; box-shadow:0 16px 40px rgba(15,61,46,.18) }
+html.forest #pcdlm button { border:0; background:none }
+html.forest #pcdlm button:hover { background:#e9f7ee }
+html.forest #pcd .pcdside { background:#0f3d2e; color:#c8e6d3 }
+html.forest #pcd .pcdlogo b { color:#fff }
+html.forest #pcd .pcdm { color:#c8e6d3 }
+html.forest #pcd .pcdm.on .pcdsq { box-shadow:0 0 0 2px #fff }
+html.forest #pcd .pcdlic.ok { background:rgba(46,139,94,.14); border-color:rgba(46,139,94,.35) }
+html.forest #pcd .pcdlic.ok b { color:#fff }
+html.forest #pcd .pcdlic.ok .pcdlbar { background:rgba(255,255,255,.12) }
+html.forest #pcd .pcdlic.ok button { background:transparent; border-color:rgba(255,255,255,.25); color:#fff }
+html.forest #pcd .pcdst, html.forest #pcd .pcdbox, html.forest #pcd .pcdc { box-shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06) }
+html.forest #pcd .pcdc.act { box-shadow:0 0 0 4px rgba(46,139,94,.12), 0 8px 24px rgba(16,24,40,.06) }
+html.forest #pcd .pcdst[data-k="work"] { background:linear-gradient(135deg, #2e8b5e, #5fb98a); color:#0f3d2e }
+html.forest #pcd .pcdst[data-k="work"] small, html.forest #pcd .pcdst[data-k="work"] em { color:rgba(255,255,255,.85) }
+html.forest #pcd .pcdst[data-k="work"] .pcdsti { background:rgba(255,255,255,.2) !important; color:#fff !important }
+html.forest #pcd .pcdci { border:0; background:#f5fcf7 }
+html.forest #pcd .pcdini { background:#e3f9eb; color:#15803d }
+html.forest #pcd .pcdsy.drv { background:#e3f9eb; color:#16a34a }
+html.forest #pcd .pcdfi { background:#e3f9eb }
+html.forest #pcd .pcdq, html.forest #pcd .pcdic, html.forest #pcd .pcdusr, html.forest #pcd .pcdsec2, html.forest #pcd .pcdround, html.forest #pcd .pcdinfo { border-color:transparent; box-shadow:var(--pcsh) }
+html.forest #pcd .pcdst, html.forest #pcd .pcdbox, html.forest #pcd .pcdc, html.forest #pcd .pcdempty { border-color:transparent; box-shadow:var(--pcsh) }
+html.forest #pcd .pcdst:hover, html.forest #pcd .pcdc:hover { box-shadow:var(--pcsh2) }
+html.forest #pcd .pcdst[data-k="work"] { box-shadow:0 4px 10px rgba(46,139,94,.25), 0 16px 36px rgba(46,139,94,.30) }
+html.forest #pcd .pcdc.act { box-shadow:0 0 0 4px rgba(46,139,94,.14), var(--pcsh) }
+html.forest #pcd .pcdside { box-shadow:0 6px 16px rgba(15,26,46,.18), 0 24px 48px rgba(15,26,46,.22) }
+html.forest #pcd .pcdci { box-shadow:0 1px 2px rgba(15,26,46,.05) }
+html.forest #pcd .pcdq:focus-within { box-shadow:0 0 0 3px rgba(46,139,94,.18), var(--pcsh) }
+html.forest #pcd .pcddots { box-shadow:0 2px 6px rgba(15,26,46,.12) }
+html.forest #pcd .pcdth { border-bottom:1px solid #f3f5f8 }
+html.forest #pcd .pcdupd.pulse { color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.85), inset 0 0 16px rgba(134,239,172,.55); background:rgba(46,139,94,.18) }
+html.forest #pcd .pcdupd.pulse em { color:#bbf7d0 }
+html.forest #pcd .pcdupd.pulse::after { border:1px solid rgba(187,247,208,.9) }
+html.forest #pcd .pcdupd.pulse:hover { box-shadow:inset 0 0 0 1px #fff, inset 0 0 22px rgba(134,239,172,.75); background:rgba(46,139,94,.28) }
+html.forest #pcd .pcdm.on { background:#2e8b5e!important; color:#fff!important }
+html.forest #pcd .pcdm.on svg { color:#0f3d2e!important; stroke:#0f3d2e!important }
+html.forest #pcd .pcdst[data-k="work"] { background:linear-gradient(135deg,#2e8b5e,#5fb98a)!important }
+html.forest #pcd .pcdst[data-k="work"] * { color:#0f3d2e!important }
+html.forest #pcd .pcdst[data-k="work"] .pcdsti { background:rgba(15,61,46,.12)!important }
+html.forest #pcd { background:radial-gradient(90% 70% at 85% 0%,#1d5a43 0%,rgba(29,90,67,0) 60%),linear-gradient(160deg,#0c3326,#071f17)!important; color:#ecfdf3!important }
+html.forest #pcd .pcdside { background:rgba(255,255,255,.05)!important; border:1px solid rgba(187,247,208,.14)!important; backdrop-filter:blur(14px) }
+html.forest #pcd .pcdst, html.forest #pcd .pcdbox, html.forest #pcd .pcdsec2, html.forest #pcd .pcdq, html.forest #pcd .pcdic, html.forest #pcd .pcdusr, html.forest #pcd .pcdround, html.forest #pcd .pcdinfo, html.forest #pcd .pcdc, html.forest #pcd .pcdempty, html.forest #pcd .pcdbtns button:not(.pcdpri) { background:rgba(255,255,255,.06)!important; border:1px solid rgba(187,247,208,.13)!important; color:#ecfdf3!important; box-shadow:none!important }
+html.forest #pcd .pcdst *, html.forest #pcd .pcdbox b, html.forest #pcd .pcdbox h3, html.forest #pcd .pcdtitle, html.forest #pcd .pcdtitle *, html.forest #pcd .pcdusr b, html.forest #pcd .pcdtr b, html.forest #pcd .pcdtr span, html.forest #pcd .pcdic, html.forest #pcd .pcdbtns button:not(.pcdpri) *, html.forest #pcd .pcdq input { color:#ecfdf3!important }
+html.forest #pcd .pcdmut, html.forest #pcd .pcdthr, html.forest #pcd .pcdthr *, html.forest #pcd .pcdst small, html.forest #pcd .pcdusr small, html.forest #pcd .pcdmeta, html.forest #pcd .pcdtitle small { color:#9cc9b0!important }
+html.forest #pcd .pcdtr { border-top-color:rgba(187,247,208,.1)!important }
+html.forest #pcd .pcdtr:not(.pcdthr):hover { background:rgba(255,255,255,.05)!important }
+html.forest #pcd .pcdst[data-k="work"] { background:linear-gradient(135deg,#2e8b5e,#5fb98a)!important; border:0!important }
+html.forest #pcd .pcdsti { background:rgba(46,139,94,.16)!important; color:#5fb98a!important }
+html.forest #pcd .pcdlic { background:rgba(46,139,94,.1)!important; border-color:rgba(187,247,208,.18)!important }
+html.forest #pcd .pcdlic button { background:transparent!important; color:#ecfdf3!important; border-color:rgba(187,247,208,.3)!important }
+html.forest #pcd .pcdcn, html.forest #pcd .pcdini { background:rgba(46,139,94,.16)!important; color:#5fb98a!important }
+html.forest #pcd .pcdtr a, html.forest #pcd .pcdopen, html.forest #pcd .pcdlnk { color:#5fb98a!important }
+html.forest #pcd .pcdsy { background:rgba(255,255,255,.08)!important; color:#cfe9da!important }
+html.forest #pcd .pcdbox .pcdok, html.forest #pcd .pcdok, html.forest #pcd .pcdok * { color:#5fb98a!important; opacity:1!important }
+html.forest #pcd .pcdbar { background:rgba(255,255,255,.12)!important }
+html.forest #pcd .pcdbtns button:not(.pcdpri) { background:rgba(255,255,255,.06)!important }
+html.forest #pcd .pcdm.on, html.forest #pcd .pcdm.on * { color:#fff!important; stroke:#fff!important }
+html.forest #pcd .pcdst[data-k="work"] { background:linear-gradient(135deg,#2e8b5e,#256f4c)!important }
+html.forest #pcd .pcdst[data-k="work"] * { color:#fff!important }
+html.forest #pcd .pcdst[data-k="work"] .pcdsti { background:rgba(255,255,255,.14)!important }
+html.forest #pcd .pcdpri, html.forest #pcd .pcdpri * { color:#fff!important }
+html.forest #pcd .pcdtr a, html.forest #pcd .pcdopen, html.forest #pcd .pcdlnk, html.forest #pcd .pcdok, html.forest #pcd .pcdok * { color:#7cc9a0!important }
+html.forest #pcd .pcdlic.warn { background: rgba(217,119,6,.14) !important; border-color: rgba(245,190,90,.35) !important; }
+html.forest #pcd .pcdlic.exp { background: rgba(220,38,38,.16) !important; border-color: rgba(248,113,113,.4) !important; }
+html.forest #pcd .pcdlic.exp .pcdlh b { color: #fca5a5 !important; }
+html.forest #pcd .pcdlic .pcdlb { color: #fff !important; }
+html.forest #pcd .pcdlic.warn .pcdlb { background: #d97706 !important; border-color: #d97706 !important; }
+html.forest #pcd .pcdlic.exp .pcdlb { background: #dc2626 !important; border-color: #dc2626 !important; }
+body.nd .ndusr .uth { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.forest #pcd .pcdlic.ok .pcdli { background: #2e8b5e !important; }
+html.forest #pcd .pcdlic.ok .pcdlbar { background: rgba(255,255,255,.12) !important; }
+html.forest #pcd .pcdlic.ok .pcdlbar u { background: #5fb98a !important; }
+html.forest #pcd .pcdlic p { color: #9cc9b0 !important; }
+html.forest #pcd .pcdcn { background: transparent !important; color: #ecfdf3 !important; }
+html.forest #pcd .pcdc small, html.forest #pcd .pcdc .pcdft { color: #9cc9b0 !important; }
+html.forest #pcd .pcdth { background-color: #eef6f1 !important; }
+html.forest #pcd .pcdth .pcdbg { background: rgba(15,61,46,.08) !important; color: #2f4a3d !important; }
+html.forest #pcd .pcddots { background: rgba(15,61,46,.55) !important; color: #ecfdf3 !important; border-color: rgba(187,247,208,.2) !important; }
+html.forest body.pcd #ndaside > section, html.forest body.pcd #ndaside .ndusr { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(187,247,208,.13) !important; box-shadow: none !important; color: #ecfdf3 !important; }
+html.forest body.pcd #ndaside section :is(h3, h4, b, strong, label, span, div, a, button:not(.on)) { color: #ecfdf3; }
+html.forest body.pcd #ndaside section :is(p, small, em) { color: #9cc9b0 !important; }
+html.forest body.pcd #ndaside .vsico { background: rgba(255,255,255,.08) !important; color: #bfe8cf !important; }
+html.forest body.pcd #ndaside .vstg { border-color: rgba(187,247,208,.1) !important; }
+html.forest body.pcd #ndaside select { background: rgba(255,255,255,.08) !important; color: #ecfdf3 !important; border-color: rgba(187,247,208,.2) !important; }
+html.forest body.pcd #ndaside select option { color: #1e293b; }
+html.forest body.pcd #ndaside .ndusr > *, html.forest body.pcd #ndaside .ndusr [class] { border-color: rgba(187,247,208,.13); }
+html.forest body.pcd #ndaside .ndusr .uth { background: rgba(0,0,0,.18) !important; }
+html.forest body.pcd #ndaside .ndusr .uth button.on { background: #2e8b5e !important; color: #fff !important; }
+html.forest body.pcd #ndaside .ndusr :is(.ndlic, .nddev, .ndlogo, [class*="box"]) { background: rgba(255,255,255,.05) !important; }
+html.forest body.nd .ndusr .ulic, html.forest body.nd .ndusr .ubx, html.forest body.nd .ndusr .uedit { background: rgba(255,255,255,.06) !important; }
+html.forest body.nd .ndusr .ulic i { background: rgba(255,255,255,.12) !important; } html.forest body.nd .ndusr .ulic:not(.warn) u { background: #5fb98a !important; }
+html.forest body.nd .ndusr .uav, html.forest .uav.big, html.forest body #htop #huser .uav { background: #2e8b5e !important; }
+html.forest body.nd .ndusr .ulp { background: #ecfdf3 !important; color: #1f6b49 !important; }
+html.forest body.pcd #ndaside .vsico svg { stroke: currentColor !important; color: #bfe8cf !important; }
 </style>
 </head>
 <body>
@@ -3359,7 +3518,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 251;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 252;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3419,7 +3578,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '32adfe12d683';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'ed58ec525f63';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -8724,7 +8883,7 @@ function usrCard(nm, dl, warn) {
       '<div class="ubx ulogo"><div class="ulh"><small>' + escH(T('Logo pe PDF')) + '</small>' + (lg ? '<button type="button" class="uldel2" aria-label="' + escA(T('Șterge logo-ul')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg></button>' : '') + '</div>' +
         '<label class="ulp">' + (lg ? '<img src="' + lg + '" alt="">' : escH(T('Alege logo'))) + '<input type="file" accept="image/*" hidden></label>' +
         (lg ? '<label class="ulon"><input type="checkbox"' + (usrLogoOn() ? ' checked' : '') + '> ' + escH(T('Pune pe PDF')) + '</label>' : '') + '</div></div>' +
-    '<div class="uthw"><small>' + escH(T('Temă')) + '</small><div class="uth">' + [['auto', 'Auto'], ['light', 'Luminos'], ['dark', 'Întunecat'], ['ink', 'INK']].map(x => '<button type="button" data-t="' + x[0] + '"' + (x[0] === th ? ' class="on"' : '') + '>' + escH(T(x[1])) + '</button>').join('') + '</div></div>';
+    '<div class="uthw"><small>' + escH(T('Temă')) + '</small><div class="uth">' + [['auto', 'Auto'], ['light', 'Luminos'], ['dark', 'Întunecat'], ['ink', 'INK'], ['forest', 'Pădure']].map(x => '<button type="button" data-t="' + x[0] + '"' + (x[0] === th ? ' class="on"' : '') + '>' + escH(T(x[1])) + '</button>').join('') + '</div></div>';
   c.querySelector('.uedit').onclick = () => usrDlg();
   const lc = c.querySelector('.ulchg'); if (lc) lc.onclick = () => { if (typeof window.licChange === 'function' && confirm(T('Schimbi licența pe acest dispozitiv? Proiectele de aici rămân pe dispozitiv; sincronizarea cu Drive va merge în folderul noii licențe.'))) window.licChange(); };
   const dl2 = c.querySelector('.uldel2'); if (dl2) dl2.onclick = () => { if (!confirm(T('Șterge logo-ul') + '?')) return; try { localStorage.removeItem('vt_user_logo'); } catch (_) {} usrBtn(); };
@@ -8743,7 +8902,7 @@ function usrDlg() {
     '<div class="usrrow' + (dl !== null && dl <= USR_WARN_DAYS ? ' warn' : '') + '"><span>' + T('Licență') + '</span><b>' + escH(lic) + '</b></div>' +
     '<div class="usrrow"><span>' + T('Dispozitive') + '</span><b>' + escH(dev) + '</b></div>' +
     '<div class="usrlab">' + T('Logo pe PDF') + '</div><div class="usrlogo"><div class="ulprev"></div><div class="ulbtns"><label class="ulpick"><input type="file" accept="image/*" hidden><span></span></label><button type="button" class="uldel">' + T('Scoate') + '</button></div></div><small>' + T('Apare sus în dreapta pe fiecare pagină a PDF-ului.') + '</small>' +
-    '<div class="usrlab">' + T('Temă') + '</div><div class="ndseg usrth">' + [['auto', 'Auto'], ['light', 'Luminos'], ['dark', 'Întunecat'], ['ink', 'INK']].map(x => '<button type="button" data-t="' + x[0] + '"' + (x[0] === th ? ' class="on"' : '') + '>' + T(x[1]) + '</button>').join('') + '</div>',
+    '<div class="usrlab">' + T('Temă') + '</div><div class="ndseg usrth">' + [['auto', 'Auto'], ['light', 'Luminos'], ['dark', 'Întunecat'], ['ink', 'INK'], ['forest', 'Pădure']].map(x => '<button type="button" data-t="' + x[0] + '"' + (x[0] === th ? ' class="on"' : '') + '>' + T(x[1]) + '</button>').join('') + '</div>',
     d => { const v = d.querySelector('.unmi').value.trim(); try { if (!v || (l.name && v === l.name)) localStorage.removeItem('vt_user_name'); else localStorage.setItem('vt_user_name', v); } catch (_) {} usrBtn(); });
   let logo = usrLogo();                                 // se salvează doar la OK
   const showLogo = () => { o.querySelector('.ulprev').innerHTML = logo ? '<img src="' + logo + '" alt="">' : '—'; o.querySelector('.ulpick span').textContent = T(logo ? 'Schimbă logo' : 'Alege logo'); o.querySelector('.uldel').style.display = logo ? '' : 'none'; };
@@ -10463,6 +10622,18 @@ const bgLM0 = levelMenu; levelMenu = function () {
   }
   return r;
 };
+/* ===== Tema „Pădure” (11.12): a 5-a temă, lângă Auto / Luminos / Întunecat / INK. Deocamdată schimbă pagina de start de pe PC
+   (verde închis, cartonașe ca sticla, verde stins). Culorile puse direct în pagină (etape, iconițe, dosare) trec și ele pe verde. ===== */
+Object.assign(TT, { 'Pădure': ['Forêt', 'Woud', 'Forest', 'Las', 'Wald', 'Bosque', 'Foresta'] });
+const FOREST_MAP = { '#2f6bff': '#3a9a6c', '#1f4fd1': '#7cc9a0', '#eef3ff': 'rgba(124,201,160,.14)', '#f1f4f9': 'rgba(255,255,255,.08)', '#33415a': '#cfe9da',
+  '#93b4ff': '#8fd1ab', '#5b8cff': '#5fb98a', '#c7d7ff': '#bfe8cf', '#7c9cff': '#6fbf95', '#b4c8ff': '#a7dcbd', '#3b5bdb': '#2e8b5e' };
+const forestOn = () => document.documentElement.classList.contains('forest');
+function forestFix(root) {
+  if (!root || !forestOn()) return;
+  root.querySelectorAll('[style]').forEach(e => { let s = e.getAttribute('style'), n = s.replace(/#[0-9a-f]{6}/gi, c => FOREST_MAP[c.toLowerCase()] || c); if (n !== s) e.setAttribute('style', n); });
+}
+const forestR0 = pcdRender; pcdRender = function () { const r = forestR0.apply(this, arguments); try { forestFix(document.getElementById('pcd')); } catch (_) {} return r; };
+const forestTA0 = window.vtThemeApply; window.vtThemeApply = function () { const was = forestOn(), r = forestTA0.apply(this, arguments); if (was !== forestOn() && document.getElementById('pcd')) { try { pcdRender(); } catch (_) {} } return r; };
 /* ===== PDF: proiectul ascuns în PDF-urile făcute de Unifil + import din PDF (10.12)
    • „Salvează PDF” / „Trimite” (tabletă) și „Salvează PDF (cu proiectul)” din meniul proiectului pun proiectul întreg ca atașament în PDF
      → „Importă PDF” îl redeschide exact. Copia pentru client NU îl conține.
@@ -11046,7 +11217,7 @@ const LIC_PUB = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8iJF2p3vxVdZy3v65o
 })();
 
 /* ---------- Temă: Auto (după setarea tabletei) → Luminos → Întunecat ---------- */
-function themeIcon() { const m = (function () { try { return localStorage.getItem('vt_theme') || 'auto'; } catch (_) { return 'auto'; } })(); const b = document.getElementById('hdark'); if (b) { b.textContent = m === 'auto' ? '🌓' : m === 'dark' ? '🌙' : '☀️'; b.title = m === 'auto' ? 'Auto' : m === 'dark' ? 'Dark' : 'Light'; } return m; }
+function themeIcon() { const m = (function () { try { return localStorage.getItem('vt_theme') || 'auto'; } catch (_) { return 'auto'; } })(); const b = document.getElementById('hdark'); if (b) { b.textContent = m === 'auto' ? '🌓' : m === 'dark' ? '🌙' : m === 'forest' ? '🌲' : '☀️'; b.title = m === 'auto' ? 'Auto' : m === 'dark' ? 'Dark' : m === 'forest' ? 'Forest' : 'Light'; } return m; }
 function toggleDark() {
   const cur = themeIcon(), nx = cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto';
   try { localStorage.setItem('vt_theme', nx); } catch (_) {}
