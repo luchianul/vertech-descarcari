@@ -1886,6 +1886,8 @@ html.forest #pcd .pcdci:hover { background: rgba(255,255,255,.1) !important; bor
 html.forest #pcd .pcdci b { color: #ecfdf3 !important; }
 html.forest #pcd .pcdci small { color: #9cc9b0 !important; }
 html.forest #pcd .pcdci > svg { color: #7cc9a0 !important; }
+#pcd .pcdlt { --pcdlt-bg: #2f6bff; }
+html.forest #pcd .pcdlt { --pcdlt-bg: #2e8b5e; color: #eafaf0 !important; }
 </style>
 </head>
 <body>
@@ -3523,7 +3525,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 253;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 254;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3583,7 +3585,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '5b99905910df';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '0fa2abf5ae39';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -10161,6 +10163,11 @@ const PCD_ST = [                                       // etapele: nume, fundal 
   ['Predat', '#0f1a2e', '#ffffff', '#0f1a2e', 100]];
 let PCD_PAGE = 'dash', PCD_Q = '', PCD_NEWF = '';
 
+// 11.12: sigla nouă – camera din planul de casă (pereți, fereastră pe stânga, ușa sus), desenată după schița lui Gabriel
+const PCD_LOGO = '<svg width="26" height="26" viewBox="20 10 330 510" fill="none" stroke="currentColor" aria-hidden="true">' +
+  '<path d="M108 35 H55 V495 H320 V35 H270" stroke-width="44" stroke-linejoin="miter" stroke-linecap="square"/>' +
+  '<path d="M55 155 V383" stroke-width="20" stroke="var(--pcdlt-bg, #2f6bff)"/>' +
+  '<path d="M270 35 V195" stroke-width="16" stroke-linecap="round"/><path d="M108 35 A162 160 0 0 0 270 195" stroke-width="12"/></svg>';
 function pcdFColor(f) { if (f === DZ_DONE) return '#64748b'; const L = dzList().filter(x => x !== DZ_DONE), i = L.indexOf(f); return PCD_FC[(i < 0 ? 0 : i) % PCD_FC.length]; }
 function pcdDate(n) { return lsGet('proiect_data:' + n) || (typeof cloudD !== 'undefined' && cloudD[n]) || ''; }
 function pcdInfo(n) {                                  // citește proiectul salvat (fără să-l deschidă)
@@ -10214,7 +10221,7 @@ function pcdAside(all, inf) {
   const free = all.filter(n => !inf[n].f).length;
   const it = (k, ic, t, extra, on) => '<button type="button" class="pcdm' + (on ? ' on' : '') + '" data-k="' + escA(k) + '">' + ic + '<span>' + escH(t) + '</span>' + (extra != null ? '<em>' + extra + '</em>' : '') + '</button>';
   const fv = PCD_PAGE === 'dosar' ? DZ_VIEW : null;
-  return '<div class="pcdlogo"><span class="pcdlt">' + pcdS('bolt', 18) + '</span><div><b>Unifil</b><small>BY VERTECH</small></div></div>' +
+  return '<div class="pcdlogo"><span class="pcdlt">' + PCD_LOGO + '</span><div><b>Unifil</b><small>BY VERTECH</small></div></div>' +
     '<nav class="pcdnav"><small class="pcdsec">' + escH(T('Meniu')) + '</small>' +
     it('dash', pcdS('dash'), T('Panou de bord'), null, PCD_PAGE === 'dash' && !PCD_Q) + it('proj', pcdS('proj'), T('Proiecte'), free, PCD_PAGE === 'proj' && !PCD_Q) +
     '<small class="pcdsec">' + escH(T('Dosare')) + '</small>' +
