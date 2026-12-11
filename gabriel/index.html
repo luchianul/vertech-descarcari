@@ -1881,6 +1881,11 @@ html.forest body.nd .ndusr .ulic i { background: rgba(255,255,255,.12) !importan
 html.forest body.nd .ndusr .uav, html.forest .uav.big, html.forest body #htop #huser .uav { background: #2e8b5e !important; }
 html.forest body.nd .ndusr .ulp { background: #ecfdf3 !important; color: #1f6b49 !important; }
 html.forest body.pcd #ndaside .vsico svg { stroke: currentColor !important; color: #bfe8cf !important; }
+html.forest #pcd .pcdci { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(187,247,208,.13) !important; box-shadow: none !important; }
+html.forest #pcd .pcdci:hover { background: rgba(255,255,255,.1) !important; border-color: rgba(187,247,208,.25) !important; }
+html.forest #pcd .pcdci b { color: #ecfdf3 !important; }
+html.forest #pcd .pcdci small { color: #9cc9b0 !important; }
+html.forest #pcd .pcdci > svg { color: #7cc9a0 !important; }
 </style>
 </head>
 <body>
@@ -3518,7 +3523,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 252;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 253;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3578,7 +3583,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'ed58ec525f63';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '5b99905910df';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -10626,7 +10631,8 @@ const bgLM0 = levelMenu; levelMenu = function () {
    (verde închis, cartonașe ca sticla, verde stins). Culorile puse direct în pagină (etape, iconițe, dosare) trec și ele pe verde. ===== */
 Object.assign(TT, { 'Pădure': ['Forêt', 'Woud', 'Forest', 'Las', 'Wald', 'Bosque', 'Foresta'] });
 const FOREST_MAP = { '#2f6bff': '#3a9a6c', '#1f4fd1': '#7cc9a0', '#eef3ff': 'rgba(124,201,160,.14)', '#f1f4f9': 'rgba(255,255,255,.08)', '#33415a': '#cfe9da',
-  '#93b4ff': '#8fd1ab', '#5b8cff': '#5fb98a', '#c7d7ff': '#bfe8cf', '#7c9cff': '#6fbf95', '#b4c8ff': '#a7dcbd', '#3b5bdb': '#2e8b5e' };
+  '#93b4ff': '#8fd1ab', '#5b8cff': '#5fb98a', '#c7d7ff': '#bfe8cf', '#7c9cff': '#6fbf95', '#b4c8ff': '#a7dcbd', '#3b5bdb': '#2e8b5e',
+  '#fdecec': 'rgba(248,113,113,.16)', '#dc2626': '#f87171', '#b42318': '#fca5a5', '#fff7e0': 'rgba(245,190,90,.16)', '#d97706': '#fbbf24' };
 const forestOn = () => document.documentElement.classList.contains('forest');
 function forestFix(root) {
   if (!root || !forestOn()) return;
