@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Unifil">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#d6451a">
+<meta name="theme-color" content="#0c3326">
 <title>Unifil by VerTech – Unifilar și plan</title>
 <script>document.documentElement.classList.add("vtboot");</script>
 <script>function vtThemeApply(){try{var m=localStorage.getItem("vt_theme")||"auto",d=m==="dark";if(m==="auto"){d=window.matchMedia?matchMedia("(prefers-color-scheme: dark)").matches:(new Date().getHours()>=19||new Date().getHours()<7)}document.documentElement.classList.toggle("dark",d&&m!=="ink"&&m!=="forest");document.documentElement.classList.toggle("ink",m==="ink");document.documentElement.classList.toggle("forest",m==="forest")}catch(e){}}vtThemeApply();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",vtThemeApply)}catch(e){}</script>
@@ -1274,15 +1274,15 @@ html.vtboot #home > * { visibility: hidden !important; }
 @keyframes tbspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #tbnew .tbsy.busy svg { animation: none; } }
 /* ecran de încărcare (varianta A, aleasă pe 27.11): albastru ca la licență, logo, bară portocalie, text cu pasul */
-#vtload { position: fixed; inset: 0; z-index: 2147483100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(160deg, #10233f, #1e73d8); color: #fff; font-family: Inter, system-ui, sans-serif; transition: opacity .4s ease; }
+#vtload { position: fixed; inset: 0; z-index: 2147483100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(160deg, #071f17, #0c3326 45%, #1f6b49); color: #fff; font-family: Inter, system-ui, sans-serif; transition: opacity .4s ease; }
 #vtload.out { opacity: 0; pointer-events: none; }
 #vtload .vlg { filter: drop-shadow(0 14px 30px rgba(0,0,0,.35)); }
 #vtload .vln { font-size: 40px; font-weight: 800; letter-spacing: -.5px; margin-top: 22px; text-align: center; line-height: 1.1; }
-#vtload .vln small { display: block; font-size: 13px; letter-spacing: .3em; color: #ffb07a; font-weight: 700; margin-top: 4px; }
+#vtload .vln small { display: block; font-size: 13px; letter-spacing: .3em; color: #8fd1ab; font-weight: 700; margin-top: 4px; }
 #vtload .vlb { width: 260px; max-width: 70vw; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: 46px; overflow: hidden; }
-#vtload .vlb i { display: block; width: 0; height: 100%; border-radius: 3px; background: #f26b1d; transition: width .35s ease; }
-#vtload .vls { margin-top: 14px; font-size: 15px; color: #cfe0f7; min-height: 20px; }
-#vtload .vlv { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); font-size: 12px; color: #9fbbe0; }
+#vtload .vlb i { display: block; width: 0; height: 100%; border-radius: 3px; background: #5fb98a; transition: width .35s ease; }
+#vtload .vls { margin-top: 14px; font-size: 15px; color: #cfe9da; min-height: 20px; }
+#vtload .vlv { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); font-size: 12px; color: #9cc9b0; }
 @media (prefers-reduced-motion: reduce) { #vtload, #vtload .vlb i { transition: none; } }
 @media print { #vtload { display: none !important; } }
 /* PDF / tipărire: fundal mereu alb (fereastra Windows are fundal albastru la pornire; altfel se vedea în jurul paginilor) */
@@ -1891,11 +1891,11 @@ html.forest #pcd .pcdlt { --pcdlt-bg: #2e8b5e; color: #eafaf0 !important; }
 </style>
 </head>
 <body>
-<div id="vtload" class="keepcol" role="status" aria-live="polite"><div class="vlg"><svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1b2a4a"/><g transform="translate(50 50) scale(.78) translate(-50 -50)"><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="square"><path d="M22 40V22H40"/><path d="M60 22H78V40"/><path d="M22 60V78H40"/><path d="M60 78H78V60"/></g><path d="M50 15V36M50 64V85" stroke="#f26b1d" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="9" r="6" fill="#1b2a4a" stroke="#f26b1d" stroke-width="5"/><circle cx="50" cy="91" r="6" fill="#1b2a4a" stroke="#f26b1d" stroke-width="5"/><path d="M56 33L41 54H50L45 68L61 46H51Z" fill="#f26b1d"/></g></svg></div><div class="vln">Unifil<small>BY VERTECH</small></div><div class="vlb"><i></i></div><div class="vls">Pornesc programul…</div><div class="vlv"></div></div>
+<div id="vtload" class="keepcol" role="status" aria-live="polite"><div class="vlg"><svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><defs><pattern id="vlh" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#0c3326"/><path d="M0 0V16" stroke="#5fb98a" stroke-width="6"/></pattern><pattern id="vlw" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#0c3326"/></pattern></defs><rect width="100" height="100" rx="22" fill="#0c3326"/><g transform="translate(50 50) scale(.15) translate(-188 -265)"><path d="M108 35 H55 V495 H320 V35 H270" fill="none" stroke="#d7efe0" stroke-width="58" stroke-linejoin="miter" stroke-linecap="square"/><path d="M108 35 H55 V495 H320 V35 H270" fill="none" stroke="url(#vlh)" stroke-width="43.4" stroke-linejoin="miter" stroke-linecap="square"/><rect x="31.0" y="155" width="48.0" height="228" fill="url(#vlw)"/><path d="M31.0 155 V383 M79.0 155 V383 M53 155 V383 M57 155 V383 M31.0 155 H79.0 M31.0 383 H79.0" stroke="#d7efe0" stroke-width="6"/><path d="M270 35 V195" stroke="#d7efe0" stroke-width="10" stroke-linecap="round"/><path d="M108 35 A162 160 0 0 0 270 195" fill="none" stroke="#d7efe0" stroke-width="6"/></g></svg></div><div class="vln">Unifil<small>BY VERTECH</small></div><div class="vlb"><i></i></div><div class="vls">Pornesc programul…</div><div class="vlv"></div></div>
 <script>window.vtLoad=function(p,t){var b=document.querySelector("#vtload .vlb i"),s=document.querySelector("#vtload .vls");if(b&&p>(+b.dataset.p||0)){b.dataset.p=p;b.style.width=p+"%";}if(s&&t)s.textContent=t+" "+Math.round(p)+"%";};window.__vtT0=Date.now();vtLoad(8,"Pornesc programul…");</script>
 
 <div id="home">
-  <div id="htop"><b class="hlogo"><span class="hbolt"><svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1b2a4a"/><g transform="translate(50 50) scale(.78) translate(-50 -50)"><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="square"><path d="M22 40V22H40"/><path d="M60 22H78V40"/><path d="M22 60V78H40"/><path d="M60 78H78V60"/></g><path d="M50 15V36M50 64V85" stroke="#f26b1d" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="9" r="6" fill="#1b2a4a" stroke="#f26b1d" stroke-width="5"/><circle cx="50" cy="91" r="6" fill="#1b2a4a" stroke="#f26b1d" stroke-width="5"/><path d="M56 33L41 54H50L45 68L61 46H51Z" fill="#f26b1d"/></g></svg></span><span class="hname">Unifil<small>by VerTech</small></span></b><span id="hcloud"></span><span style="flex:1"></span>
+  <div id="htop"><b class="hlogo"><span class="hbolt"><svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0c3326"/><g transform="translate(50 50) scale(.15) translate(-188 -265)" fill="none" stroke="#d7efe0"><path d="M108 35 H55 V495 H320 V35 H270" stroke-width="54" stroke-linejoin="miter" stroke-linecap="square"/><path d="M55 155 V383" stroke-width="26" stroke="#0c3326"/><path d="M270 35 V195" stroke-width="18" stroke-linecap="round"/><path d="M108 35 A162 160 0 0 0 270 195" stroke-width="13"/></g></svg></span><span class="hname">Unifil<small>by VerTech</small></span></b><span id="hcloud"></span><span style="flex:1"></span>
     <button id="hdark" data-notr onclick="toggleDark()" title="Auto / Light / Dark" style="margin-right:8px">🌓</button>
     <select id="hlang" data-notr title="Limba / Language / Język / Langue / Taal"><option value="ro">🇷🇴 Română</option><option value="fr">🇫🇷 Français</option><option value="nl">🇳🇱 Nederlands</option><option value="en">🇬🇧 English</option><option value="pl">🇵🇱 Polski</option><option value="de">🇩🇪 Deutsch</option><option value="es">🇪🇸 Español</option><option value="it">🇮🇹 Italiano</option></select>
     <button onclick="cloudDlg()" data-ic="cloud"> Sincronizare</button>
@@ -3525,7 +3525,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 254;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 255;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3585,7 +3585,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '0fa2abf5ae39';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'e34aaf5ba1a5';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11112,14 +11112,15 @@ const LIC_PUB = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8iJF2p3vxVdZy3v65o
   let nonce = '';
   const ask = async code => { const r = await fetch(LIC_URL + (LIC_URL.indexOf('?') < 0 ? '?' : '&') + 'code=' + encodeURIComponent(code) + '&dev=' + encodeURIComponent(dev) + '&plat=' + (NATIVE ? 'android' : window.trikkerElectron ? 'windows' : 'web') + '&ver=' + (typeof APP_BUILD !== 'undefined' ? APP_BUILD : 0) + '&n=' + (nonce = Math.random().toString(36).slice(2, 14)), { redirect: 'follow' }); return r.json(); };
   const ov = document.createElement('div'); ov.id = 'licov';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#10233f,#1e73d8);display:none;align-items:center;justify-content:center;font-family:system-ui,sans-serif;padding:20px';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#071f17,#0c3326 45%,#1f6b49);display:none;align-items:center;justify-content:center;font-family:system-ui,sans-serif;padding:20px';
   ov.innerHTML = '<div style="background:#fff;border-radius:20px;padding:28px 26px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center">' +
+    '<div style="display:flex;justify-content:center;margin-bottom:10px">' + ((document.querySelector('#vtload .vlg svg') || {}).outerHTML || '').replace('width="96" height="96"', 'width="64" height="64"').replace(/id="vl/g, 'id="lc').replace(/url\(#vl/g, 'url(#lc') + '</div>' +
     '<div style="font-size:26px;font-weight:800;color:#14304f;margin-bottom:6px">Unifil <span style="font-size:14px;font-weight:600;color:#c2410c;letter-spacing:.12em">BY VERTECH</span></div>' +
     '<div style="font-weight:700;margin:10px 0 4px">Activează Unifil</div>' +
     '<div class="lmsg0" style="font-size:13px;color:#667;margin-bottom:14px">Introdu codul de licență primit de la furnizor. Ai nevoie de internet doar la activare.</div>' +
     '<input class="lcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" style="width:100%;box-sizing:border-box;font-size:22px;letter-spacing:3px;text-align:center;padding:12px;border:2px solid #cfd6e0;border-radius:12px;text-transform:uppercase">' +
     '<div class="lerr" data-keep style="min-height:22px;color:#c0392b;font-size:13px;margin:8px 0"></div>' +
-    '<button class="lgo" style="width:100%;padding:14px;font-size:16px;font-weight:700;border:none;border-radius:12px;background:#1e73d8;color:#fff;cursor:pointer">Activează</button>' +
+    '<button class="lgo" style="width:100%;padding:14px;font-size:16px;font-weight:700;border:none;border-radius:12px;background:#1f6b49;color:#fff;cursor:pointer">Activează</button>' +
     '<button class="lcancel" style="display:none;width:100%;margin-top:10px;padding:12px;font-size:15px;font-weight:600;border:1px solid #cfd6e0;border-radius:12px;background:#fff;color:#14304f;cursor:pointer">Anulează – păstrez licența de acum</button></div>';
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(ov));
   if (document.body) document.body.appendChild(ov);
