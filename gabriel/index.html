@@ -3659,7 +3659,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 258;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 259;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3719,7 +3719,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '485a1dc9b9d7';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '2d7239f9bb8b';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -5692,7 +5692,7 @@ function importProject() {
 
 /* ---------- Sincronizare cu Google Drive: din Apps Script SAU din aplicația instalată (offline), cu coadă de trimitere ---------- */
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const apiCfg = () => ({ url: (lsGet('apps_url') || '').trim(), token: (lsGet('apps_token') || '').trim() });
+const apiCfg = () => ({ url: (lsGet('apps_url') || '').replace(/\s+/g, ''), token: (lsGet('apps_token') || '').trim() });   // 20.12: un spațiu rătăcit în link dădea „Failed to fetch” pe tabletă
 const HAS_CLOUD = () => !window.__BIGLOST && !!(GAS || (apiCfg().url && apiCfg().token));
 const online = () => GAS || navigator.onLine !== false;
 let cloudT = null, cloudBusy = false; const cloudVer = {};
@@ -5889,12 +5889,12 @@ function cloudDlg() {
     '<div class="row"><button type="button" class="atest">Testează conexiunea</button></div><div class="ast" style="min-height:22px;margin:6px 0;font-size:13px"></div>' +
     (current ? '<div class="row" style="flex-wrap:wrap"><button type="button" class="fup">⬆ Trimite acest proiect în Drive</button><button type="button" class="fdown">⬇ Descarcă din Drive</button></div><small>Forțat, pentru proiectul deschis acum („' + escH(current) + '”). „Trimite” suprascrie Drive cu ce ai aici; „Descarcă” suprascrie ce ai aici cu Drive.</small><br>' : '') +
     '<small>Fără ele, aplicația lucrează doar local (pe acest dispozitiv) și funcționează complet fără internet. Cu ele, proiectele se sincronizează cu Drive când ai internet. Oricând poți exporta un proiect ca fișier.</small><span class="nofocus"></span>',
-    d => { if (GAS) return true; lsSet('apps_url', d.querySelector('.au').value.trim()); lsSet('apps_token', d.querySelector('.at').value.trim()); const rp = d.querySelector('.arp').value.trim(); if (rp) lsSet('apps_role', rp); else lsDel('apps_role'); try { teamBtn(); } catch (_) {} cloudBoot(); libCloudLoad(); return true; });
+    d => { if (GAS) return true; lsSet('apps_url', d.querySelector('.au').value.replace(/\s+/g, '')); lsSet('apps_token', d.querySelector('.at').value.trim()); const rp = d.querySelector('.arp').value.trim(); if (rp) lsSet('apps_role', rp); else lsDel('apps_role'); try { teamBtn(); } catch (_) {} cloudBoot(); libCloudLoad(); return true; });
   const fu = o.querySelector('.fup'), fd = o.querySelector('.fdown');
-  if (fu) fu.onclick = () => { if (confirm('Suprascrii în Drive proiectul „' + current + '” cu versiunea de pe acest dispozitiv?')) { lsSet('apps_url', o.querySelector('.au').value.trim()); lsSet('apps_token', o.querySelector('.at').value.trim()); forceUpload(current); } };
-  if (fd) fd.onclick = () => { if (confirm('Suprascrii proiectul „' + current + '” de pe acest dispozitiv cu versiunea din Drive?')) { lsSet('apps_url', o.querySelector('.au').value.trim()); lsSet('apps_token', o.querySelector('.at').value.trim()); forceDownload(current); } };
+  if (fu) fu.onclick = () => { if (confirm('Suprascrii în Drive proiectul „' + current + '” cu versiunea de pe acest dispozitiv?')) { lsSet('apps_url', o.querySelector('.au').value.replace(/\s+/g, '')); lsSet('apps_token', o.querySelector('.at').value.trim()); forceUpload(current); } };
+  if (fd) fd.onclick = () => { if (confirm('Suprascrii proiectul „' + current + '” de pe acest dispozitiv cu versiunea din Drive?')) { lsSet('apps_url', o.querySelector('.au').value.replace(/\s+/g, '')); lsSet('apps_token', o.querySelector('.at').value.trim()); forceDownload(current); } };
   const t = o.querySelector('.atest'); if (!t) return;
-  t.onclick = () => { lsSet('apps_url', o.querySelector('.au').value.trim()); lsSet('apps_token', o.querySelector('.at').value.trim());
+  t.onclick = () => { lsSet('apps_url', o.querySelector('.au').value.replace(/\s+/g, '')); lsSet('apps_token', o.querySelector('.at').value.trim());
     const st = o.querySelector('.ast'); st.textContent = 'Se testează...'; st.style.color = '#555';
     api('listProjects').then(l => { st.textContent = '✔ Conectat. Proiecte în Drive: ' + (l || []).length; st.style.color = '#27ae60'; }).catch(e => { st.textContent = '✖ ' + (e && e.message || e); st.style.color = '#c0392b'; }); };
 }
