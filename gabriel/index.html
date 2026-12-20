@@ -2085,6 +2085,97 @@ html.forest #tbdash .tbdtg.s0 { background: rgba(245,190,90,.16); color: #fbbf24
 
 /* Întunecat inversează toată pagina: #tbdash rămâne pe culorile luminoase și iese închis singur */
 html.dark #tbdash .tbds.w, html.dark #tbdash .tbds.w small, html.dark #tbdash .tbds.w em { color: #000; } html.dark #tbdash .tbds.w .tbdsi { color: #000; background: rgba(0,0,0,.15); }
+
+/* ===== 20.12: temele Pădure / Sticlă / Sticlă închisă și pe tabletă și telefon (bare, fundal, Profil, Arhivă) ===== */
+html.forest body.tb #ndaside > section, html.forest body.tb #ndaside .ndusr { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(187,247,208,.13) !important; box-shadow: none !important; color: #ecfdf3 !important; }
+html.forest body.tb #ndaside section :is(h3, h4, b, strong, label, span, div, a, button:not(.on)) { color: #ecfdf3; }
+html.forest body.tb #ndaside section :is(p, small, em) { color: #9cc9b0 !important; }
+html.forest body.tb #ndaside .vsico { background: rgba(255,255,255,.08) !important; color: #bfe8cf !important; }
+html.forest body.tb #ndaside .vstg { border-color: rgba(187,247,208,.1) !important; }
+html.forest body.tb #ndaside select { background: rgba(255,255,255,.08) !important; color: #ecfdf3 !important; border-color: rgba(187,247,208,.2) !important; }
+html.forest body.tb #ndaside select option { color: #1e293b; }
+html.forest body.tb #ndaside .ndusr > *, html.forest body.tb #ndaside .ndusr [class] { border-color: rgba(187,247,208,.13); }
+html.forest body.tb #ndaside .ndusr .uth { background: rgba(0,0,0,.18) !important; }
+html.forest body.tb #ndaside .ndusr .uth button.on { background: #2e8b5e !important; color: #fff !important; }
+html.forest body.tb #ndaside .ndusr :is(.ndlic, .nddev, .ndlogo, [class*="box"]) { background: rgba(255,255,255,.05) !important; }
+html.forest body.tb #ndaside .vsico svg { stroke: currentColor !important; color: #bfe8cf !important; }
+html.forest body.tb #ndaside :is(.ndsafe, .ndmem, .ndcont, .ndtip) { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(187,247,208,.13) !important; box-shadow: none !important; color: #ecfdf3 !important; }
+html.forest body.tb #ndaside :is(.ndsafe, .ndmem, .ndcont) b { color: #ecfdf3 !important; }
+html.forest body.tb #ndaside #ndsafebtns button, html.forest body.tb #ndaside .ndgo button:not(.pri) { background: rgba(255,255,255,.07) !important; border: 1px solid rgba(187,247,208,.18) !important; color: #ecfdf3 !important; }
+html.forest body.tb #ndaside #ndsafebtns button:hover { background: rgba(255,255,255,.12) !important; }
+html.forest body.tb #ndaside #ndsafebtns button svg { color: #bfe8cf !important; }
+html.forest body.tb #ndaside .ndgo button.pri { background: #2e8b5e !important; color: #fff !important; border-color: #2e8b5e !important; }
+html.forest body.tb #ndaside .ndmem #memchip, html.forest body.tb #ndaside .ndmem .mmt { color: #ecfdf3 !important; }
+html.forest body.tb #ndaside .ndmem .mmb, html.forest body.tb #ndaside .ndprog i { background: rgba(255,255,255,.12) !important; }
+html.forest body.tb #ndaside .ndmem .mmb u, html.forest body.tb #ndaside .ndprog u { background: #5fb98a !important; }
+html.forest body.tb #ndaside .ndmem #memchip.full .mmb u { background: #f87171 !important; }
+html.forest body.tb #ndaside :is(.ndk, .ndcont small) { color: #9cc9b0 !important; }
+html.forest body.tb #ndaside .ndt { color: #ecfdf3 !important; }
+html.glass body.tb #ndaside > section, html.glass body.tb #ndaside .ndusr, html.glass body.tb #ndaside :is(.ndsafe, .ndmem, .ndcont, .ndtip) { background: linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.38)) !important; -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); border: 1px solid rgba(255,255,255,.75) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 30px rgba(40,60,110,.12) !important; border-radius: 24px !important; }
+html.glass body.tb #ndaside .ndusr .uth button.on { background: #0a84ff !important; color: #fff !important; }
+html.glass body.tb #ndaside #ndsafebtns button { background: rgba(255,255,255,.7) !important; border: 1px solid rgba(255,255,255,.9) !important; color: #1c1c1e !important; border-radius: 999px !important; }
+html.glass body.tb #ndaside .ndmem .mmb u, html.glass body.tb #ndaside .ndprog u { background: #0a84ff !important; }
+html.glass body.tb #ndaside .ndmem .mmb, html.glass body.tb #ndaside .ndprog i { background: rgba(60,60,67,.12) !important; }
+html.glassd body.tb #ndaside > section, html.glassd body.tb #ndaside .ndusr { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.13) !important; box-shadow: none !important; color: #f5f5f7 !important; }
+html.glassd body.tb #ndaside section :is(h3, h4, b, strong, label, span, div, a, button:not(.on)) { color: #f5f5f7; }
+html.glassd body.tb #ndaside section :is(p, small, em) { color: #a1a1a6 !important; }
+html.glassd body.tb #ndaside .vsico { background: rgba(255,255,255,.08) !important; color: #d1d1d6 !important; }
+html.glassd body.tb #ndaside .vstg { border-color: rgba(255,255,255,.1) !important; }
+html.glassd body.tb #ndaside select { background: rgba(255,255,255,.08) !important; color: #f5f5f7 !important; border-color: rgba(255,255,255,.2) !important; }
+html.glassd body.tb #ndaside select option { color: #1e293b; }
+html.glassd body.tb #ndaside .ndusr > *, html.glassd body.tb #ndaside .ndusr [class] { border-color: rgba(255,255,255,.13); }
+html.glassd body.tb #ndaside .ndusr .uth { background: rgba(0,0,0,.18) !important; }
+html.glassd body.tb #ndaside .ndusr .uth button.on { background: #0a84ff !important; color: #fff !important; }
+html.glassd body.tb #ndaside .ndusr :is(.ndlic, .nddev, .ndlogo, [class*="box"]) { background: rgba(255,255,255,.05) !important; }
+html.glassd body.tb #ndaside .vsico svg { stroke: currentColor !important; color: #d1d1d6 !important; }
+html.glassd body.tb #ndaside :is(.ndsafe, .ndmem, .ndcont, .ndtip) { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.13) !important; box-shadow: none !important; color: #f5f5f7 !important; }
+html.glassd body.tb #ndaside :is(.ndsafe, .ndmem, .ndcont) b { color: #f5f5f7 !important; }
+html.glassd body.tb #ndaside #ndsafebtns button, html.glassd body.tb #ndaside .ndgo button:not(.pri) { background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.18) !important; color: #f5f5f7 !important; }
+html.glassd body.tb #ndaside #ndsafebtns button:hover { background: rgba(255,255,255,.12) !important; }
+html.glassd body.tb #ndaside #ndsafebtns button svg { color: #d1d1d6 !important; }
+html.glassd body.tb #ndaside .ndgo button.pri { background: #0a84ff !important; color: #fff !important; border-color: #0a84ff !important; }
+html.glassd body.tb #ndaside .ndmem #memchip, html.glassd body.tb #ndaside .ndmem .mmt { color: #f5f5f7 !important; }
+html.glassd body.tb #ndaside .ndmem .mmb, html.glassd body.tb #ndaside .ndprog i { background: rgba(255,255,255,.12) !important; }
+html.glassd body.tb #ndaside .ndmem .mmb u, html.glassd body.tb #ndaside .ndprog u { background: #0a84ff !important; }
+html.glassd body.tb #ndaside .ndmem #memchip.full .mmb u { background: #ff453a !important; }
+html.glassd body.tb #ndaside :is(.ndk, .ndcont small) { color: #a1a1a6 !important; }
+html.glassd body.tb #ndaside .ndt { color: #f5f5f7 !important; }
+
+html.forest body.tb { --tb-bar: rgba(7,31,23,.96); --tb-bd: rgba(187,247,208,.14); --tb-tx: #ecfdf3; --tb-sub: #9cc9b0; --tb-ac: #7cc9a0; --tb-in: rgba(255,255,255,.08); --tb-plus: linear-gradient(160deg,#3a9a6c,#256f4c); }
+html.glass body.tb { --tb-bar: rgba(250,250,253,.93); --tb-bd: rgba(255,255,255,.85); --tb-tx: #1c1c1e; --tb-sub: #6e6e73; --tb-ac: #0a84ff; --tb-in: rgba(255,255,255,.75); --tb-plus: linear-gradient(180deg,#3d9bff,#0a84ff); }
+html.glassd body.tb { --tb-bar: rgba(16,16,26,.94); --tb-bd: rgba(255,255,255,.12); --tb-tx: #f5f5f7; --tb-sub: #a1a1a6; --tb-ac: #64d2ff; --tb-in: rgba(255,255,255,.1); --tb-plus: linear-gradient(180deg,#3d9bff,#0a84ff); }
+:is(html.forest, html.glass, html.glassd) body.tb #htop, :is(html.forest, html.glass, html.glassd) body.tb #tbbar { background: var(--tb-bar) !important; border-color: var(--tb-bd) !important; -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); box-shadow: none !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #htop #hsearchw { background: var(--tb-in) !important; border-color: var(--tb-bd) !important; color: var(--tb-sub) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #htop #hsearchw input { color: var(--tb-tx) !important; background: transparent !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #htop #hsearchw input::placeholder { color: var(--tb-sub) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #htop #hsearchw svg { color: var(--tb-sub) !important; stroke: var(--tb-sub) !important; }
+:is(html.forest, html.glassd) body.tb #htop .hlogo b, :is(html.forest, html.glassd) body.tb #htop .hlogo, :is(html.forest, html.glassd) body.tb #htop .hlogo > span { color: var(--tb-tx) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #tbbar button { color: var(--tb-sub) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #tbbar button.on { color: var(--tb-ac) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #tbbar button.on::before, :is(html.forest, html.glass, html.glassd) body.tb #tbbar button.on::after { background: var(--tb-ac) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #tbbar .tbplus b { background: var(--tb-plus) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #tbbar .tbn { background: var(--tb-in) !important; color: var(--tb-tx) !important; }
+/* fundalul pe toate filele (Acasă, Arhivă, Profil, căutare) */
+html.forest body.tb #hwrap { background: radial-gradient(90% 70% at 85% 0%, #1d5a43 0%, rgba(29,90,67,0) 60%), linear-gradient(160deg, #0c3326, #071f17) !important; }
+html.glass body.tb #hwrap { background: radial-gradient(40% 50% at 10% 15%, rgba(120,170,255,.45), transparent 70%), radial-gradient(38% 45% at 90% 10%, rgba(255,160,200,.38), transparent 70%), radial-gradient(45% 55% at 75% 90%, rgba(120,230,200,.35), transparent 70%), linear-gradient(160deg, #eef2fb, #f6eef6) !important; }
+html.glassd body.tb #hwrap { background: radial-gradient(40% 50% at 12% 18%, rgba(60,90,220,.55), transparent 70%), radial-gradient(38% 45% at 88% 12%, rgba(190,60,150,.4), transparent 70%), radial-gradient(45% 55% at 75% 85%, rgba(20,160,140,.4), transparent 70%), linear-gradient(160deg, #0b0d18, #141020) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #home { background: transparent !important; }
+html.forest body.tb #home { background: #071f17 !important; } html.glass body.tb #home { background: #eef2fb !important; } html.glassd body.tb #home { background: #0b0d18 !important; }
+/* Arhivă / căutare: titlurile pe fundal închis */
+:is(html.forest, html.glassd) body.tb #hgrid > .dzhd > h3, :is(html.forest, html.glassd) body.tb #hgrid > .dzhd > h3 small, :is(html.forest, html.glassd) body.tb #hgrid > .dzhd > button, :is(html.forest, html.glassd) body.tb #hempty { color: var(--tb-tx) !important; }
+:is(html.forest, html.glassd) body.tb #hgrid > .dzhd > h3 svg { stroke: var(--tb-ac) !important; }
+:is(html.forest, html.glassd) body.tb #hgrid .dzadd { background: rgba(255,255,255,.06) !important; border-color: var(--tb-bd) !important; color: var(--tb-tx) !important; }
+/* Profil: lista de setări și cardul contului */
+:is(html.forest, html.glass, html.glassd) body.tb #tbprof h3 { color: var(--tb-sub) !important; }
+:is(html.forest, html.glassd) body.tb #tbprof .tbl { background: rgba(255,255,255,.06) !important; border-color: var(--tb-bd) !important; box-shadow: none !important; }
+html.glass body.tb #tbprof .tbl { background: linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.46)) !important; border-color: rgba(255,255,255,.85) !important; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+:is(html.forest, html.glass, html.glassd) body.tb #tbprof .tbr { color: var(--tb-tx) !important; border-color: var(--tb-bd) !important; }
+:is(html.forest, html.glass, html.glassd) body.tb #tbprof .tbr svg { color: var(--tb-sub) !important; }
+:is(html.forest, html.glassd) body.tb #tbprof .tbr select { background: rgba(255,255,255,.1) !important; color: var(--tb-tx) !important; border-color: var(--tb-bd) !important; }
+:is(html.forest, html.glassd) body.tb #tbprof .tbr select option { color: #1e293b; }
+html.forest body.tb #ndaside .ndusr { background: rgba(255,255,255,.07) !important; border: 1px solid rgba(187,247,208,.16) !important; }
+html.glassd body.tb #ndaside .ndusr { background: linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05)) !important; border: 1px solid rgba(255,255,255,.16) !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+html.glass body.tb #ndaside .ndusr .uth button:not(.on) { color: #1c1c1e !important; }
 </style>
 </head>
 <body>
@@ -3722,7 +3813,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 263;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 264;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3782,7 +3873,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '6fa3a7b92952';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '858da41d72e6';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
