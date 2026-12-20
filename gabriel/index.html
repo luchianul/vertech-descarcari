@@ -2022,6 +2022,69 @@ html.glass body.nd #ndaside .ndusr .ulp { background: #0a84ff !important; color:
 html.glass body.nd #ndaside .ndusr .uav, html.glass body.nd #ndaside .ndusr .uav * { color: #fff !important; }
 html.glass body.nd #ndaside .ndusr .uedit { color: #0a84ff !important; }
 html.glassd #pcd .pcdfi { background: rgba(255,255,255,.12) !important; }
+/* ===== 20.12: „Acasă” nou pe tabletă/telefon (#tbdash). Culorile vin din variabile, ca să urmeze tema. ===== */
+#tbdash { --tbd-bg: #fff; --tbd-bd: #e3e9f3; --tbd-tx: #0f172a; --tbd-sub: #64748b; --tbd-ac: #2563eb; --tbd-acbg: #e8f0ff; --tbd-in: #f6f8fc; --tbd-line: #eef2f7; --tbd-sh: 0 4px 14px rgba(15,23,42,.06); --tbd-blur: none;
+  color: var(--tbd-tx); padding: 18px 22px 26px; display: flex; flex-direction: column; gap: 14px; max-width: 1400px; margin: 0 auto; box-sizing: border-box; width: 100%; }
+body.tbdash #hgrid { display: none !important; }
+#tbdash .tbdhd small { color: var(--tbd-sub); font-size: 14px; } #tbdash .tbdhd h1 { margin: 2px 0 0; font-size: 28px; letter-spacing: -.02em; color: var(--tbd-tx); }
+#tbdash .tbdstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+#tbdash .tbds, #tbdash .tbdbox { background: var(--tbd-bg); border: 1px solid var(--tbd-bd); border-radius: 20px; box-shadow: var(--tbd-sh); -webkit-backdrop-filter: var(--tbd-blur); backdrop-filter: var(--tbd-blur); }
+#tbdash .tbds { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
+#tbdash .tbdsi { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--tbd-acbg); color: var(--tbd-ac); }
+#tbdash .tbdst { display: flex; flex-direction: column; } #tbdash .tbdst small { font-size: 13px; font-weight: 600; color: var(--tbd-tx); opacity: .85; } #tbdash .tbdst b { font-size: 30px; line-height: 1.15; } #tbdash .tbdst em { font-style: normal; font-size: 12px; color: var(--tbd-sub); }
+#tbdash .tbds.w { background: linear-gradient(150deg, #5ab4ff, var(--tbd-ac)); border-color: transparent; color: #fff; }
+#tbdash .tbds.w .tbdsi { background: rgba(255,255,255,.25); color: #fff; } #tbdash .tbds.w small, #tbdash .tbds.w em { color: #fff; opacity: 1; }
+#tbdash .tbdbox { padding: 14px 16px; }
+#tbdash .tbdbh { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; } #tbdash .tbdbh h2 { margin: 0; font-size: 17px; }
+#tbdash .tbdcnt { color: var(--tbd-ac); font-size: 13.5px; font-weight: 600; }
+#tbdash .tbdall { border: 0; background: none; color: var(--tbd-ac); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; padding: 8px 4px; min-height: 40px; }
+#tbdash .tbdrow { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+#tbdash .tbdc { flex: 0 0 calc(25% - 7.5px); min-width: 230px; scroll-snap-align: start; position: relative; display: flex; align-items: center; gap: 10px; background: var(--tbd-in); border: 1px solid var(--tbd-line); border-radius: 16px; padding: 8px; cursor: pointer; box-sizing: border-box; }
+#tbdash .tbdth { flex: none; width: 84px; height: 58px; border-radius: 11px; background: #fff; overflow: hidden; display: grid; place-items: center; }
+#tbdash .tbdth img { width: 100%; height: 100%; object-fit: contain; } #tbdash .tbdth svg { width: 80%; height: auto; }
+#tbdash .tbdcb { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding-right: 26px; }
+#tbdash .tbdcb b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } #tbdash .tbdcb small { color: var(--tbd-sub); font-size: 12px; }
+#tbdash .tbdtg { margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--tbd-acbg); color: var(--tbd-ac); }
+#tbdash .tbdtg.s0 { background: #fff4e5; color: #b45309; } #tbdash .tbdtg.s4 { background: #e7f8ee; color: #15803d; }
+#tbdash .tbddots { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--tbd-sub); display: grid; place-items: center; cursor: pointer; }
+#tbdash .tbdempty { color: var(--tbd-sub); font-size: 14px; padding: 8px 2px 4px; }
+#tbdash .tbdr { display: grid; grid-template-columns: 2fr 1.3fr 1.3fr .9fr auto; align-items: center; gap: 12px; padding: 9px 4px; border-top: 1px solid var(--tbd-line); cursor: pointer; min-height: 44px; }
+#tbdash .tbdr:first-child { border-top: 0; }
+#tbdash .tbdrn { display: grid; grid-template-columns: 34px 1fr; align-items: center; column-gap: 10px; min-width: 0; }
+#tbdash .tbdini { width: 34px; height: 34px; border-radius: 10px; background: var(--tbd-acbg); color: var(--tbd-ac); display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
+#tbdash .tbdr { grid-template-columns: 34px 2fr 1.3fr .9fr auto; }
+#tbdash .tbdrn { display: flex; flex-direction: column; } #tbdash .tbdrn b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tbdash .tbdrn small { font-size: 12.5px; color: var(--tbd-sub); } #tbdash .tbdrn .pcdft { display: inline-flex; align-items: center; gap: 6px; } #tbdash .tbdrn .pcdsq { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+#tbdash .tbdrs { display: flex; align-items: center; gap: 8px; font-size: 13.5px; } #tbdash .tbdbar { width: 70px; height: 5px; border-radius: 3px; background: var(--tbd-line); overflow: hidden; display: block; flex: none; } #tbdash .tbdbar u { display: block; height: 100%; background: var(--tbd-ac); border-radius: 3px; }
+#tbdash .tbdrd { font-size: 13px; color: var(--tbd-sub); } #tbdash .tbdop { color: var(--tbd-ac); font-weight: 700; font-size: 14px; justify-self: end; }
+@media (max-width: 700px) {
+  #tbdash { padding: 12px 14px 20px; gap: 12px; } #tbdash .tbdhd h1 { font-size: 23px; } #tbdash .tbdhd small { font-size: 12.5px; }
+  #tbdash .tbdstats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #tbdash .tbds { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; } #tbdash .tbdst em { display: none; } #tbdash .tbdst b { font-size: 22px; order: -1; } #tbdash .tbdst small { font-size: 11.5px; }
+  #tbdash .tbdbox { padding: 10px 12px; } #tbdash .tbdrow { margin-right: -12px; padding-right: 12px; }
+  #tbdash .tbdc { flex: 0 0 150px; min-width: 0; flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; gap: 0; }
+  #tbdash .tbdth { width: 100%; height: 72px; border-radius: 0; } #tbdash .tbdcb { padding: 7px 9px 9px; }
+  #tbdash .tbddots { background: rgba(255,255,255,.85); width: 32px; height: 32px; }
+  #tbdash .tbdr { grid-template-columns: 34px 1fr auto; gap: 10px; } #tbdash .tbdrs, #tbdash .tbdop { display: none; }
+  #tbdash .tbdrd { text-align: right; font-size: 12px; }
+}
+/* teme */
+html.glass body.tbdash #hwrap { background: radial-gradient(40% 50% at 10% 15%, rgba(120,170,255,.45), transparent 70%), radial-gradient(38% 45% at 90% 10%, rgba(255,160,200,.38), transparent 70%), radial-gradient(45% 55% at 75% 90%, rgba(120,230,200,.35), transparent 70%), linear-gradient(160deg, #eef2fb, #f6eef6); }
+html.glass #tbdash { --tbd-bg: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.46)); --tbd-bd: rgba(255,255,255,.85); --tbd-tx: #1c1c1e; --tbd-sub: #6e6e73; --tbd-ac: #0a84ff; --tbd-acbg: rgba(10,132,255,.12); --tbd-in: rgba(255,255,255,.82); --tbd-line: rgba(60,60,67,.1); --tbd-sh: inset 0 1px 0 #fff, 0 8px 24px rgba(40,60,110,.10); --tbd-blur: blur(22px) saturate(180%); }
+html.glass #tbdash .tbds.w { background: linear-gradient(160deg, rgba(90,200,250,.9), rgba(10,132,255,.9)); }
+html.glassd body.tbdash #hwrap { background: radial-gradient(40% 50% at 12% 18%, rgba(60,90,220,.55), transparent 70%), radial-gradient(38% 45% at 88% 12%, rgba(190,60,150,.4), transparent 70%), radial-gradient(45% 55% at 75% 85%, rgba(20,160,140,.4), transparent 70%), linear-gradient(160deg, #0b0d18, #141020); }
+html.glassd #tbdash { --tbd-bg: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)); --tbd-bd: rgba(255,255,255,.16); --tbd-tx: #f5f5f7; --tbd-sub: #a1a1a6; --tbd-ac: #64d2ff; --tbd-acbg: rgba(100,210,255,.16); --tbd-in: rgba(255,255,255,.08); --tbd-line: rgba(255,255,255,.1); --tbd-sh: inset 0 1px 0 rgba(255,255,255,.25), 0 12px 30px rgba(0,0,0,.35); --tbd-blur: blur(24px) saturate(170%); }
+html.glassd #tbdash .tbds.w { background: linear-gradient(160deg, rgba(100,210,255,.45), rgba(10,132,255,.6)); }
+html.glassd #tbdash .tbdth { background: rgba(255,255,255,.88); } html.glassd #tbdash .tbdtg.s0 { background: rgba(255,214,10,.16); color: #ffd60a; } html.glassd #tbdash .tbdtg.s4 { background: rgba(48,209,88,.16); color: #30d158; }
+html.forest body.tbdash #hwrap { background: radial-gradient(90% 70% at 85% 0%, #1d5a43 0%, rgba(29,90,67,0) 60%), linear-gradient(160deg, #0c3326, #071f17); }
+html.forest #tbdash { --tbd-bg: rgba(255,255,255,.06); --tbd-bd: rgba(187,247,208,.13); --tbd-tx: #ecfdf3; --tbd-sub: #9cc9b0; --tbd-ac: #5fb98a; --tbd-acbg: rgba(95,185,138,.16); --tbd-in: rgba(255,255,255,.06); --tbd-line: rgba(187,247,208,.1); --tbd-sh: none; --tbd-blur: blur(14px); }
+html.forest #tbdash .tbds.w { background: linear-gradient(135deg, #2e8b5e, #256f4c); } html.forest #tbdash .tbdth { background: #eef6f1; } html.forest #tbdash .tbdop, html.forest #tbdash .tbdcnt, html.forest #tbdash .tbdall { color: #7cc9a0; }
+html.forest #tbdash .tbdtg.s0 { background: rgba(245,190,90,.16); color: #fbbf24; } html.forest #tbdash .tbdtg.s4 { background: rgba(95,185,138,.2); color: #8fdcb0; }
+#tbdash .tbdr, #tbdash .tbdc { text-align: left; } #tbdash .tbdrn { align-items: flex-start; min-width: 0; } #tbdash .tbdrn b { max-width: 100%; }
+@media (max-width: 700px) { #tbdash .tbdst small { line-height: 1.2; } }
+
+/* Întunecat inversează toată pagina: #tbdash rămâne pe culorile luminoase și iese închis singur */
+html.dark #tbdash .tbds.w, html.dark #tbdash .tbds.w small, html.dark #tbdash .tbds.w em { color: #000; } html.dark #tbdash .tbds.w .tbdsi { color: #000; background: rgba(0,0,0,.15); }
 </style>
 </head>
 <body>
@@ -3659,7 +3722,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 262;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 263;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3719,7 +3782,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '3e33a70e1fa9';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '6fa3a7b92952';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11270,6 +11333,74 @@ const syncAll0p = syncAllNow; syncAllNow = function () {
   try { if (HAS_CLOUD()) projList.forEach(n => { if (n && n !== cloudPending && lsGet(lsKey(n)) && !lsGet('proiect_sync:' + n) && !isDirty(n)) setDirty(n, true); }); } catch (_) {}
   return syncAll0p.apply(this, arguments);
 };
+/* ===== 20.12: pagina „Acasă” nouă pe tabletă și telefon (varianta C aleasă de Gabriel)
+   Sus: data + „Bine ai revenit!”; patru cifre (în lucru, predate, circuite, de sincronizat);
+   „Proiecte” = proiectele fără dosar (cartonașe cu planul mic, se trag cu degetul); „Proiecte recente” = listă.
+   Proiect nou / Importă rămân la „+” din bara de jos. PC-ul NU se schimbă (acolo e Panoul de bord). ===== */
+Object.assign(TT, {
+  'fără dosar · {0}': ['sans dossier · {0}', 'zonder map · {0}', 'no folder · {0}', 'bez folderu · {0}', 'ohne Ordner · {0}', 'sin carpeta · {0}', 'senza cartella · {0}'],
+  'Proiecte': ['Projets', 'Projecten', 'Projects', 'Projekty', 'Projekte', 'Proyectos', 'Progetti'],
+  'în lucru': ['en cours', 'in uitvoering', 'in progress', 'w toku', 'in Arbeit', 'en curso', 'in corso'],
+  'predate': ['livrés', 'opgeleverd', 'delivered', 'oddane', 'übergeben', 'entregados', 'consegnati'],
+  'circuite': ['circuits', 'kringen', 'circuits', 'obwody', 'Stromkreise', 'circuitos', 'circuiti'],
+  'de sincronizat': ['à synchroniser', 'te synchroniseren', 'to sync', 'do synchronizacji', 'zu synchronisieren', 'por sincronizar', 'da sincronizzare'],
+  'totul e în Drive': ['tout est dans Drive', 'alles staat in Drive', 'everything is in Drive', 'wszystko jest w Drive', 'alles ist in Drive', 'todo está en Drive', 'tutto è in Drive'],
+  'Toate': ['Tous', 'Alle', 'All', 'Wszystkie', 'Alle', 'Todos', 'Tutti'],
+  'Mai puține': ['Moins', 'Minder', 'Fewer', 'Mniej', 'Weniger', 'Menos', 'Meno'],
+  'Toate proiectele sunt în dosare. Le găsești în Arhivă.': ['Tous les projets sont dans des dossiers. Vous les trouvez dans Archives.', 'Alle projecten zitten in mappen. Je vindt ze in Archief.', 'All projects are in folders. You find them in Archive.', 'Wszystkie projekty są w folderach. Znajdziesz je w Archiwum.', 'Alle Projekte sind in Ordnern. Du findest sie im Archiv.', 'Todos los proyectos están en carpetas. Los encuentras en Archivo.', 'Tutti i progetti sono nelle cartelle. Li trovi in Archivio.'],
+  'Niciun proiect încă. Apasă + jos ca să faci unul.': ['Aucun projet. Appuyez sur + en bas pour en créer un.', 'Nog geen projecten. Tik op + onderaan om er een te maken.', 'No projects yet. Tap + below to make one.', 'Brak projektów. Naciśnij + na dole, aby utworzyć.', 'Noch keine Projekte. Tippe unten auf +, um eins anzulegen.', 'Aún no hay proyectos. Pulsa + abajo para crear uno.', 'Nessun progetto. Tocca + in basso per crearne uno.'],
+  'Deschide': ['Ouvrir', 'Openen', 'Open', 'Otwórz', 'Öffnen', 'Abrir', 'Apri']
+});
+let TBD_ALL = false;                                   // „Toate” în lista de recente
+const tbdOn = () => { try { return tbOn() && TBV === 'home' && !DZ_VIEW && !((document.getElementById('hsearch') || {}).value || '').trim() && !(typeof TEAM !== 'undefined' && TEAM); } catch (_) { return false; } };
+function tbdIni(n) { const w = String(n).trim().split(/[\s\-_.]+/).filter(Boolean); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '').slice(1, 2))).toUpperCase(); }
+function tbdHtml() {
+  const all = projList.slice(), inf = {}; all.forEach(n => { inf[n] = pcdInfo(n); });
+  const done = all.filter(n => inf[n].st === 4).length, circ = all.reduce((s, n) => s + inf[n].circ, 0);
+  let cl = false; try { cl = HAS_CLOUD(); } catch (_) {}
+  const loc = cl ? all.filter(n => inf[n].local).length : 0;
+  let day = ''; try { day = new Date().toLocaleDateString(pcdLoc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); day = day.charAt(0).toUpperCase() + day.slice(1); } catch (_) {}
+  const byDate = all.slice().sort((a, b) => String(inf[b].dt).localeCompare(String(inf[a].dt)));
+  const free = byDate.filter(n => !inf[n].f);
+  const stat = (k, ic, v, t, sub, cls) => '<button type="button" class="tbds' + (cls ? ' ' + cls : '') + '" data-k="' + k + '"><span class="tbdsi">' + pcdS(ic, 17) + '</span><span class="tbdst"><small>' + escH(t) + '</small><b>' + v + '</b><em>' + escH(sub) + '</em></span></button>';
+  const tag = s => { const st = PCD_ST[s]; return '<span class="tbdtg s' + s + '">' + escH(T(st[0])) + '</span>'; };
+  const card = n => { const th = lsGet('proiect_thumb:' + n);
+    return '<div class="tbdc" data-n="' + escA(n) + '" role="button" tabindex="0"><span class="tbdth">' + (th ? '<img src="' + th + '" alt="">' : PCD_PLAN) + '</span>' +
+      '<span class="tbdcb"><b data-notr>' + escH(n) + '</b><small>' + escH(pcdAgo(inf[n].dt)) + '</small>' + tag(inf[n].st) + '</span>' +
+      '<button type="button" class="tbddots" aria-label="' + escA(T('Mai multe')) + '">' + pcdS('dots', 16) + '</button></div>'; };
+  const rec = TBD_ALL ? byDate : byDate.slice(0, isPhone() ? 3 : 4);
+  const row = n => { const st = PCD_ST[inf[n].st];
+    return '<div class="tbdr" data-n="' + escA(n) + '" role="button" tabindex="0"><span class="tbdini">' + escH(tbdIni(n)) + '</span>' +
+      '<span class="tbdrn"><b data-notr>' + escH(n) + '</b><small>' + pcdFolderTag(inf[n].f) + '</small></span>' +
+      '<span class="tbdrs"><i class="tbdbar"><u style="width:' + st[4] + '%"></u></i><span>' + escH(T(st[0])) + '</span></span>' +
+      '<span class="tbdrd">' + escH(pcdAgo(inf[n].dt)) + '</span><span class="tbdop">' + escH(T('Deschide')) + '</span></div>'; };
+  return '<div class="tbdhd"><small>' + escH(day) + '</small><h1>' + escH(T('Bine ai revenit!')) + '</h1></div>' +
+    '<div class="tbdstats">' + stat('work', 'work', all.length - done, T('Proiecte în lucru'), T('din {0} proiecte', all.length), 'w') +
+      stat('done', 'ok', done, T('Proiecte predate'), T('în dosarul Terminate')) +
+      stat('circ', 'circ', circ, T('Circuite desenate'), T('în toate proiectele')) +
+      stat('sync', 'cloud', loc, T('De sincronizat'), cl ? (loc ? T('proiecte doar pe acest dispozitiv') : T('totul e în Drive')) : T('Drive nu e conectat')) + '</div>' +
+    '<section class="tbdbox"><div class="tbdbh"><h2>' + escH(T('Proiecte')) + '</h2><span class="tbdcnt">' + escH(T('fără dosar · {0}', free.length)) + '</span></div>' +
+      (free.length ? '<div class="tbdrow">' + free.map(card).join('') + '</div>' : '<div class="tbdempty">' + escH(all.length ? T('Toate proiectele sunt în dosare. Le găsești în Arhivă.') : T('Niciun proiect încă. Apasă + jos ca să faci unul.')) + '</div>') + '</section>' +
+    (all.length ? '<section class="tbdbox"><div class="tbdbh"><h2>' + escH(T('Proiecte recente')) + '</h2>' + (byDate.length > rec.length || TBD_ALL ? '<button type="button" class="tbdall">' + escH(TBD_ALL ? T('Mai puține') : T('Toate') + ' ›') + '</button>' : '') + '</div>' +
+      '<div class="tbdlist">' + rec.map(row).join('') + '</div></section>' : '');
+}
+function tbdRender() {
+  const w = document.getElementById('hwrap'), g = document.getElementById('hgrid'); let d = document.getElementById('tbdash');
+  const on = tbdOn(); document.body.classList.toggle('tbdash', on);
+  if (!on) { if (d) d.remove(); return; }
+  if (!w || !g) return;
+  if (!d) { d = document.createElement('div'); d.id = 'tbdash'; g.before(d); }
+  d.innerHTML = tbdHtml();
+  const open = n => { try { openProject(n); } catch (_) {} };
+  d.querySelectorAll('.tbdc, .tbdr').forEach(e => { e.onclick = () => open(e.dataset.n); e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(e.dataset.n); } }; });
+  d.querySelectorAll('.tbddots').forEach(b => b.onclick = ev => { ev.stopPropagation(); try { showCMenu(ev, b.closest('.tbdc').dataset.n); } catch (_) {} });
+  const all = d.querySelector('.tbdall'); if (all) all.onclick = () => { TBD_ALL = !TBD_ALL; tbdRender(); };
+  d.querySelectorAll('.tbds').forEach(b => b.onclick = () => { const k = b.dataset.k;
+    if (k === 'sync') { let cl = false; try { cl = HAS_CLOUD(); } catch (_) {} return cl ? syncAllNow() : cloudDlg(); }
+    if (k === 'done') { TBV = 'arh'; DZ_VIEW = DZ_DONE; renderHome(); }
+    if (k === 'work' || k === 'circ') { TBV = 'arh'; DZ_VIEW = ''; renderHome(); } });
+}
+const tbdHome0 = renderHome; renderHome = function () { const r = tbdHome0.apply(this, arguments); try { tbdRender(); } catch (e) { console.warn('tbdash', e); } return r; };
 </script>
 <script type="text/plain" id="vtB">
 /* ---------- Licență: codul se activează o dată (online), apoi merge și fără internet până la reconfirmare ---------- */
