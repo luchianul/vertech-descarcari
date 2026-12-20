@@ -3659,7 +3659,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 259;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 260;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3719,7 +3719,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '2d7239f9bb8b';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '16da00989565';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11237,6 +11237,33 @@ function importPdf() {
   };
   i.click();
 }
+/* ===== 20.12: proiectele care sunt doar în Drive se aduc pe dispozitiv în fundal (după lista din Drive).
+   Așa, pe tabletă apar dosarele (dosarul stă în proiect), miniaturile și se poate lucra și fără internet pe șantier.
+   Nu atinge ce e deja aici: doar proiectele care lipsesc complet de pe acest dispozitiv. ===== */
+let cloudPullOn = false;
+async function cloudPullMissing() {
+  if (cloudPullOn || !HAS_CLOUD() || !online()) return; cloudPullOn = true; let n0 = 0;
+  try {
+    const pend = new Set(); getQ('cloud_ops', []).forEach(o => { pend.add(o.a); if (o.b) pend.add(o.b); });
+    const L = projList.filter(n => n && n !== current && n !== cloudPending && !pend.has(n) && !isDirty(n) && !lsGet(lsKey(n)));
+    for (const n of L) {
+      if (!online() || !HAS_CLOUD()) break;
+      let j = null; try { j = await api('loadProject', n); } catch (_) { continue; }
+      if (!j || lsGet(lsKey(n)) || n === current) continue;                  // între timp l-ai deschis: nu-l atingem
+      if (typeof tooNew === 'function' && tooNew(j)) continue;
+      try { lsSet(lsKey(n), j); lsSet('proiect_sync:' + n, new Date().toISOString()); if (cloudD[n] && !lsGet('proiect_data:' + n)) lsSet('proiect_data:' + n, cloudD[n]); n0++; }
+      catch (_) { break; }                                                     // memoria e plină: ne oprim, restul se deschid din Drive ca înainte
+    }
+  } finally { cloudPullOn = false; }
+  if (n0) { try { saveList(); const h = document.getElementById('home'); if (h && h.style.display === 'flex') renderHome(); } catch (_) {} }
+}
+const cloudList0p = cloudList; cloudList = function () { return cloudList0p.apply(this, arguments).then(r => { setTimeout(() => { cloudPullMissing().catch(() => {}); }, 800); return r; }); };
+/* „Sincronizează acum” (cartonașul „De sincronizat” pe PC): trimite și proiectele care n-au ajuns niciodată în Drive
+   (făcute înainte să pui linkul). Dacă în Drive e deja unul cu același nume și altfel, apare întrebarea obișnuită de conflict. */
+const syncAll0p = syncAllNow; syncAllNow = function () {
+  try { if (HAS_CLOUD()) projList.forEach(n => { if (n && n !== cloudPending && lsGet(lsKey(n)) && !lsGet('proiect_sync:' + n) && !isDirty(n)) setDirty(n, true); }); } catch (_) {}
+  return syncAll0p.apply(this, arguments);
+};
 </script>
 <script type="text/plain" id="vtB">
 /* ---------- Licență: codul se activează o dată (online), apoi merge și fără internet până la reconfirmare ---------- */
