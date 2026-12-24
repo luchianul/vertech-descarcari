@@ -3818,7 +3818,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 266;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 267;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3878,7 +3878,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'c26fca7aec5a';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'af58216a0aca';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11511,6 +11511,13 @@ const LIC_PUB = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8iJF2p3vxVdZy3v65o
   //        Trimitem doar o amprentă a lui (nu numărul în sine). În browser/iPad rămâne numărul făcut la întâmplare, ca înainte.
   const fixId = () => { let r = ''; try { if (window.NativeDev && NativeDev.id) r = String(NativeDev.id() || ''); else if (window.trikkerElectron && trikkerElectron.devId) r = String(trikkerElectron.devId() || ''); } catch (_) {} return r.trim(); };
   const fp = s => { let a = 0x811c9dc5, b = 0x01000193; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; } return a.toString(36) + b.toString(36); };
+  // 24.12: ce aparat e (apare în VerTech Admin și în emailul pentru aparat nou): modelul tabletei/telefonului, numele calculatorului, sau browserul
+  const devModel = () => { try {
+    if (window.NativeDev && NativeDev.model) { const m = String(NativeDev.model() || ''); if (m) return m; }
+    if (window.trikkerElectron && trikkerElectron.devName) { const n = String(trikkerElectron.devName() || ''); if (n) return 'PC ' + n; }
+    const u = navigator.userAgent || '', os = /iPad|Macintosh.*Mobile/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'alt sistem';
+    const br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'browser';
+    return os + ' · ' + br; } catch (_) { return ''; } };
   let dev = ls.get('vt_dev'); const fx = fixId();
   if (fx) { const d2 = (window.NativeDev ? 'a' : 'w') + fp('unifil|' + fx); if (dev !== d2) { dev = d2; ls.set('vt_dev', dev); } }
   else if (!dev) { dev = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); ls.set('vt_dev', dev); }
@@ -11520,7 +11527,7 @@ const LIC_PUB = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8iJF2p3vxVdZy3v65o
   const sigOk = async o => { try { return !!(o && o.sig && await crypto.subtle.verify('RSASSA-PKCS1-v1_5', await key(), b64(o.sig), new TextEncoder().encode([o.code, dev, o.exp || '', o.name || '', o.ts, o.n].join('|')))); } catch (_) { return false; } };
   const okLocal = async () => !!(st && st.code && st.ts && await sigOk(st) && Date.now() - st.ts < GRACE && st.ts < Date.now() + 864e5 && (!st.exp || new Date(st.exp + 'T23:59:59') >= new Date()));
   let nonce = '';
-  const ask = async code => { const r = await fetch(LIC_URL + (LIC_URL.indexOf('?') < 0 ? '?' : '&') + 'code=' + encodeURIComponent(code) + '&dev=' + encodeURIComponent(dev) + '&plat=' + (NATIVE ? 'android' : window.trikkerElectron ? 'windows' : 'web') + '&ver=' + (typeof APP_BUILD !== 'undefined' ? APP_BUILD : 0) + '&n=' + (nonce = Math.random().toString(36).slice(2, 14)), { redirect: 'follow' }); return r.json(); };
+  const ask = async code => { const r = await fetch(LIC_URL + (LIC_URL.indexOf('?') < 0 ? '?' : '&') + 'code=' + encodeURIComponent(code) + '&dev=' + encodeURIComponent(dev) + '&model=' + encodeURIComponent(devModel().slice(0, 60)) + '&plat=' + (NATIVE ? 'android' : window.trikkerElectron ? 'windows' : 'web') + '&ver=' + (typeof APP_BUILD !== 'undefined' ? APP_BUILD : 0) + '&n=' + (nonce = Math.random().toString(36).slice(2, 14)), { redirect: 'follow' }); return r.json(); };
   const ov = document.createElement('div'); ov.id = 'licov';
   ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#071f17,#0c3326 45%,#1f6b49);display:none;align-items:center;justify-content:center;font-family:system-ui,sans-serif;padding:20px';
   ov.innerHTML = '<div style="background:#fff;border-radius:20px;padding:28px 26px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center">' +
