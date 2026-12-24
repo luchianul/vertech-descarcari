@@ -2749,7 +2749,7 @@ function idLabel(c, it) {          // litera circuitului: în partea dinspre cam
    Textul și culoarea ies identic; caseta pentru atingere / mutare se notează ca înainte. */
 const LBLC = new Map(), LBLW = new Map(); let lblMC = null;
 function lblTW(font, L) { const k = font + '|' + L; let w = LBLW.get(k); if (w == null) { if (!lblMC) lblMC = document.createElement('canvas').getContext('2d'); lblMC.font = font; w = lblMC.measureText(L).width; if (LBLW.size > 5000) LBLW.clear(); LBLW.set(k, w); } return w; }
-let LBLA = null;                                         // o singură pânză (atlas) cu toate pastilele, nu câte una pentru fiecare (pe Android sute de pânze blocau tableta)
+let LBLA = null, LBLFRESH = false, LBLDIRTY = false;                                         // o singură pânză (atlas) cu toate pastilele, nu câte una pentru fiecare (pe Android sute de pânze blocau tableta)
 function lblAtlas(sc) {
   if (!LBLA) { const c2 = document.createElement('canvas'), tch = typeof camTouch === 'function' && camTouch(); c2.width = tch ? 1024 : 2048; c2.height = 1024; LBLA = { cv: c2, g: c2.getContext('2d'), sc: 0 }; }
   if (LBLA.sc !== sc) { LBLA.sc = sc; lblAReset(); } return LBLA;
@@ -2762,13 +2762,17 @@ function lblImg(L, col, font, sc) {
   if (A.y + ph > A.cv.height) lblAReset();
   const g = A.g; g.setTransform(sc, 0, 0, sc, A.x + (p + w / 2) * sc, A.y + (p + h / 2) * sc); g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, 5); else g.rect(-w / 2, -h / 2, w, h); g.fill();
   g.fillStyle = '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L, 0, 0);
-  e = { sx: A.x, sy: A.y, sw: pw, sh: ph, ax: p + w / 2, ay: p + h / 2 }; A.x += pw + 1; A.rh = Math.max(A.rh, ph); LBLC.set(k, e); return e;
+  e = { sx: A.x, sy: A.y, sw: pw, sh: ph, ax: p + w / 2, ay: p + h / 2, w, h }; A.x += pw + 1; A.rh = Math.max(A.rh, ph); LBLC.set(k, e); LBLFRESH = true; return e;
 }
 function lblFast(it, ux, uy, d, ks) {
   const fs = Math.round(13 * Math.max(ks, .75)), font = 'bold ' + fs + 'px Arial', L = (currentPage === 2 && typeof pointLabel === 'function') ? pointLabel(it) : it.id;
   const o = offOf(it, 'id'), ox = o ? o[0] : 0, oy = o ? o[1] : 0, x = it.x + ux * d, y = it.y + uy * d, tw = lblTW(font, L);
   lblAdd(x, y, tw + 4, 16);
-  const e = lblImg(L, circColor(it.id), font, R), dx = Math.round((x + ox) * R + CAM.tx - e.ax * R), dy = Math.round((y + oy) * R + CAM.ty - e.ay * R);
+  LBLFRESH = false; const e = lblImg(L, circColor(it.id), font, R), dx = Math.round((x + ox) * R + CAM.tx - e.ax * R), dy = Math.round((y + oy) * R + CAM.ty - e.ay * R);
+  if (LBLFRESH || LBLDIRTY) {   // 24.12: pastila tocmai pusă în atlas: o desenăm direct, altfel fiecare desen din atlasul abia schimbat îl copia întreg (prima afișare a unui plan mare dura secunde)
+    LBLDIRTY = true; const cx = (dx + e.ax * R) / R, cy = (dy + e.ay * R) / R; ct.setTransform(R, 0, 0, R, 0, 0); ct.fillStyle = circColor(it.id); ct.beginPath(); if (ct.roundRect) ct.roundRect(cx - e.w / 2, cy - e.h / 2, e.w, e.h, 5); else ct.rect(cx - e.w / 2, cy - e.h / 2, e.w, e.h); ct.fill();
+    ct.fillStyle = '#fff'; ct.font = font; ct.textAlign = 'center'; ct.textBaseline = 'middle'; ct.fillText(L, cx, cy); ct.setTransform(R, 0, 0, R, CAM.tx, CAM.ty);
+    if (!noRec) TB.push({ it, tag: 'id', x0: x + ox - tw / 2, x1: x + ox + tw / 2, y0: y + oy - fs / 2, y1: y + oy + fs / 2 }); return; }
   ct.setTransform(1, 0, 0, 1, 0, 0); ct.drawImage(LBLA.cv, e.sx, e.sy, e.sw, e.sh, dx, dy, e.sw, e.sh); ct.setTransform(R, 0, 0, R, CAM.tx, CAM.ty);      // pixel pe pixel: la fel de clar ca scris direct
   if (!noRec) TB.push({ it, tag: 'id', x0: x + ox - tw / 2, x1: x + ox + tw / 2, y0: y + oy - fs / 2, y1: y + oy + fs / 2 });
 }
@@ -2888,6 +2892,7 @@ function textAt(r) {                       // ultimul text desenat sub cursor
 }
 function rawPos(e) { const r = cvRect(); return { x:(e.clientX - r.left) * LW() / r.width, y:(e.clientY - r.top) * LH() / r.height }; }
 function redraw(ghost) {
+  if (typeof LBLDIRTY !== 'undefined') LBLDIRTY = false;   // 24.12: atlasul pastilelor e „curat” la începutul fiecărui cadru
   lblBoxes = [];
   if (currentPage === 1 && pages[1].length) {      // ce iese în sus/stânga foii nu se vede: coborâm tot desenul ca să încapă
     let my = Infinity, mx = Infinity; pages[1].forEach(i => { [i.y, i.y1, i.y2].forEach(v => { if (typeof v === 'number' && v < my) my = v; }); [i.x, i.x1, i.x2].forEach(v => { if (typeof v === 'number' && v < mx) mx = v; }); });
@@ -3813,7 +3818,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 264;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 265;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3873,7 +3878,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '858da41d72e6';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'a211b86cb898';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -6357,7 +6362,7 @@ function verDlg_close(d) { const o = d && (d.closest ? d.closest('#ov') : null) 
 /* continuă de unde ai rămas */
 function lastSave() { if (!current) return; try { localStorage.setItem('vt2_last', JSON.stringify({ n: current, p: currentPage, l: lvl, t: Date.now() })); } catch (_) {} }
 function lastGet() { try { const o = JSON.parse(localStorage.getItem('vt2_last')); return o && projList.includes(o.n) ? o : null; } catch (_) { return null; } }
-function lastResume() { const o = lastGet(); if (!o) return; openProject(o.n); setTimeout(() => { if (o.p && o.p !== currentPage) switchPage(o.p); if (o.l && o.l < plans.length && o.l !== lvl) setLevel(o.l); }, 150); }
+function lastResume() { const o = lastGet(); if (!o) return; openProject(o.n); setTimeout(() => { if ((o.p === 1 || o.p === 2) && o.p !== currentPage) switchPage(o.p); if (o.l && o.l < plans.length && o.l !== lvl) setLevel(o.l); }, 150); }
 function lastBanner() {
   const o = lastGet(), g = document.getElementById('hgrid'); let b = document.getElementById('lastban'); if (b) b.remove(); if (!o || !g) return;
   b = document.createElement('button'); b.id = 'lastban'; b.type = 'button'; b.style.cssText = 'display:block;width:100%;margin:0 0 14px;padding:14px 18px;border:0;border-radius:14px;background:#1e8449;color:#fff;font-size:16px;font-weight:bold;text-align:left;cursor:pointer';
