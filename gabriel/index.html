@@ -3818,7 +3818,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 269;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 270;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3878,7 +3878,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '5c7f0f55a8c9';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '69f8cdc50625';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11505,6 +11505,69 @@ function tbdRender() {
     if (k === 'work' || k === 'circ') { TBV = 'arh'; DZ_VIEW = ''; renderHome(); } });
 }
 const tbdHome0 = renderHome; renderHome = function () { const r = tbdHome0.apply(this, arguments); try { tbdRender(); } catch (e) { console.warn('tbdash', e); } return r; };
+/* ===== 25.12: dublu-tap (sau dublu-clic pe PC) pe o cameră din plan = zoom lin până când camera umple ecranul.
+   Încă un dublu-tap pe aceeași cameră sau în afara pereților = înapoi la tot planul.
+   Merge doar în „Navigare”, pe plan (casă și electric), și doar pe loc gol: pe simboluri / pereți nu face nimic. ===== */
+let rzFocus = null, rzAnim = 0, rzLast = null, rzDown = null; const rzPtrs = new Set();
+function rzGo(tz, wx, wy, ms, ax, ay) {             // tz = zoom-ul țintă; (wx, wy) din plan ajunge în punctul (ax, ay) al ecranului
+  const w = document.getElementById('canvas-wrap'); if (!w) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 0;
+  const W2 = w.clientWidth / 2, H2 = w.clientHeight / 2; if (ax == null) { ax = W2; ay = H2; }
+  const z0 = zoom, cx0 = (w.scrollLeft + W2 - cvOX()) / zoom, cy0 = (w.scrollTop + H2 - cvOY()) / zoom, t0 = performance.now();
+  const tx = wx + (W2 - ax) / tz, ty = wy + (H2 - ay) / tz;   // ce punct din plan stă în mijlocul ecranului la final
+  cancelAnimationFrame(rzAnim);
+  const step = now => {
+    const k = ms ? Math.min(1, (now - t0) / ms) : 1, e = 1 - Math.pow(1 - k, 3);
+    setZoom(Math.exp(Math.log(z0) + (Math.log(tz) - Math.log(z0)) * e));
+    const cx = cx0 + (tx - cx0) * e, cy = cy0 + (ty - cy0) * e;
+    w.scrollLeft = cx * zoom + cvOX() - W2; w.scrollTop = cy * zoom + cvOY() - H2;
+    if (typeof camSync === 'function') camSync();
+    if (k < 1) rzAnim = requestAnimationFrame(step); else { try { wrapGrid(); redraw(); } catch (_) {} }
+  };
+  rzAnim = requestAnimationFrame(step);
+}
+function rzAll() {                                  // tot planul: cutia tuturor pereților și simbolurilor (sau pagina întreagă dacă e gol)
+  rzFocus = null;
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  pages[2].forEach(i => { const xs = i.t === 'line' ? [i.x1, i.x2] : [i.x], ys = i.t === 'line' ? [i.y1, i.y2] : [i.y];
+    xs.forEach(x => { if (isFinite(x)) { a = Math.min(a, x); c = Math.max(c, x); } }); ys.forEach(y => { if (isFinite(y)) { b = Math.min(b, y); d = Math.max(d, y); } }); });
+  if (!isFinite(a)) { a = 0; b = 0; c = LW(); d = LH(); }
+  rzBox(a - 40, b - 40, c + 40, d + 40, 420);
+}
+function rzBox(x0, y0, x1, y1, ms) {               // lăsăm loc pentru barele care plutesc peste plan (sus, stânga, jos)
+  const w = document.getElementById('canvas-wrap'), ph = typeof isPhone === 'function' && isPhone();
+  const L = ph ? 16 : 96, R = ph ? 16 : 36, T = ph ? 84 : 108, B = ph ? 130 : 92;
+  const aw = Math.max(120, w.clientWidth - L - R), ah = Math.max(120, w.clientHeight - T - B);
+  const z = Math.max(.3, Math.min(3, aw / Math.max(40, x1 - x0), ah / Math.max(40, y1 - y0)));
+  rzGo(z, (x0 + x1) / 2, (y0 + y1) / 2, ms, L + aw / 2, T + ah / 2);
+}
+function rzDouble(e) {
+  const p = rawPos(e);
+  try { if (hit(p) >= 0 || hitSym(p)) return; } catch (_) {}         // pe un simbol / perete: nu facem zoom (acolo lucrezi pe el)
+  const r = roomBoxAt(p);
+  if (!r.ok) { rzAll(); return; }
+  const same = rzFocus && Math.abs(rzFocus.xl - r.xl) < 1 && Math.abs(rzFocus.xr - r.xr) < 1 && Math.abs(rzFocus.yt - r.yt) < 1 && Math.abs(rzFocus.yb - r.yb) < 1;
+  if (same) { rzAll(); return; }
+  rzFocus = r; rzBox(r.xl, r.yt, r.xr, r.yb, 420);
+}
+const rzOn = () => typeof md !== 'undefined' && md === 'nav' && currentPage === 2;
+window.addEventListener('pointerdown', e => {
+  rzPtrs.add(e.pointerId);
+  if (!rzOn() || e.target !== cv || rzPtrs.size > 1 || (e.pointerType === 'mouse' && e.button !== 0)) { rzDown = null; rzLast = null; return; }
+  rzDown = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, sl: (document.getElementById('canvas-wrap') || {}).scrollLeft, st: (document.getElementById('canvas-wrap') || {}).scrollTop };
+}, true);
+const rzUp = e => {
+  rzPtrs.delete(e.pointerId);
+  const d = rzDown; rzDown = null;
+  if (!d || d.id !== e.pointerId || !rzOn()) return;
+  const w = document.getElementById('canvas-wrap'), now = performance.now();
+  const tap = Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10 && now - d.t < 350 && w && Math.abs(w.scrollLeft - d.sl) < 4 && Math.abs(w.scrollTop - d.st) < 4;
+  if (!tap) { rzLast = null; return; }
+  if (rzLast && now - rzLast.t < 380 && Math.hypot(e.clientX - rzLast.x, e.clientY - rzLast.y) < 32) { rzLast = null; rzDouble(e); }
+  else rzLast = { t: now, x: e.clientX, y: e.clientY };
+};
+window.addEventListener('pointerup', rzUp, true);
+window.addEventListener('pointercancel', e => { rzPtrs.delete(e.pointerId); rzDown = null; rzLast = null; }, true);
 </script>
 <script type="text/plain" id="vtB">
 /* ---------- Licență: codul se activează o dată (online), apoi merge și fără internet până la reconfirmare ---------- */
