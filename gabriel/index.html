@@ -733,10 +733,10 @@ body.nd .dlg .dbtn { display: flex; gap: 10px; margin-top: 18px; }
 body.nd .dlg .dbtn button { flex: 1; height: 46px; border-radius: 12px; font: 600 15px inherit; font-family: inherit; border: 0; cursor: pointer; }
 body.nd .dlg .dbtn .dc { background: #f1f2f5; color: #14161b; } body.nd .dlg .dbtn .dok { background: #2563eb; color: #fff; }
 @media (min-width: 900px) {
-  body.nd #ov { justify-content: flex-end; align-items: stretch; padding: 16px; box-sizing: border-box; }
-  body.nd #ov .dlg { width: 400px; max-height: none; margin-top: 76px; align-self: flex-start; max-height: calc(100dvh - 108px); animation: ndin .18s ease-out; }
+  body.nd #ov { justify-content: center; align-items: center; padding: 76px 16px 76px; box-sizing: border-box; }   /* 27.12: ferestrele vin în mijloc, nu mai pe dreapta */
+  body.nd #ov .dlg { width: 420px; max-width: calc(100vw - 32px); margin: 0; align-self: center; max-height: calc(100dvh - 152px); overflow: auto; animation: ndin .16s ease-out; }
 }
-@keyframes ndin { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ndin { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 body.nd .ndseg { display: flex; gap: 4px; background: #f1f2f5; border-radius: 12px; padding: 4px; margin: 4px 0 10px; }
 body.nd .ndseg button { flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 9px; background: transparent; color: #5b616e; font: 600 14px inherit; font-family: inherit; cursor: pointer; }
 body.nd .ndseg button.on { background: #fff; color: #14161b; box-shadow: 0 1px 3px rgba(20,24,40,.18); }
@@ -3818,7 +3818,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 270;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 271;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3878,7 +3878,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '69f8cdc50625';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '878722b80a09';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
