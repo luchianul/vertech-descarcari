@@ -3818,7 +3818,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 272;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 273;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3878,7 +3878,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'b8d18fa4ebfa';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '82560db3db6b';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11544,11 +11544,26 @@ function rzBox(x0, y0, x1, y1, ms) {               // lăsăm loc pentru barele 
 function rzDouble(e) {
   const p = rawPos(e);
   try { if (hit(p) >= 0 || hitSym(p)) return; } catch (_) {}         // pe un simbol / perete: nu facem zoom (acolo lucrezi pe el)
-  const r = roomBoxAt(p);
+  const r = rzRoomAt(p);
   if (!r.ok) { rzAll(); return; }
   const same = rzFocus && Math.abs(rzFocus.xl - r.xl) < 1 && Math.abs(rzFocus.xr - r.xr) < 1 && Math.abs(rzFocus.yt - r.yt) < 1 && Math.abs(rzFocus.yb - r.yb) < 1;
   if (same) { rzAll(); return; }
   rzFocus = r; rzBox(r.xl, r.yt, r.xr, r.yb, 420);
+}
+function rzRoomAt(p) {                             // ca roomBoxAt, dar ușile și ferestrele închid golurile din pereți (altfel „raza” ieșea pe ușă)
+  const S = [];
+  pages[2].forEach(i => {
+    if (i.t === 'line' && i.k === 'wall') S.push([i.x1, i.y1, i.x2, i.y2]);
+    else if (i.t === 'sym' && (i.k === 'door' || i.k === 'window')) { const L = i.k === 'door' ? (i.dw || 40) : (i.len || 50), a = i.a || 0; S.push([i.x, i.y, i.x + Math.cos(a) * L, i.y + Math.sin(a) * L]); }
+  });
+  const near = (dy) => { let xl = -Infinity, xr = Infinity, yt = -Infinity, yb = Infinity; const q = { x: p.x, y: p.y + dy };
+    S.forEach(([x1, y1, x2, y2]) => { const dx = Math.abs(x1 - x2), dY = Math.abs(y1 - y2), L = Math.hypot(dx, dY);
+      if (dx <= Math.max(3, L * .04)) { if (q.y >= Math.min(y1, y2) - 3 && q.y <= Math.max(y1, y2) + 3) { const x = (x1 + x2) / 2; if (x <= q.x && x > xl) xl = x; if (x >= q.x && x < xr) xr = x; } }
+      else if (dY <= Math.max(3, L * .04)) { if (q.x >= Math.min(x1, x2) - 3 && q.x <= Math.max(x1, x2) + 3) { const y = (y1 + y2) / 2; if (y <= q.y && y > yt) yt = y; if (y >= q.y && y < yb) yb = y; } } });
+    return { xl, xr, yt, yb }; };
+  const r = near(0);
+  const okx = isFinite(r.xl) && isFinite(r.xr) && r.xr - r.xl < 3000, oky = isFinite(r.yt) && isFinite(r.yb) && r.yb - r.yt < 3000;
+  return Object.assign(r, { okx, oky, ok: okx && oky });
 }
 const rzOn = () => typeof md !== 'undefined' && md === 'nav' && currentPage === 2;
 window.addEventListener('pointerdown', e => {
