@@ -1367,8 +1367,8 @@ body.p2 #tbmore label:has(#obl), body.p2 #tbmore button[onclick="brandDlg()"] { 
 /* 05.12: pe plan ștergi din bara de sub element, nu mai e nevoie de unealta Șterge în stânga (Unifilarul o păstrează) */
 body.p2 .btn[data-k="erase"] { display: none !important; }
 /* foaia „Editează” a simbolului (19-zzsym) */
-#symsh { position: fixed; inset: 0; z-index: 60; background: rgba(10,20,35,.3); display: flex; align-items: flex-start; justify-content: flex-end; padding: 76px 16px 16px; font: 15px Inter, system-ui, sans-serif; color: #14304f; }
-#symsh .card { width: min(420px, 100%); max-height: calc(100vh - 100px); overflow: auto; background: #fff; border-radius: 20px; box-shadow: 0 20px 50px rgba(20,48,79,.28); padding: 14px; }
+#symsh { position: fixed; inset: 0; z-index: 60; background: rgba(10,20,35,.3); display: flex; align-items: center; justify-content: center; padding: 76px 16px 76px; font: 15px Inter, system-ui, sans-serif; color: #14304f; }
+#symsh .card { width: min(420px, 100%); max-height: calc(100vh - 152px); animation: ndin .16s ease-out; overflow: auto; background: #fff; border-radius: 20px; box-shadow: 0 20px 50px rgba(20,48,79,.28); padding: 14px; }
 #symsh button { font: inherit; color: inherit; cursor: pointer; border: 1px solid #dbe2ec; background: #fff; border-radius: 12px; min-height: 44px; }
 #symsh .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 #symsh .hd b { flex: 1; text-align: center; font-size: 17px; }
@@ -3818,7 +3818,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 271;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 272;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3878,7 +3878,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '878722b80a09';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'b8d18fa4ebfa';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
