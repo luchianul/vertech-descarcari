@@ -3818,7 +3818,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 274;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 275;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3878,7 +3878,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'b54b802b4ff9';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '652ced6aafed';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11679,6 +11679,137 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') crFlyClose()
     '#crfly button svg{width:34px;height:34px;stroke:#16202c;fill:none}' +
     '#crfly button.on{border-color:#3d8bfd;background:#eaf2ff;color:#1554b8}#crfly button.on svg{stroke:#1554b8}' +
     '@media (prefers-reduced-motion:reduce){#crfly{animation:none}}';
+  document.head.appendChild(st);
+})();
+/* ===== 29.12: bara închisă la culoare și în PLAN ELECTRIC și în UNIFILAR (aceleași butoane, aceleași funcții, iconițe noi).
+   Panoul cu simboluri din Plan electric: simbolurile desenate întregi (nu mai sunt tăiate), steluțele apar doar în modul „Favorite”,
+   Iluminat împărțit în grupe, căutare în Bibliotecă. Pe telefon nu se schimbă nimic. ===== */
+Object.assign(TT, {
+  'Lămpi': ['Luminaires', 'Lampen', 'Lamps', 'Lampy', 'Leuchten', 'Lámparas', 'Lampade'],
+  'Întrerupătoare și comenzi': ['Interrupteurs et commandes', 'Schakelaars en bediening', 'Switches and controls', 'Łączniki i sterowanie', 'Schalter und Bedienung', 'Interruptores y mandos', 'Interruttori e comandi'],
+  'Combinate': ['Combinés', 'Gecombineerd', 'Combined', 'Łączone', 'Kombiniert', 'Combinados', 'Combinati'],
+  'Caută simbol (ex. boiler, priză, dimmer)': ['Chercher un symbole (ex. boiler, prise, variateur)', 'Symbool zoeken (bv. boiler, stopcontact, dimmer)', 'Search symbol (e.g. boiler, socket, dimmer)', 'Szukaj symbolu (np. bojler, gniazdo, ściemniacz)', 'Symbol suchen (z. B. Boiler, Steckdose, Dimmer)', 'Buscar símbolo (p. ej. termo, enchufe, regulador)', 'Cerca simbolo (es. boiler, presa, dimmer)'],
+  'Atinge simbolurile ca să le pui sau să le scoți din Favorite.': ['Touchez les symboles pour les ajouter ou les retirer des favoris.', 'Tik op symbolen om ze aan Favorieten toe te voegen of eruit te halen.', 'Tap symbols to add them to or remove them from Favourites.', 'Dotknij symboli, aby dodać je do ulubionych lub usunąć.', 'Tippe Symbole an, um sie zu Favoriten hinzuzufügen oder zu entfernen.', 'Toca los símbolos para añadirlos o quitarlos de favoritos.', 'Tocca i simboli per aggiungerli o toglierli dai preferiti.']
+});
+const RL_I = {
+  light: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  sock: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/><path d="M12 3v3M12 18v3"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  oth: '<path d="M12 5v14M5 12h14"/>',
+  lib: '<path d="M4 4h5v16H4zM10 4h5v16h-5z"/><path d="m16 5 4-1 1.5 15.5-4 .5z"/>',
+  fav: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/>',
+  gen: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  rul: '<path d="M3 15h18v5H3z"/><path d="M6 15v2.5M9 15v1.5M12 15v2.5M15 15v1.5M18 15v2.5"/><circle cx="9" cy="8" r="5"/><circle cx="9" cy="8" r="1.4"/><path d="M14 8h7v7"/>',
+  vis: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+  hide: '<path d="M6 9l6 6 6-6"/>',
+  clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>'
+};
+const rlOn = () => !document.body.classList.contains('phone') && (currentPage === 1 || (currentPage === 2 && !(typeof PM !== 'undefined' && PM === 'casa')));
+const rlElOn = () => currentPage === 2 && !(typeof PM !== 'undefined' && PM === 'casa') && !document.body.classList.contains('phone');
+function rlKeyOf(b) {
+  const k = b.dataset.k, t = (b.title || '').trim();
+  if (k && RL_I[k]) return k; if (k === 'txt') return 'text'; if (k === 'cufar' || k === 'set') return null;
+  const by = { 'Generează': 'gen', 'Ruletă': 'rul', 'Ce se vede pe plan': 'vis', 'Ascunde': 'hide', 'Schema tabloului': 'clip' };
+  for (const n in by) if (t === n || t === T(n)) return by[n];
+  return null;
+}
+function rlBuild() {
+  const d = document.getElementById('dock'); if (!d) return;
+  document.body.classList.toggle('rlel', rlElOn());
+  if (!rlOn()) { d.classList.remove('rlx'); return; }
+  d.classList.add('casarail', 'rlx');
+  d.querySelectorAll('.dk').forEach(b => {
+    if (b.classList.contains('pgb')) return;
+    const k = rlKeyOf(b); b.classList.add('crb');
+    const svg = b.querySelector('svg'); if (k) b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + RL_I[k] + '</svg>';
+    else if (svg) { b.innerHTML = ''; b.appendChild(svg); }
+    if (!b.getAttribute('aria-label') && b.title) b.setAttribute('aria-label', b.title);
+  });
+}
+/* --- panoul de simboluri din Plan electric --- */
+function rlFit(cv, k) {                                // simbolul întreg, centrat în căsuță (înainte ieșea din chenar)
+  if (typeof S === 'undefined' || typeof S[k] !== 'function') return;
+  const C = document.createElement('canvas'); C.width = C.height = 480; const c = C.getContext('2d');
+  try { style(c, 2); c.lineWidth = 2; c.translate(240, 240); c.scale(3.2, 3.2); if (typeof FLIP !== 'undefined' && FLIP.includes(k)) c.scale(1, -1); S[k](c); } catch (_) { return; }
+  const D = c.getImageData(0, 0, 480, 480).data; let x0 = 480, y0 = 480, x1 = -1, y1 = -1;
+  for (let y = 0; y < 480; y += 2) for (let x = 0; x < 480; x += 2) if (D[(y * 480 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return; x0 -= 2; y0 -= 2; x1 += 2; y1 += 2;
+  const w = x1 - x0, h = y1 - y0, s = Math.max(w, h) * 1.14 + 8, o = cv.getContext('2d');
+  o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, cv.width, cv.height); o.imageSmoothingQuality = 'high';
+  o.drawImage(C, x0 - (s - w) / 2, y0 - (s - h) / 2, s, s, 0, 0, cv.width, cv.height);
+  cv.dataset.fit = '1';
+}
+function rlPanel() {
+  if (!rlElOn()) return; const m = document.getElementById('menu'); if (!m) return;
+  const key = typeof panelKey !== 'undefined' ? panelKey : null, pins = (typeof favGet === 'function' ? favGet().pin : []) || [];
+  m.querySelectorAll('.btn[data-k]').forEach(b => { const cv = b.querySelector('canvas'); if (cv && !cv.dataset.fit && b.offsetParent) rlFit(cv, b.dataset.k); b.classList.toggle('rlfv', pins.includes(b.dataset.k)); });
+  m.querySelectorAll('.rlh').forEach(x => x.remove());
+  if (key === 'light') {                               // grupe: lămpi / întrerupătoare / combinate
+    const L = [...m.querySelectorAll('.grid[data-sec^="ILUMINAT"] .btn[data-k]')].filter(b => b.offsetParent);
+    const nm = b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    const firstSw = L.find(b => /^(Întrerup|Bipolar|Vai|Cruce|Buton|Detector)/.test(nm(b)) || /^(Întrerup|Bipolar|Vai|Cruce|Buton|Detector)/.test(T(nm(b)))), firstCombo = L.find(b => nm(b).indexOf('+') >= 0);
+    const hdr = (b, t) => { if (!b) return; const h = document.createElement('div'); h.className = 'rlh'; h.textContent = T(t); b.parentNode.insertBefore(h, b); };
+    if (L[0]) hdr(L[0], 'Lămpi'); hdr(firstSw, 'Întrerupătoare și comenzi'); hdr(firstCombo, 'Combinate');
+  }
+  let sr = document.getElementById('rlsr');
+  if (key === 'lib') {
+    if (!sr) { sr = document.createElement('input'); sr.id = 'rlsr'; sr.type = 'search'; sr.setAttribute('aria-label', T('Caută simbol (ex. boiler, priză, dimmer)')); sr.placeholder = T('Caută simbol (ex. boiler, priză, dimmer)'); sr.oninput = rlFilter; }
+    if (sr.parentNode !== m) m.insertBefore(sr, m.firstChild); rlFilter();
+  } else if (sr) { sr.value = ''; sr.remove(); m.querySelectorAll('.btn.rlhid').forEach(b => b.classList.remove('rlhid')); m.querySelectorAll('.rlhid').forEach(b => b.classList.remove('rlhid')); }
+  let pb = document.getElementById('rlpinb'); const ph = document.getElementById('phead');
+  const canPin = ['light', 'sock', 'oth', 'lib'].includes(key);
+  if (ph && canPin) {
+    if (!pb) { pb = document.createElement('button'); pb.id = 'rlpinb'; pb.type = 'button'; pb.onclick = () => { document.body.classList.toggle('rlpin'); rlPinLbl(); }; }
+    if (pb.parentNode !== ph) ph.insertBefore(pb, ph.querySelector('button:not(#rlpinb)')); rlPinLbl();
+  } else { if (pb) pb.remove(); document.body.classList.remove('rlpin'); }
+  let hint = document.getElementById('rlhint');
+  if (document.body.classList.contains('rlpin') && canPin) { if (!hint) { hint = document.createElement('div'); hint.id = 'rlhint'; } hint.textContent = T('Atinge simbolurile ca să le pui sau să le scoți din Favorite.'); if (hint.parentNode !== m) m.insertBefore(hint, m.firstChild); }
+  else if (hint) hint.remove();
+}
+function rlPinLbl() { const pb = document.getElementById('rlpinb'); if (!pb) return; const on = document.body.classList.contains('rlpin');
+  pb.classList.toggle('on', on); pb.setAttribute('aria-pressed', on); pb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">' + RL_I.fav + '</svg><span>' + escH(T(on ? 'Gata' : 'Favorite')) + '</span>';
+  const m = document.getElementById('menu'); let hint = document.getElementById('rlhint');
+  if (on && m) { if (!hint) { hint = document.createElement('div'); hint.id = 'rlhint'; } hint.textContent = T('Atinge simbolurile ca să le pui sau să le scoți din Favorite.'); if (hint.parentNode !== m) m.insertBefore(hint, m.firstChild); } else if (hint) hint.remove(); }
+function rlFilter() {
+  const m = document.getElementById('menu'), sr = document.getElementById('rlsr'); if (!m || !sr) return; const q = sr.value.trim().toLowerCase();
+  m.querySelectorAll('.grid').forEach(g => { if (g.style.display === 'none') return; let n = 0;
+    g.querySelectorAll('.btn[data-k]').forEach(b => { const hit = !q || b.textContent.toLowerCase().includes(q); b.classList.toggle('rlhid', !hit); if (hit) n++; });
+    g.classList.toggle('rlhid', !!q && !n); const h = g.previousElementSibling; if (h && h.classList.contains('section-header')) h.classList.toggle('rlhid', !!q && !n); });
+  m.querySelectorAll('.btn[data-k]').forEach(b => { const cv = b.querySelector('canvas'); if (cv && !cv.dataset.fit && b.offsetParent) rlFit(cv, b.dataset.k); });
+}
+// în modul Favorite, atingerea simbolului îl fixează / scoate (nu îl pune pe plan)
+document.addEventListener('click', e => {
+  if (!document.body.classList.contains('rlpin') || !rlElOn()) return; const b = e.target.closest && e.target.closest('#menu .btn[data-k]'); if (!b || e.target.closest('.pin')) return;
+  e.stopPropagation(); e.preventDefault(); if (typeof favTogglePin === 'function') favTogglePin(b.dataset.k);
+}, true);
+const rlDock0 = buildDock;
+buildDock = function () { const r = rlDock0.apply(this, arguments); try { rlBuild(); } catch (e) { console.warn(e); } return r; };
+const rlOpen0 = openPanel;
+openPanel = function () { const r = rlOpen0.apply(this, arguments); try { rlPanel(); } catch (e) { console.warn(e); } return r; };
+const rlClose0 = closePanel;
+closePanel = function () { document.body.classList.remove('rlpin'); return rlClose0.apply(this, arguments); };
+const rlMenu0 = buildMenu;
+buildMenu = function () { const r = rlMenu0.apply(this, arguments); try { if (typeof panelKey !== 'undefined' && panelKey) rlPanel(); } catch (_) {} return r; };
+const rlFav0 = favTogglePin;
+favTogglePin = function () { const keep = document.body.classList.contains('rlpin'), q = (document.getElementById('rlsr') || {}).value;
+  const r = rlFav0.apply(this, arguments);
+  try { if (keep) document.body.classList.add('rlpin'); if (typeof panelKey !== 'undefined' && panelKey && panelKey !== 'fav' && typeof openPanel === 'function') { const k = panelKey; rlOpen0(k); rlPanel(); const s = document.getElementById('rlsr'); if (s && q) { s.value = q; rlFilter(); } } } catch (_) {}
+  return r; };
+(function () {
+  const st = document.createElement('style');
+  st.textContent =
+    'html body #dock.rlx .dk.gen{background:transparent!important;color:#e9edf2!important}html body #dock.rlx .dk.gen.on{background:#e9edf2!important;color:#1d2229!important}' +
+    'html body #dock.rlx .dk svg{stroke:currentColor!important}html body #dock.rlx .dk svg *{stroke:currentColor}' +
+    'body.rlel #menu .btn .pin{display:none!important}body.rlel.rlpin #menu .btn .pin{display:flex!important}' +
+    'body.rlel #menu .btn{position:relative}body.rlel #menu .btn.rlfv::after{content:"";position:absolute;top:6px;left:7px;width:7px;height:7px;border-radius:50%;background:#f2c200}body.rlel.rlpin #menu .btn.rlfv::after{display:none}' +
+    'body.rlel.rlpin #menu .btn[data-k]{outline:1px dashed #e5b400;outline-offset:-3px}' +
+    'body.rlel #menu .rlh{grid-column:1/-1;font-size:12px;font-weight:700;color:#5d6876;margin:10px 2px 2px;text-align:left}' +
+    'body.rlel #menu .rlhid{display:none!important}' +
+    '#rlsr{display:block;width:calc(100% - 16px);margin:10px 8px 4px;height:42px;border-radius:12px;border:1px solid #dbe2ec;background:#f6f8fa;font:16px Inter,system-ui,sans-serif;padding:0 12px;box-sizing:border-box;color:#16202c}' +
+    '#rlhint{margin:10px 8px 2px;padding:8px 10px;border-radius:10px;background:#fff6d6;color:#6b4f00;font-size:13px;line-height:1.35}' +
+    'html body #phead #rlpinb{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-width:0!important;height:34px!important;min-height:34px;margin:0 8px 0 auto;padding:0 10px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.35)!important;background:transparent!important;color:inherit!important;font:600 13px/1 Inter,system-ui,sans-serif!important;cursor:pointer}html body #phead #rlpinb.on{background:#fff6d6!important;color:#6b4f00!important;border-color:#e5b400!important}' +
+    '#rlpinb svg{width:16px;height:16px}#rlpinb.on{background:#fff6d6;color:#6b4f00;border-color:#e5b400}';
   document.head.appendChild(st);
 })();
 </script>
