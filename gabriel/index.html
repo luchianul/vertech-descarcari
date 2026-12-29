@@ -3216,8 +3216,12 @@ function circDlg(uid) {
   const mark = id => o.querySelectorAll('.chips:not(.gch) .chip').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   o.querySelectorAll('.chips:not(.gch) .chip').forEach(b => b.onclick = () => { did.value = b.dataset.id; mark(b.dataset.id); fill(b.dataset.id); });
   did.addEventListener('input', () => { const id = did.value.trim(); mark(id); if (circCfg[id]) fill(id); });
-  const comp2 = () => { const t = q('.ct').value; if (t) q('.dcab').value = t + ' ' + q('.cc').value + q('.cs').value + (q('.cr').value ? ' ' + q('.cr').value : ''); };
+  const CRX = /\s+(B2ca|Cca|Dca|Eca)(\b\S*)?$/i;
+  const comp2 = e => { const t = q('.ct').value; if (t) { q('.dcab').value = t + ' ' + q('.cc').value + q('.cs').value + (q('.cr').value ? ' ' + q('.cr').value : ''); return; }
+    if (e && e.target === q('.cr')) { const base = q('.dcab').value.trim().replace(CRX, ''); q('.dcab').value = base + (q('.cr').value ? ' ' + q('.cr').value : ''); } };   // 29.12: clasa merge și pe cablul scris de mână / venit din circuit
   ['.ct','.cc','.cs','.cr'].forEach(s => q(s).onchange = comp2);
+  const crSync = () => { const m = q('.dcab').value.trim().match(CRX), v = m ? CAB_CPR.map(c => c[0]).find(c => c && c.toLowerCase() === m[1].toLowerCase()) || '' : ''; q('.cr').value = v; };
+  crSync(); q('.dcab').addEventListener('input', crSync); o.addEventListener('click', e => { if (e.target.closest('.chip')) setTimeout(crSync, 0); });
   setTimeout(() => { try { document.activeElement.blur(); } catch (_) {} }, 20);   // pe tabletă nu deschide tastatura singur
 }
 function quickLink() { setMode('link'); }
@@ -3818,7 +3822,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 275;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 276;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3878,7 +3882,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '652ced6aafed';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'd0b2067d148a';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
