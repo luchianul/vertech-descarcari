@@ -2209,6 +2209,21 @@ html body #opbar button:hover { background: #f1f5fa; }
 html body #opbar svg { width: 20px; height: 20px; }
 html body #opbar .opsep { width: 1px; height: 24px; background: #dbe2ec; margin: 0 3px; }
 @media (pointer: coarse) { html body #opbar button { width: 44px; min-width: 44px; height: 44px; } }
+/* 30.12: Adaugă lângă – previzualizare */
+#symsh .bspv { margin: 12px 0 4px; border: 1px solid #cfe7d8; background: #f3fbf6; border-radius: 16px; padding: 10px 12px; }
+#symsh .bspv h5 { margin: 0 0 6px; font-size: 13px; color: #1e7a48; }
+#symsh .bsrow { min-height: 96px; border-radius: 12px; background-color: #fff; background-image: linear-gradient(#eef1f4 1px, transparent 1px), linear-gradient(90deg, #eef1f4 1px, transparent 1px); background-size: 18px 18px; display: flex; align-items: center; justify-content: center; gap: 0; padding: 12px 8px; flex-wrap: wrap; }
+#symsh .bsrow.col { flex-direction: column; }
+#symsh .bsit { position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+#symsh .bsit.base { background: rgba(30,158,90,.1); box-shadow: 0 0 0 2px #27ae60; }
+#symsh .bsit .rm { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #c0392b; color: #fff; font: 800 15px/1 Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+#symsh .bsrow .em { color: #5d6876; font-size: 13.5px; }
+#symsh .bsside { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: #5d6876; }
+#symsh .bsside button { min-height: 36px; border-radius: 10px; border: 1px solid #dbe2ec; background: #fff; padding: 0 10px; font: 600 13px Inter, system-ui, sans-serif; color: #16202c; }
+#symsh .bsside button.on { background: #16202c; color: #fff; border-color: #16202c; }
+#symsh .bsft { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 12px; }
+#symsh .bsft button { min-height: 46px; border-radius: 12px; border: 0; font: 700 15px Inter, system-ui, sans-serif; }
+#symsh .bsft .bsc { background: #eef1f5; color: #16202c; } #symsh .bsft .bsok { background: #1e9e5a; color: #fff; }
 </style>
 </head>
 <body>
@@ -3855,7 +3870,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 282;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 283;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3915,7 +3930,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '93d670a877ba';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '8de3205e5655';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -9805,15 +9820,73 @@ function symSheet(it) {
   });
   const mo = q('[data-x="more"]'); if (mo) mo.onclick = () => { symSheetClose(true); save(); circDlg(it.uid); };
 }
+/* 30.12: „Adaugă lângă” cu previzualizare: vezi jos cum va arăta, scoți cu × ce nu-ți place, alegi partea (dreapta / stânga / dedesubt),
+   apoi simbolurile se pun LIPITE de simbol (după mărimea lor reală), pe același circuit, și se mută împreună. Deschis din nou → vezi ce are deja lângă el. */
+Object.assign(TT, {
+  'Ce are lângă el acum ({0}) – poți scoate sau adăuga': ['Ce qu’il a à côté ({0}) – retirer ou ajouter', 'Wat ernaast staat ({0}) – verwijderen of toevoegen', 'What is next to it ({0}) – remove or add', 'Co jest obok ({0}) – usuń lub dodaj', 'Was daneben ist ({0}) – entfernen oder hinzufügen', 'Lo que tiene al lado ({0}) – quitar o añadir', 'Cosa c’è accanto ({0}) – togli o aggiungi'],
+  'Cum va arăta pe plan': ['Aperçu sur le plan', 'Zo komt het op het plan', 'How it will look on the plan', 'Jak to będzie wyglądać na planie', 'So sieht es auf dem Plan aus', 'Cómo quedará en el plano', 'Come apparirà sulla pianta'],
+  'Pune-le:': ['Placer :', 'Plaatsen:', 'Place them:', 'Umieść:', 'Platzieren:', 'Colocar:', 'Posiziona:'],
+  'în dreapta': ['à droite', 'rechts', 'right', 'z prawej', 'rechts', 'a la derecha', 'a destra'],
+  'în stânga': ['à gauche', 'links', 'left', 'z lewej', 'links', 'a la izquierda', 'a sinistra'],
+  'dedesubt': ['en dessous', 'eronder', 'below', 'poniżej', 'darunter', 'debajo', 'sotto'],
+  'Atinge × ca să scoți un simbol care nu-ți place. Toate merg pe același circuit și se mută împreună.': ['Touchez × pour retirer un symbole. Tous sont sur le même circuit et se déplacent ensemble.', 'Tik op × om een symbool te verwijderen. Alles zit op hetzelfde circuit en beweegt samen.', 'Tap × to remove a symbol. All are on the same circuit and move together.', 'Dotknij ×, aby usunąć symbol. Wszystkie są w tym samym obwodzie i przesuwają się razem.', 'Tippe auf ×, um ein Symbol zu entfernen. Alle sind im selben Stromkreis und bewegen sich zusammen.', 'Toca × para quitar un símbolo. Todos van en el mismo circuito y se mueven juntos.', 'Tocca × per togliere un simbolo. Sono tutti sullo stesso circuito e si spostano insieme.'],
+  'Alege de sus ce pui lângă simbol – apare aici.': ['Choisissez ci-dessus quoi ajouter – il apparaît ici.', 'Kies hierboven wat je ernaast zet – het verschijnt hier.', 'Choose above what to add – it appears here.', 'Wybierz powyżej, co dodać – pojawi się tutaj.', 'Wähle oben, was du hinzufügst – es erscheint hier.', 'Elige arriba qué añadir – aparece aquí.', 'Scegli sopra cosa aggiungere – appare qui.'],
+  'Alege întâi cel puțin un simbol de sus.': ['Choisissez d’abord au moins un symbole.', 'Kies eerst minstens één symbool.', 'First choose at least one symbol.', 'Najpierw wybierz co najmniej jeden symbol.', 'Wähle zuerst mindestens ein Symbol.', 'Elige primero al menos un símbolo.', 'Scegli prima almeno un simbolo.'],
+  'Pune pe plan': ['Placer sur le plan', 'Op het plan zetten', 'Place on plan', 'Umieść na planie', 'Auf den Plan setzen', 'Poner en el plano', 'Metti sulla pianta'],
+  'Pune pe plan ({0})': ['Placer sur le plan ({0})', 'Op het plan zetten ({0})', 'Place on plan ({0})', 'Umieść na planie ({0})', 'Auf den Plan setzen ({0})', 'Poner en el plano ({0})', 'Metti sulla pianta ({0})'],
+  'Scoate': ['Retirer', 'Verwijderen', 'Remove', 'Usuń', 'Entfernen', 'Quitar', 'Togli']
+});
+function symExt(k, a, sc) {                         // marginile desenului simbolului față de punctul lui, în unități de plan
+  const C = document.createElement('canvas'); C.width = C.height = 320; const c = C.getContext('2d'), M = 4;
+  try { style(c, 2); c.lineWidth = 2; c.translate(160, 160); c.scale(M, M); c.rotate(a || 0); if (typeof FLIP !== 'undefined' && FLIP.includes(k)) c.scale(1, -1); S[k](c); } catch (_) { return { l: -12, r: 12, t: -12, b: 12 }; }
+  const D = c.getImageData(0, 0, 320, 320).data; let x0 = 320, y0 = 320, x1 = -1, y1 = -1;
+  for (let y = 0; y < 320; y += 2) for (let x = 0; x < 320; x += 2) if (D[(y * 320 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return { l: -12, r: 12, t: -12, b: 12 };
+  const f = v => (v - 160) / M * (sc || 1); return { l: f(x0), r: f(x1), t: f(y0), b: f(y1) };
+}
+function bsLayout(base, L, side) {                  // așază simbolurile unul după altul, lipite (5 unități ≈ 12 cm între ele)
+  const G = 5, a = base.a || 0, e0 = symExt(base.k, a, symK(base));
+  let cur = side === 'l' ? base.x + e0.l : side === 'b' ? base.y + e0.b : base.x + e0.r;
+  L.forEach(n => { const e = symExt(n.k, a, symK(n));
+    if (side === 'r') { n.x = Math.round(cur + G - e.l); n.y = base.y; cur = n.x + e.r; }
+    else if (side === 'l') { n.x = Math.round(cur - G - e.r); n.y = base.y; cur = n.x + e.l; }
+    else { n.y = Math.round(cur + G - e.t); n.x = base.x; cur = n.y + e.b; } });
+}
 function symBeside(it) {
-  const L = COMPANIONS.filter(([k]) => S[k]);
-  const o = symSheetShell(it, T('Adaugă lângă'), '<div class="gridk solo">' + L.map(([k, n]) => '<button type="button" data-k="' + escA(k) + '">' + symIco(k, 34) + '<span>' + escH(T(n)) + '</span></button>').join('') + '</div><small class="hint">' + escH(T('Se pune lângă simbol, pe același circuit, și se mută împreună cu el.')) + '</small>', 'Gata');
-  o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-    const gid = it.gid || (it.gid = 'g' + newUid()), mates = pages[2].filter(x => x.gid === gid), a = it.a || 0, ux = Math.cos(a), uy = Math.sin(a);
-    const far = Math.max(0, ...mates.map(m => (m.x - it.x) * ux + (m.y - it.y) * uy)), d = far + 34;
-    const n = { t: 'sym', k: b.dataset.k, x: Math.round(it.x + ux * d), y: Math.round(it.y + uy * d), a, id: it.id || '', uid: newUid(), gid };
-    pages[2].push(n); selS = n; symSheetClose();
-  });
+  const L0 = COMPANIONS.filter(([k]) => S[k]), gid0 = it.gid, mates = gid0 ? pages[2].filter(x => x.gid === gid0 && x !== it) : [];
+  let side = it.bs || 'r', pk = mates.map(m => ({ k: m.k, ref: m }));
+  const had = pk.length, nm = k => { const c = COMPANIONS.find(x => x[0] === k); return c ? T(c[1]) : k; };
+  const o = symSheetShell(it, T('Adaugă lângă'), '<div class="gridk solo">' + L0.map(([k, n]) => '<button type="button" data-k="' + escA(k) + '">' + symIco(k, 34) + '<span>' + escH(T(n)) + '</span></button>').join('') + '</div>' +
+    '<div class="bspv"><h5>' + escH(had ? T('Ce are lângă el acum ({0}) – poți scoate sau adăuga', had) : T('Cum va arăta pe plan')) + '</h5><div class="bsrow"></div>' +
+    '<div class="bsside"><span>' + escH(T('Pune-le:')) + '</span><button type="button" data-s="r">' + escH(T('în dreapta')) + '</button><button type="button" data-s="l">' + escH(T('în stânga')) + '</button><button type="button" data-s="b">' + escH(T('dedesubt')) + '</button></div></div>' +
+    '<small class="hint">' + escH(T('Atinge × ca să scoți un simbol care nu-ți place. Toate merg pe același circuit și se mută împreună.')) + '</small>' +
+    '<div class="bsft"><button type="button" class="bsc">' + escH(T('Anulează')) + '</button><button type="button" class="bsok"></button></div>', 'Gata');
+  const hdOk = o.querySelector('[data-x="ok"]'); if (hdOk) hdOk.style.display = 'none';
+  const row = o.querySelector('.bsrow'), okB = o.querySelector('.bsok');
+  const paint = () => {
+    const seq = [{ k: it.k, base: 1 }].concat(pk.map((p, i) => ({ k: p.k, i }))), S2 = side === 'l' ? seq.slice().reverse() : seq;
+    row.classList.toggle('col', side === 'b');
+    row.innerHTML = pk.length ? S2.map(q => '<div class="bsit' + (q.base ? ' base' : '') + '">' + symIco(q.k, 40) + (q.base ? '' : '<button type="button" class="rm" data-i="' + q.i + '" aria-label="' + escA(T('Scoate') + ' ' + nm(q.k)) + '">×</button>') + '</div>').join('') : '<div class="em">' + escH(T('Alege de sus ce pui lângă simbol – apare aici.')) + '</div>';
+    symIcoPaint(row);
+    o.querySelectorAll('.bsside [data-s]').forEach(b => { b.classList.toggle('on', b.dataset.s === side); b.setAttribute('aria-pressed', b.dataset.s === side); });
+    const ch = pk.length !== had || pk.some((p, i) => p.ref !== mates[i]) || side !== (it.bs || 'r');
+    okB.textContent = had ? T(ch ? 'Salvează' : 'Gata') : (pk.length ? T('Pune pe plan ({0})', pk.length) : T('Pune pe plan'));
+  };
+  o.querySelector('.gridk').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; pk.push({ k: b.dataset.k }); paint(); };
+  row.onclick = e => { const r = e.target.closest('.rm'); if (!r) return; pk.splice(+r.dataset.i, 1); paint(); };
+  o.querySelector('.bsside').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; side = b.dataset.s; paint(); };
+  o.querySelector('.bsc').onclick = () => symSheetClose();
+  okB.onclick = () => {
+    if (!pk.length && !had) { const em = row.querySelector('.em'); if (em) em.textContent = T('Alege întâi cel puțin un simbol de sus.'); return; }
+    try { verSnap(current, snap(), true); } catch (_) {}
+    const gid = it.gid || (it.gid = 'g' + newUid()), keep = new Set(pk.map(p => p.ref).filter(Boolean));
+    mates.forEach(m => { if (!keep.has(m)) { const i = pages[2].indexOf(m); if (i >= 0) pages[2].splice(i, 1); } });
+    const L = pk.map(p => p.ref || (() => { const n = { t: 'sym', k: p.k, x: it.x, y: it.y, a: it.a || 0, id: it.id || '', uid: newUid(), gid }; if (it.sc) n.sc = it.sc; pages[2].push(n); return n; })());
+    bsLayout(it, L, side); if (side === 'r') delete it.bs; else it.bs = side;
+    if (!L.length) { delete it.gid; delete it.bs; }
+    plans[lvl].items = pages[2]; selS = it; symSheetClose(); try { save(); } catch (_) {} redraw();
+  };
+  paint();
 }
 const syMode0 = setMode; setMode = function () { symSheetClose(true); return syMode0.apply(this, arguments); };
 const syPage0 = switchPage; switchPage = function () { symSheetClose(true); return syPage0.apply(this, arguments); };
