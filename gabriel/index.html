@@ -1118,7 +1118,7 @@ html body .ndusr .ulic .ulchg:hover { color: #fff; }
 .dz.done .dzn small { color: #22593a; }
 .dzadd { width: 220px; height: 150px; box-sizing: border-box; border: 2px dashed #b9c6da; border-radius: 14px; background: rgba(255,255,255,.55); color: #3b4d68; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
 .dzadd:hover { background: #fff; }
-.dzhd .dzback, .dzhd .dzren, .dzhd .dzdel { padding: 9px 14px; border: 1px solid #dbe2ec; border-radius: 10px; background: #fff; color: #14304f; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
+.dzhd .dzback, .dzhd .dzren, .dzhd .dzdel, .dzhd .dzsub { padding: 9px 14px; border: 1px solid #dbe2ec; border-radius: 10px; background: #fff; color: #14304f; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
 .dzhd .dzren { margin-left: auto; }
 .dzhd .dzdel { color: #b42318; }
 .pj .dztag { margin: 2px 0 0; font-size: 12px; color: #2c4a78; }
@@ -2176,6 +2176,16 @@ html.glass body.tb #tbprof .tbl { background: linear-gradient(180deg,rgba(255,25
 html.forest body.tb #ndaside .ndusr { background: rgba(255,255,255,.07) !important; border: 1px solid rgba(187,247,208,.16) !important; }
 html.glassd body.tb #ndaside .ndusr { background: linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05)) !important; border: 1px solid rgba(255,255,255,.16) !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 html.glass body.tb #ndaside .ndusr .uth button:not(.on) { color: #1c1c1e !important; }
+/* 30.12: subdosare pe pagina unui dosar (PC) */
+#pcd .pcdsubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 6px 0 18px; }
+#pcd .pcdsub { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; border: 1px solid #e3e7ee; border-radius: 16px; padding: 14px; min-height: 70px; cursor: pointer; font: inherit; color: inherit; }
+#pcd .pcdsub:hover { border-color: #bfd0ea; }
+#pcd .pcdsub .pcdfi { width: 42px; height: 42px; border-radius: 12px; background: #eef3fb; display: flex; align-items: center; justify-content: center; flex: none; }
+#pcd .pcdsub b { display: block; font-size: 15px; } #pcd .pcdsub small { color: #5b6472; font-size: 13px; }
+#pcd .pcdcrumb a.pcdcf { color: #5a6780; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+html.glass #pcd .pcdsub { background: rgba(255,255,255,.6); border-color: rgba(255,255,255,.7); }
+html.glassd #pcd .pcdsub { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #e9edf2; }
+html.glassd #pcd .pcdsub small { color: #aab4c0; } html.glassd #pcd .pcdsub .pcdfi { background: rgba(255,255,255,.1); }
 </style>
 </head>
 <body>
@@ -3822,7 +3832,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 277;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 278;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3882,7 +3892,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '5870945bc60d';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '4a6e0a4a2ef2';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -8243,23 +8253,36 @@ Object.assign(TT, {
   'gol': ['vide', 'leeg', 'empty', 'pusty', 'leer', 'vacía', 'vuota'],
   'Dosarul e gol. Mută aici proiecte din ⋯ → Mută în dosar.': ['Le dossier est vide. Déplacez-y des projets via ⋯ → Déplacer dans un dossier.', 'De map is leeg. Verplaats projecten via ⋯ → Naar map verplaatsen.', 'The folder is empty. Move projects here with ⋯ → Move to folder.', 'Folder jest pusty. Przenieś projekty przez ⋯ → Przenieś do folderu.', 'Der Ordner ist leer. Verschiebe Projekte über ⋯ → In Ordner verschieben.', 'La carpeta está vacía. Mueve proyectos con ⋯ → Mover a carpeta.', 'La cartella è vuota. Sposta qui i progetti con ⋯ → Sposta nella cartella.'],
   'Proiectul nu e încă pe acest dispozitiv. Deschide-l o dată (cu internet), apoi îl poți muta.': ['Le projet n’est pas encore sur cet appareil. Ouvrez-le une fois (avec internet), puis déplacez-le.', 'Het project staat nog niet op dit toestel. Open het één keer (met internet) en verplaats het daarna.', 'The project is not on this device yet. Open it once (online), then move it.', 'Projektu nie ma jeszcze na tym urządzeniu. Otwórz go raz (z internetem), potem go przenieś.', 'Das Projekt ist noch nicht auf diesem Gerät. Einmal öffnen (mit Internet), dann verschieben.', 'El proyecto aún no está en este dispositivo. Ábrelo una vez (con internet) y luego muévelo.', 'Il progetto non è ancora su questo dispositivo. Aprilo una volta (con internet), poi spostalo.'],
+  'Dosar nou aici': ['Nouveau dossier ici', 'Nieuwe map hier', 'New folder here', 'Nowy folder tutaj', 'Neuer Ordner hier', 'Nueva carpeta aquí', 'Nuova cartella qui'],
+  'Mută aici': ['Déplacer ici', 'Hierheen verplaatsen', 'Move here', 'Przenieś tutaj', 'Hierher verschieben', 'Mover aquí', 'Sposta qui'],
+  'Ești în:': ['Vous êtes dans :', 'Je bent in:', 'You are in:', 'Jesteś w:', 'Du bist in:', 'Estás en:', 'Sei in:'],
+  'În:': ['Dans :', 'In:', 'In:', 'W:', 'In:', 'En:', 'In:'],
+  'Acasă': ['Accueil', 'Start', 'Home', 'Start', 'Start', 'Inicio', 'Home'],
+  'Ștergi dosarul „{0}”? Proiectele și dosarele din el NU se șterg: se mută în „{1}”.': ['Supprimer le dossier « {0} » ? Les projets et dossiers qu’il contient ne sont PAS supprimés : ils vont dans « {1} ».', 'Map „{0}” verwijderen? De projecten en mappen erin worden NIET verwijderd: ze gaan naar „{1}”.', 'Delete folder “{0}”? Projects and folders inside are NOT deleted: they move to “{1}”.', 'Usunąć folder „{0}”? Projekty i foldery w nim NIE zostaną usunięte: trafią do „{1}”.', 'Ordner „{0}“ löschen? Projekte und Ordner darin werden NICHT gelöscht: sie kommen nach „{1}“.', '¿Eliminar la carpeta «{0}»? Los proyectos y carpetas de dentro NO se eliminan: pasan a «{1}».', 'Eliminare la cartella «{0}»? Progetti e cartelle al suo interno NON vengono eliminati: vanno in «{1}».'],
   'Există deja un dosar cu acest nume.': ['Un dossier porte déjà ce nom.', 'Er bestaat al een map met deze naam.', 'A folder with this name already exists.', 'Folder o tej nazwie już istnieje.', 'Ein Ordner mit diesem Namen existiert bereits.', 'Ya existe una carpeta con este nombre.', 'Esiste già una cartella con questo nome.'],
 });
 const DZ_DONE = '__done';
 let DZ_VIEW = '';                                     // dosarul deschis acum pe pagina de start ('' = pagina principală)
-const dzLabel = f => f === DZ_DONE ? T('Terminate') : f;
+/* 30.12: dosare în dosare – calea stă în proiect ca text „2026/Avenue X” (se sincronizează la fel ca înainte) */
+const dzLast = f => String(f).split('/').pop();
+const dzPar = f => { const i = String(f).lastIndexOf('/'); return i < 0 ? '' : f.slice(0, i); };
+const dzIn = (f, p) => !!f && (f === p || f.startsWith(p + '/'));                // f e p sau e în p (oricât de adânc)
+const dzLabel = f => f === DZ_DONE ? T('Terminate') : dzLast(f);
+const dzPath = f => f === DZ_DONE ? T('Terminate') : String(f).split('/').join(' › ');
+const dzCmp = (a, b) => a === DZ_DONE ? -1 : b === DZ_DONE ? 1 : String(a).localeCompare(String(b), undefined, { numeric: true });
+function dzKids(p) { return dzList().filter(f => f !== DZ_DONE && dzPar(f) === (p || '') && f !== p).sort(dzCmp); }
 const DZI = { fo:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>', ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', out:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', back:'<path d="M15 18 9 12l6-6"/>', del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>' };
 const dzI = (k, col, sz) => '<svg class="dzi" width="' + (sz || 20) + '" height="' + (sz || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + (col || 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DZI[k] + '</svg>';
 const DZ_C = { fo:'#2563eb', pen:'#e8590c', ok:'#2f9e5b' };
-const dzName = f => (f === DZ_DONE ? dzI('ok', DZ_C.ok, 17) : dzI('fo', DZ_C.fo, 17)) + escH(dzLabel(f));
+const dzName = f => (f === DZ_DONE ? dzI('ok', DZ_C.ok, 17) : dzI('fo', DZ_C.fo, 17)) + escH(dzPath(f));
 function dzOf(n) {                                    // dosarul unui proiect (din datele salvate)
   if (n === current && typeof TEAM !== 'undefined' && !TEAM && PD) return PD.dosar || '';
   try { const d = JSON.parse(lsGet(lsKey(n)) || 'null'); return d && d.pd && d.pd.dosar || ''; } catch (_) { return ''; }
 }
 function dzList() {                                   // toate dosarele: Terminate + cele create + cele care apar în proiecte
   let L = []; try { L = JSON.parse(lsGet('dosare') || '[]'); } catch (_) {}
-  const all = [DZ_DONE]; L.concat(projList.map(dzOf)).forEach(f => { if (f && !all.includes(f)) all.push(f); });
+  const all = [DZ_DONE]; L.concat(projList.map(dzOf)).forEach(f => { if (!f) return; const s = String(f).split('/'); s.forEach((_, i) => { const p = s.slice(0, i + 1).join('/'); if (p && !all.includes(p)) all.push(p); }); });   // și părinții
   return all;
 }
 function dzSaveList(L) { lsSet('dosare', JSON.stringify(L.filter(f => f && f !== DZ_DONE))); }
@@ -8279,32 +8302,43 @@ function dzFly(n, f) {                                // mică animație: cardul
   box.style.transition = 'transform .35s ease-in, opacity .35s ease-in'; box.style.transform = 'translateY(-60px) scale(.5)'; box.style.opacity = '0';
   setTimeout(go, 330);
 }
-function dzAsk(title, val, cb) {
-  const o = dlg(escH(title), '<label>' + escH(T('Numele dosarului')) + ':<input class="dzi full" maxlength="40" value="' + escA(val || '') + '"></label>', o2 => {
-    const v = o2.querySelector('.dzi').value.trim().replace(/\s+/g, ' '); if (!v) return false;
-    if (v !== val && dzList().some(f => f.toLowerCase() === v.toLowerCase() || dzLabel(f).toLowerCase() === v.toLowerCase())) { alert(T('Există deja un dosar cu acest nume.')); return false; }
-    cb(v);
+function dzAsk(title, val, cb, parent) {
+  const o = dlg(escH(title), (parent ? '<div style="font-size:13px;color:#5b6472;margin-bottom:6px">' + escH(T('În:')) + ' <b data-notr>' + escH(dzPath(parent)) + '</b></div>' : '') + '<label>' + escH(T('Numele dosarului')) + ':<input class="dzi full" maxlength="40" value="' + escA(val || '') + '"></label>', o2 => {
+    const v = o2.querySelector('.dzi').value.trim().replace(/\//g, '-').replace(/\s+/g, ' '); if (!v) return false;
+    const full = (parent ? parent + '/' : '') + v;
+    if (v !== val && dzList().some(f => f.toLowerCase() === full.toLowerCase() || (!parent && f === DZ_DONE && dzLabel(f).toLowerCase() === v.toLowerCase()))) { alert(T('Există deja un dosar cu acest nume.')); return false; }
+    cb(v, full);
   }); return o;
 }
-function dzNew(then) { dzAsk(T('Dosar nou'), '', v => { const L = dzList(); L.push(v); dzSaveList(L); if (then) then(v); else renderHome(); }); }
-function dzPick(n) {                                  // alegerea dosarului pentru un proiect
-  const cur = dzOf(n), L = dzList();
-  const o = dlg(dzI('fo', DZ_C.fo) + ' ' + escH(T('Mută în dosar')), '<div class="dzpk">' + L.map((f, i) => '<button type="button" data-i="' + i + '"' + (f === cur ? ' class="on"' : '') + '>' + dzName(f) + '</button>').join('') +
-    '<button type="button" class="nw">' + dzI('plus', DZ_C.fo, 17) + escH(T('Dosar nou')) + '…</button>' + (cur ? '<button type="button" class="out">' + dzI('out', '#b42318', 17) + escH(T('Scoate din dosar')) + '</button>' : '') + '</div><span class="nofocus"></span>', () => true);
+function dzNew(then, parent) { dzAsk(T('Dosar nou'), '', (v, full) => { const L = dzList(); L.push(full); dzSaveList(L); if (then) then(full); else renderHome(); }, parent || ''); }
+function dzPick(n, at) {                              // alegerea dosarului: intri pas cu pas (2026 → Avenue X) și apeși „Mută aici”
+  const cur = dzOf(n); if (at == null) at = cur && cur !== DZ_DONE ? dzPar(cur) : '';
+  const K = at ? dzKids(at) : dzList().filter(f => f === DZ_DONE || !dzPar(f)).sort(dzCmp);
+  const o = dlg(dzI('fo', DZ_C.fo) + ' ' + escH(T('Mută în dosar')), '<div style="font-size:13.5px;color:#5b6472;text-align:center;margin:-4px 0 8px">' + escH(T('Ești în:')) + ' <b data-notr>' + escH(at ? dzPath(at) : T('Acasă')) + '</b></div><div class="dzpk">' +
+    (at ? '<button type="button" class="up">' + dzI('back', null, 17) + escH(T('Înapoi')) + '</button>' : '') +
+    K.map((f, i) => '<button type="button" data-i="' + i + '"' + (f === cur ? ' class="on"' : '') + '>' + (f === DZ_DONE ? dzI('ok', DZ_C.ok, 17) : dzI('fo', DZ_C.fo, 17)) + '<span data-notr>' + escH(dzLabel(f)) + '</span>' + (f !== DZ_DONE && dzKids(f).length ? '<span style="margin-left:auto;color:#8a94a3">›</span>' : '') + '</button>').join('') +
+    '<button type="button" class="nw">' + dzI('plus', DZ_C.fo, 17) + escH(at ? T('Dosar nou aici') : T('Dosar nou')) + '…</button>' +
+    (at && at !== cur ? '<button type="button" class="here" style="background:#2563eb;color:#fff;border-color:#2563eb;justify-content:center;font-weight:700">' + escH(T('Mută aici')) + ' – <span data-notr>' + escH(dzLabel(at)) + '</span></button>' : '') +
+    (cur ? '<button type="button" class="out">' + dzI('out', '#b42318', 17) + escH(T('Scoate din dosar')) + '</button>' : '') + '</div><span class="nofocus"></span>', () => true);
   const ok = o.querySelector('.dok'); if (ok) ok.style.display = 'none';
-  o.querySelectorAll('.dzpk button[data-i]').forEach(b => b.onclick = () => { o.remove(); if (L[+b.dataset.i] !== cur) dzFly(n, L[+b.dataset.i]); });
-  o.querySelector('.dzpk .nw').onclick = () => { o.remove(); dzNew(v => dzFly(n, v)); };
+  o.querySelectorAll('.dzpk button[data-i]').forEach(b => b.onclick = () => { const f = K[+b.dataset.i]; o.remove();
+    if (f !== DZ_DONE && dzKids(f).length) dzPick(n, f); else if (f !== cur) dzFly(n, f); });
+  const up = o.querySelector('.dzpk .up'); if (up) up.onclick = () => { o.remove(); dzPick(n, dzPar(at)); };
+  const here = o.querySelector('.dzpk .here'); if (here) here.onclick = () => { o.remove(); dzFly(n, at); };
+  o.querySelector('.dzpk .nw').onclick = () => { o.remove(); dzNew(v => dzFly(n, v), at); };
   const out = o.querySelector('.dzpk .out'); if (out) out.onclick = () => { o.remove(); dzFly(n, ''); };
 }
 function dzRename(f) {
-  dzAsk(T('Redenumește dosarul'), f, v => { if (v === f) return;
-    projList.forEach(n => { if (dzOf(n) === f) dzSet(n, v); });
-    dzSaveList(dzList().map(x => x === f ? v : x)); DZ_VIEW = v; renderHome(); });
+  dzAsk(T('Redenumește dosarul'), dzLast(f), (v, nf) => { if (nf === f) return;
+    const mv = x => dzIn(x, f) ? nf + x.slice(f.length) : x;                          // și dosarele / proiectele din el
+    projList.forEach(n => { const d = dzOf(n); if (dzIn(d, f)) dzSet(n, mv(d)); });
+    dzSaveList(dzList().map(mv)); DZ_VIEW = mv(DZ_VIEW); renderHome(); }, dzPar(f));
 }
 function dzDelete(f) {
-  if (!confirm(T('Ștergi dosarul „{0}”? Proiectele din el NU se șterg: se întorc la „În lucru”.', f))) return;
-  projList.forEach(n => { if (dzOf(n) === f) dzSet(n, ''); });
-  dzSaveList(dzList().filter(x => x !== f)); DZ_VIEW = ''; renderHome();
+  const up = dzPar(f);
+  if (!confirm(up ? T('Ștergi dosarul „{0}”? Proiectele și dosarele din el NU se șterg: se mută în „{1}”.', dzLabel(f), dzLabel(up)) : T('Ștergi dosarul „{0}”? Proiectele din el NU se șterg: se întorc la „În lucru”.', f))) return;
+  projList.forEach(n => { const d = dzOf(n); if (dzIn(d, f)) dzSet(n, up); });
+  dzSaveList(dzList().filter(x => !dzIn(x, f))); DZ_VIEW = up; renderHome();
 }
 const DZ_PLAN = r => '<svg class="dzs" style="transform:rotate(' + r + 'deg)" viewBox="0 0 120 80" aria-hidden="true"><rect x=".5" y=".5" width="119" height="79" rx="3" fill="#fff" stroke="#d7dde8"/><g fill="none" stroke="#6b7a90" stroke-width="1.6"><path d="M10 10H110V70H10Z"/><path d="M55 10V45H10M80 70V40H110M55 45H80"/><path d="M30 45a10 10 0 0 1 10-10" stroke-width="1"/></g></svg>';
 function dzCard(f, ns) {
@@ -8327,22 +8361,26 @@ renderHome = function () {
   }
   if (DZ_VIEW) {                                      // în interiorul unui dosar
     cards.forEach(c => { if (fOf[c.dataset.n] !== DZ_VIEW) c.remove(); });
+    const subs = DZ_VIEW === DZ_DONE ? [] : dzKids(DZ_VIEW), byS = {}; subs.forEach(f => byS[f] = Object.keys(fOf).filter(n => dzIn(fOf[n], f)));
     if (DZ_VIEW === DZ_DONE) cards.forEach(c => { const b = c.querySelector('.ndb'); if (b) { b.innerHTML = dzI('ok', '#1f6b3f', 13) + escH(T('Terminat')); b.className = 'ndb dzok'; } });
     const ns = cards.filter(c => fOf[c.dataset.n] === DZ_VIEW);
     const e = head('<button type="button" class="dzback">' + dzI('back', null, 17) + escH(T('Înapoi')) + '</button><h3 data-notr>' + dzName(DZ_VIEW) + ' <small>(' + ns.length + ')</small></h3>' +
-      (DZ_VIEW === DZ_DONE ? '' : '<button type="button" class="dzren">' + dzI('pen', null, 17) + escH(T('Redenumește dosarul')) + '</button><button type="button" class="dzdel">' + dzI('del', null, 17) + escH(T('Șterge dosarul')) + '</button>'));
+      (DZ_VIEW === DZ_DONE ? '' : '<button type="button" class="dzsub">' + dzI('plus', null, 17) + escH(T('Dosar nou aici')) + '</button><button type="button" class="dzren">' + dzI('pen', null, 17) + escH(T('Redenumește dosarul')) + '</button><button type="button" class="dzdel">' + dzI('del', null, 17) + escH(T('Șterge dosarul')) + '</button>'));
     g.prepend(e);
-    e.querySelector('.dzback').onclick = () => { DZ_VIEW = ''; renderHome(); };
+    if (subs.length) { const w = head('<div class="dzr">' + subs.map(f => dzCard(f, byS[f])).join('') + '</div>'); w.classList.add('dzw'); e.after(w);
+      w.querySelectorAll('.dz').forEach(b => b.onclick = () => { DZ_VIEW = b.dataset.f; renderHome(); try { document.getElementById('home').scrollTop = 0; } catch (_) {} }); }
+    e.querySelector('.dzback').onclick = () => { DZ_VIEW = DZ_VIEW === DZ_DONE ? '' : dzPar(DZ_VIEW); renderHome(); };
+    const sb = e.querySelector('.dzsub'); if (sb) sb.onclick = () => dzNew(v => { DZ_VIEW = v; renderHome(); }, DZ_VIEW);
     const rn = e.querySelector('.dzren'); if (rn) rn.onclick = () => dzRename(DZ_VIEW);
     const dl = e.querySelector('.dzdel'); if (dl) dl.onclick = () => dzDelete(DZ_VIEW);
     const em = document.getElementById('hempty'); if (em) em.remove();
-    if (!ns.length) { const x = document.createElement('div'); x.id = 'hempty'; x.textContent = T('Dosarul e gol. Mută aici proiecte din ⋯ → Mută în dosar.'); g.appendChild(x); }
+    if (!ns.length && !subs.length) { const x = document.createElement('div'); x.id = 'hempty'; x.textContent = T('Dosarul e gol. Mută aici proiecte din ⋯ → Mută în dosar.'); g.appendChild(x); }
     return;
   }
   const work = cards.filter(c => !fOf[c.dataset.n]); cards.forEach(c => { if (fOf[c.dataset.n]) c.remove(); });
   if (!projList.length) return;                       // niciun proiect: rămâne mesajul obișnuit
-  const by = {}; L.forEach(f => by[f] = []); Object.keys(fOf).forEach(n => { if (fOf[n]) (by[fOf[n]] = by[fOf[n]] || []).push(n); });
-  const w = head('<h3>' + dzI('fo', DZ_C.fo, 22) + escH(T('Dosare')) + '</h3><div class="dzr">' + L.map(f => dzCard(f, by[f] || [])).join('') + '<button type="button" class="dzadd">' + dzI('plus', null, 18) + escH(T('Dosar nou')) + '</button></div>');
+  const TOP = L.filter(f => f === DZ_DONE || !dzPar(f)).sort(dzCmp), by = {}; TOP.forEach(f => by[f] = Object.keys(fOf).filter(n => dzIn(fOf[n], f)));   // doar dosarele de sus; numără și ce e în subdosare
+  const w = head('<h3>' + dzI('fo', DZ_C.fo, 22) + escH(T('Dosare')) + '</h3><div class="dzr">' + TOP.map(f => dzCard(f, by[f] || [])).join('') + '<button type="button" class="dzadd">' + dzI('plus', null, 18) + escH(T('Dosar nou')) + '</button></div>');
   w.classList.add('dzw'); g.prepend(w);
   w.querySelectorAll('.dz').forEach(b => b.onclick = () => { DZ_VIEW = b.dataset.f; renderHome(); try { document.getElementById('home').scrollTop = 0; } catch (_) {} });
   w.querySelector('.dzadd').onclick = () => dzNew();
@@ -10479,7 +10517,7 @@ const PCD_LOGO = '<svg width="26" height="26" viewBox="20 10 330 510" fill="none
   '<path d="M108 35 H55 V495 H320 V35 H270" stroke-width="44" stroke-linejoin="miter" stroke-linecap="square"/>' +
   '<path d="M55 155 V383" stroke-width="20" stroke="var(--pcdlt-bg, #2f6bff)"/>' +
   '<path d="M270 35 V195" stroke-width="16" stroke-linecap="round"/><path d="M108 35 A162 160 0 0 0 270 195" stroke-width="12"/></svg>';
-function pcdFColor(f) { if (f === DZ_DONE) return '#64748b'; const L = dzList().filter(x => x !== DZ_DONE), i = L.indexOf(f); return PCD_FC[(i < 0 ? 0 : i) % PCD_FC.length]; }
+function pcdFColor(f) { if (f === DZ_DONE) return '#64748b'; f = String(f).split('/')[0]; const L = dzList().filter(x => x !== DZ_DONE && x.indexOf('/') < 0), i = L.indexOf(f); return PCD_FC[(i < 0 ? 0 : i) % PCD_FC.length]; }
 function pcdDate(n) { return lsGet('proiect_data:' + n) || (typeof cloudD !== 'undefined' && cloudD[n]) || ''; }
 function pcdInfo(n) {                                  // citește proiectul salvat (fără să-l deschidă)
   const o = { st: 0, circ: 0, nocirc: 0, local: false, f: dzOf(n), dt: pcdDate(n) };
@@ -10528,7 +10566,7 @@ function pcdLicCard() {
 }
 
 function pcdAside(all, inf) {
-  const L = dzList(), cnt = {}; all.forEach(n => { const f = inf[n].f; if (f) cnt[f] = (cnt[f] || 0) + 1; });
+  const L = dzList(), cnt = {}; all.forEach(n => { const f = inf[n].f; if (f) L.forEach(x => { if (dzIn(f, x)) cnt[x] = (cnt[x] || 0) + 1; }); });   // numără și subdosarele
   const free = all.filter(n => !inf[n].f).length;
   const it = (k, ic, t, extra, on) => '<button type="button" class="pcdm' + (on ? ' on' : '') + '" data-k="' + escA(k) + '">' + ic + '<span>' + escH(t) + '</span>' + (extra != null ? '<em>' + extra + '</em>' : '') + '</button>';
   const fv = PCD_PAGE === 'dosar' ? DZ_VIEW : null;
@@ -10536,7 +10574,8 @@ function pcdAside(all, inf) {
     '<nav class="pcdnav"><small class="pcdsec">' + escH(T('Meniu')) + '</small>' +
     it('dash', pcdS('dash'), T('Panou de bord'), null, PCD_PAGE === 'dash' && !PCD_Q) + it('proj', pcdS('proj'), T('Proiecte'), free, PCD_PAGE === 'proj' && !PCD_Q) +
     '<small class="pcdsec">' + escH(T('Dosare')) + '</small>' +
-    L.map(f => '<button type="button" class="pcdm pcdf' + (fv === f && !PCD_Q ? ' on' : '') + '" data-f="' + escA(f) + '"><i class="pcdsq" style="background:' + pcdFColor(f) + '"></i><span data-notr>' + escH(dzLabel(f)) + '</span><em>' + (cnt[f] || 0) + '</em></button>').join('') +
+    L.filter(f => { const p = dzPar(f); return f === DZ_DONE || !p || (fv && fv !== DZ_DONE && dzIn(fv, p)); }).sort((a, b) => a === DZ_DONE ? -1 : b === DZ_DONE ? 1 : a.localeCompare(b, undefined, { numeric: true }))   // copac: subdosarele apar când ești în dosarul de deasupra
+      .map(f => { const d = f === DZ_DONE ? 0 : f.split('/').length - 1; return '<button type="button" class="pcdm pcdf' + (fv === f && !PCD_Q ? ' on' : '') + '" data-f="' + escA(f) + '"' + (d ? ' style="padding-left:' + (14 + d * 16) + 'px"' : '') + '><i class="pcdsq" style="background:' + pcdFColor(f) + (d ? ';opacity:.7;transform:scale(.8)' : '') + '"></i><span data-notr>' + escH(dzLabel(f)) + '</span><em>' + (cnt[f] || 0) + '</em></button>'; }).join('') +
     it('newf', pcdS('plus'), T('Dosar nou'), null, false) +
     '<small class="pcdsec">' + escH(T('Altele')) + '</small>' +
     it('team', pcdS('team'), T('Echipa'), null, false).replace('class="pcdm"', 'class="pcdm' + (typeof teamOn === 'function' && teamOn() ? '' : ' dim') + '"') +
@@ -10560,7 +10599,7 @@ function pcdHead() {
 
 function pcdStageCell(s) { const st = PCD_ST[s]; return '<span class="pcdstg"><i class="pcdbar"><u style="width:' + st[4] + '%;background:' + st[3] + '"></u></i><span>' + escH(T(st[0])) + '</span></span>'; }
 function pcdSync(i) { return '<span class="pcdsy ' + (i.local ? 'loc' : 'drv') + '">' + escH(T(i.local ? 'Doar local' : 'În Drive')) + '</span>'; }
-function pcdFolderTag(f) { return f ? '<span class="pcdft"><i class="pcdsq" style="background:' + pcdFColor(f) + '"></i><span data-notr>' + escH(dzLabel(f)) + '</span></span>' : '<span class="pcdft none">' + escH(T('Fără dosar')) + '</span>'; }
+function pcdFolderTag(f) { return f ? '<span class="pcdft"><i class="pcdsq" style="background:' + pcdFColor(f) + '"></i><span data-notr>' + escH(dzPath(f)) + '</span></span>' : '<span class="pcdft none">' + escH(T('Fără dosar')) + '</span>'; }
 const PCD_PLAN = '<svg viewBox="0 0 150 96" width="150" height="96" fill="none" stroke="#4a5f85" stroke-width="2.2" aria-hidden="true"><path d="M10 10h130v76H10zM70 10v44H10M100 86V50h40M70 54h30"/><path d="M36 54a12 12 0 0 1 12-12" stroke-width="1.2"/></svg>';
 function pcdCard(n, i) {
   const st = PCD_ST[i.st], th = lsGet('proiect_thumb:' + n);
@@ -10573,7 +10612,7 @@ function pcdCard(n, i) {
 function pcdGrid(list, inf, empty) { return list.length ? '<div class="pcdgrid">' + list.map(n => pcdCard(n, inf[n])).join('') + '</div>' : '<div class="pcdempty">' + escH(empty) + '</div>'; }
 function pcdBtns(folder) {
   return '<div class="pcdbtns"><button type="button" class="pcdpri" data-k="' + (folder ? 'newin' : 'new') + '">' + pcdS('plus', 16) + escH(folder ? T('Proiect în dosar') : T('Proiect nou')) + '</button>' +
-    (folder ? (folder === DZ_DONE ? '' : '<button type="button" class="pcdsec2" data-k="ren">' + escH(T('Redenumește')) + '</button><button type="button" class="pcdround" data-k="fmenu" aria-label="' + escA(T('Opțiuni dosar')) + '">' + pcdS('dots', 16) + '</button>')
+    (folder ? (folder === DZ_DONE ? '' : '<button type="button" class="pcdsec2" data-k="newsub">' + pcdS('plus', 16) + escH(T('Dosar nou aici')) + '</button><button type="button" class="pcdsec2" data-k="ren">' + escH(T('Redenumește')) + '</button><button type="button" class="pcdround" data-k="fmenu" aria-label="' + escA(T('Opțiuni dosar')) + '">' + pcdS('dots', 16) + '</button>')
       : '<button type="button" class="pcdsec2" data-k="trik">' + pcdS('down', 16) + escH(T('Importă .trik')) + '</button>' + '<button type="button" class="pcdsec2" data-k="pdfi">' + pcdS('down', 16) + escH(T('Importă PDF')) + '</button>') + '</div>';
 }
 
@@ -10608,9 +10647,12 @@ function pcdProj(all, inf) {
 function pcdFolder(all, inf) {
   const f = DZ_VIEW, ns = all.filter(n => inf[n].f === f).sort((a, b) => String(inf[b].dt).localeCompare(String(inf[a].dt))), dr = ns.filter(n => !inf[n].local).length;
   const cnt = ns.length === 1 ? T('1 proiect') : T('{0} proiecte', ns.length);
-  return '<div class="pcdtitle"><div><small class="pcdcrumb"><a data-k="dash">' + escH(T('Panou de bord')) + '</a> / ' + escH(T('Dosare')) + ' / <span data-notr>' + escH(dzLabel(f)) + '</span></small><h1><span class="pcdfi" style="color:' + pcdFColor(f) + '">' + pcdS('folder', 18) + '</span><span data-notr>' + escH(dzLabel(f)) + '</span></h1></div>' + pcdBtns(f) + '</div>' +
-    '<div class="pcdmeta"><b>' + escH(cnt) + '</b>' + (ns.length ? ' · ' + escH(T('{0} în Drive', dr)) : '') + '</div>' +
-    pcdGrid(ns, inf, T('Dosarul e gol. Mută aici proiecte din ⋯ → Mută în dosar.'));
+  const parts = f === DZ_DONE ? [f] : f.split('/'), subs = f === DZ_DONE ? [] : dzKids(f);
+  const crumbs = parts.map((x, i) => { const p = parts.slice(0, i + 1).join('/'); return i === parts.length - 1 ? '<span data-notr>' + escH(dzLabel(p)) + '</span>' : '<a class="pcdcf" data-f="' + escA(p) + '" data-notr>' + escH(dzLabel(p)) + '</a>'; }).join(' / ');
+  const subH = subs.length ? '<div class="pcdsubs">' + subs.map(x => { const c = all.filter(n => dzIn(inf[n].f, x)).length; return '<button type="button" class="pcdsub pcdf" data-f="' + escA(x) + '"><span class="pcdfi" style="color:' + pcdFColor(x) + '">' + pcdS('folder', 18) + '</span><span><b data-notr>' + escH(dzLabel(x)) + '</b><small>' + escH(c === 1 ? T('1 proiect') : T('{0} proiecte', c)) + '</small></span></button>'; }).join('') + '</div>' : '';
+  return '<div class="pcdtitle"><div><small class="pcdcrumb"><a data-k="dash">' + escH(T('Panou de bord')) + '</a> / ' + escH(T('Dosare')) + ' / ' + crumbs + '</small><h1><span class="pcdfi" style="color:' + pcdFColor(f) + '">' + pcdS('folder', 18) + '</span><span data-notr>' + escH(dzLabel(f)) + '</span></h1></div>' + pcdBtns(f) + '</div>' +
+    '<div class="pcdmeta"><b>' + escH(cnt) + '</b>' + (ns.length ? ' · ' + escH(T('{0} în Drive', dr)) : '') + '</div>' + subH +
+    (ns.length || !subs.length ? pcdGrid(ns, inf, T('Dosarul e gol. Mută aici proiecte din ⋯ → Mută în dosar.')) : '');
 }
 function pcdSearch(all, inf) {
   const q = PCD_Q.toLowerCase(), ns = all.filter(n => n.toLowerCase().includes(q) || String(inf[n].f).toLowerCase().includes(q));
@@ -10659,6 +10701,7 @@ function pcdWire(r) {
     if (k === 'trik') return importTrik();
     if (k === 'pdfi') return importPdf();
     if (k === 'ren') return dzRename(DZ_VIEW);
+    if (k === 'newsub') return dzNew(v => { renderHome(); pcdGo('dosar', v); }, DZ_VIEW);
     if (k === 'fmenu') { const f = DZ_VIEW; let m = document.getElementById('cmenu'); if (m) m.remove(); m = document.createElement('div'); m.id = 'cmenu';
       const d = document.createElement('div'); d.innerHTML = dzI('del', '#b42318', 17) + escH(T('Șterge dosarul')); d.style.cssText = 'display:flex;align-items:center;gap:8px;color:#b42318'; d.onclick = ev => { ev.stopPropagation(); m.remove(); dzDelete(f); }; m.appendChild(d);
       document.body.appendChild(m); const rc = b.getBoundingClientRect(); m.style.top = (rc.bottom + 6) + 'px'; m.style.left = Math.max(8, rc.right - 200) + 'px'; return; }
@@ -10666,7 +10709,7 @@ function pcdWire(r) {
     if (k === 'done') return pcdGo('dosar', DZ_DONE);
     if (k === 'sync') { let cl = false; try { cl = HAS_CLOUD(); } catch (_) {} return cl ? syncAllNow() : cloudDlg(); }
   });
-  r.querySelectorAll('.pcdf').forEach(b => b.onclick = () => pcdGo('dosar', b.dataset.f));
+  r.querySelectorAll('.pcdf, .pcdcf').forEach(b => b.onclick = () => pcdGo('dosar', b.dataset.f));
   r.querySelectorAll('.pcdlic .pcdlb').forEach(b => b.onclick = pcdLicOpen);
   r.querySelectorAll('.pcdlic .pcdld').forEach(b => b.onclick = e => { e.stopPropagation(); pcdSettings(); });
   r.querySelectorAll('.pcdc').forEach(c => { c.onclick = () => openProject(c.dataset.n); c.querySelector('.pcddots').onclick = ev => { ev.stopPropagation(); showCMenu(ev, c.dataset.n); }; });
