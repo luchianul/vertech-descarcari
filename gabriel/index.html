@@ -2186,6 +2186,14 @@ html.glass body.tb #ndaside .ndusr .uth button:not(.on) { color: #1c1c1e !import
 html.glass #pcd .pcdsub { background: rgba(255,255,255,.6); border-color: rgba(255,255,255,.7); }
 html.glassd #pcd .pcdsub { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #e9edf2; }
 html.glassd #pcd .pcdsub small { color: #aab4c0; } html.glassd #pcd .pcdsub .pcdfi { background: rgba(255,255,255,.1); }
+/* 30.12: copacul de dosare din stânga (PC) */
+#pcd .pcdtree { gap: 6px; }
+#pcd .pcdm .pcdcar { width: 22px; height: 26px; flex: 0 0 22px !important; overflow: visible; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; color: #8a96ab; transition: transform .15s; }
+#pcd .pcdcar[data-tg]:hover { background: rgba(127,140,160,.18); }
+#pcd .pcdcar.op { transform: rotate(90deg); }
+#pcd .pcdm .pcdfo { display: inline-flex; flex: none !important; overflow: visible; margin-right: 2px; }
+#pcd .pcdtree.on .pcdfo { color: inherit !important; }
+@media (prefers-reduced-motion: reduce) { #pcd .pcdcar { transition: none; } }
 </style>
 </head>
 <body>
@@ -3832,7 +3840,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 279;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 280;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3892,7 +3900,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '46934b89ae5f';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '4eb96ffeb830';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -10590,6 +10598,19 @@ function pcdLicCard() {
     '<button type="button" class="' + (s.k === 'warn' ? 'pcdlb' : 'pcdld') + '">' + escH(s.k === 'warn' ? T('Introdu codul de licență') : T('Detalii licență')) + '</button></section>';
 }
 
+/* 30.12: dosarele din stânga ca un copac – săgeata ▸ deschide / închide, numele deschide dosarul */
+let PCD_OPEN = (() => { try { return new Set(JSON.parse(localStorage.getItem('vt_pcd_open') || '[]')); } catch (_) { return new Set(); } })();
+const pcdOpenSave = () => { try { localStorage.setItem('vt_pcd_open', JSON.stringify([...PCD_OPEN])); } catch (_) {} };
+function pcdTree(L, cnt, fv) {
+  if (fv && fv !== DZ_DONE) { const s = fv.split('/'); s.slice(0, -1).forEach((_, i) => PCD_OPEN.add(s.slice(0, i + 1).join('/'))); }
+  const kids = p => L.filter(f => f !== DZ_DONE && dzPar(f) === p && f !== p).sort(dzCmp);
+  const row = (f, d) => { const k = f === DZ_DONE ? [] : kids(f), op = PCD_OPEN.has(f);
+    return '<button type="button" class="pcdm pcdf pcdtree' + (fv === f && !PCD_Q ? ' on' : '') + '" data-f="' + escA(f) + '" style="padding-left:' + (6 + d * 16) + 'px">' +
+      '<span class="pcdcar' + (op ? ' op' : '') + '"' + (k.length ? ' data-tg="' + escA(f) + '" role="button" aria-label="' + escA(T(op ? 'Închide' : 'Deschide')) + '" aria-expanded="' + op + '"' : '') + '>' + (k.length ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>' : '') + '</span>' +
+      '<span class="pcdfo" style="color:' + pcdFColor(f) + '">' + (f === DZ_DONE ? dzI('ok', null, 17) : dzI('fo', null, 17)) + '</span><span data-notr>' + escH(dzLabel(f)) + '</span><em>' + (cnt[f] || 0) + '</em></button>' +
+      (op ? k.map(c => row(c, d + 1)).join('') : ''); };
+  return L.filter(f => f === DZ_DONE || !dzPar(f)).sort(dzCmp).map(f => row(f, 0)).join('');
+}
 function pcdAside(all, inf) {
   const L = dzList(), cnt = {}; all.forEach(n => { const f = inf[n].f; if (f) L.forEach(x => { if (dzIn(f, x)) cnt[x] = (cnt[x] || 0) + 1; }); });   // numără și subdosarele
   const free = all.filter(n => !inf[n].f).length;
@@ -10599,8 +10620,7 @@ function pcdAside(all, inf) {
     '<nav class="pcdnav"><small class="pcdsec">' + escH(T('Meniu')) + '</small>' +
     it('dash', pcdS('dash'), T('Panou de bord'), null, PCD_PAGE === 'dash' && !PCD_Q) + it('proj', pcdS('proj'), T('Proiecte'), free, PCD_PAGE === 'proj' && !PCD_Q) +
     '<small class="pcdsec">' + escH(T('Dosare')) + '</small>' +
-    L.filter(f => { const p = dzPar(f); return f === DZ_DONE || !p || (fv && fv !== DZ_DONE && dzIn(fv, p)); }).sort((a, b) => a === DZ_DONE ? -1 : b === DZ_DONE ? 1 : a.localeCompare(b, undefined, { numeric: true }))   // copac: subdosarele apar când ești în dosarul de deasupra
-      .map(f => { const d = f === DZ_DONE ? 0 : f.split('/').length - 1; return '<button type="button" class="pcdm pcdf' + (fv === f && !PCD_Q ? ' on' : '') + '" data-f="' + escA(f) + '"' + (d ? ' style="padding-left:' + (14 + d * 16) + 'px"' : '') + '><i class="pcdsq" style="background:' + pcdFColor(f) + (d ? ';opacity:.7;transform:scale(.8)' : '') + '"></i><span data-notr>' + escH(dzLabel(f)) + '</span><em>' + (cnt[f] || 0) + '</em></button>'; }).join('') +
+    pcdTree(L, cnt, fv) +
     it('newf', pcdS('plus'), T('Dosar nou'), null, false) +
     '<small class="pcdsec">' + escH(T('Altele')) + '</small>' +
     it('team', pcdS('team'), T('Echipa'), null, false).replace('class="pcdm"', 'class="pcdm' + (typeof teamOn === 'function' && teamOn() ? '' : ' dim') + '"') +
@@ -10735,7 +10755,10 @@ function pcdWire(r) {
     if (k === 'done') return pcdGo('dosar', DZ_DONE);
     if (k === 'sync') { let cl = false; try { cl = HAS_CLOUD(); } catch (_) {} return cl ? syncAllNow() : cloudDlg(); }
   });
-  r.querySelectorAll('.pcdf, .pcdcf').forEach(b => b.onclick = () => pcdGo('dosar', b.dataset.f));
+  r.querySelectorAll('.pcdf, .pcdcf').forEach(b => b.onclick = e => { const tg = e.target.closest('[data-tg]');
+    if (tg) { e.stopPropagation(); const f = tg.dataset.tg; PCD_OPEN.has(f) ? PCD_OPEN.delete(f) : PCD_OPEN.add(f); pcdOpenSave(); pcdRender(); return; }
+    if (b.classList.contains('pcdtree') && b.dataset.f !== DZ_DONE && dzKids(b.dataset.f).length) { PCD_OPEN.add(b.dataset.f); pcdOpenSave(); }
+    pcdGo('dosar', b.dataset.f); });
   r.querySelectorAll('.pcdlic .pcdlb').forEach(b => b.onclick = pcdLicOpen);
   r.querySelectorAll('.pcdlic .pcdld').forEach(b => b.onclick = e => { e.stopPropagation(); pcdSettings(); });
   r.querySelectorAll('.pcdc').forEach(c => { c.onclick = () => openProject(c.dataset.n); c.querySelector('.pcddots').onclick = ev => { ev.stopPropagation(); showCMenu(ev, c.dataset.n); }; });
