@@ -2194,6 +2194,14 @@ html.glassd #pcd .pcdsub small { color: #aab4c0; } html.glassd #pcd .pcdsub .pcd
 #pcd .pcdm .pcdfo { display: inline-flex; flex: none !important; overflow: visible; margin-right: 2px; }
 #pcd .pcdtree.on .pcdfo { color: inherit !important; }
 @media (prefers-reduced-motion: reduce) { #pcd .pcdcar { transition: none; } }
+/* 30.12: butoanele din capul unui dosar (Înapoi, Dosar nou aici, Mută, Redenumește, Șterge) lizibile în temele închise */
+html.forest .dzhd .dzback, html.forest .dzhd .dzren, html.forest .dzhd .dzdel, html.forest .dzhd .dzsub, html.forest .dzhd .dzmv,
+html.glassd .dzhd .dzback, html.glassd .dzhd .dzren, html.glassd .dzhd .dzdel, html.glassd .dzhd .dzsub, html.glassd .dzhd .dzmv { background: rgba(255,255,255,.1) !important; border-color: rgba(255,255,255,.22) !important; color: #eef6f1 !important; }
+html.forest .dzhd .dzback *, html.forest .dzhd .dzren *, html.forest .dzhd .dzsub *, html.forest .dzhd .dzmv *,
+html.glassd .dzhd .dzback *, html.glassd .dzhd .dzren *, html.glassd .dzhd .dzsub *, html.glassd .dzhd .dzmv * { color: #eef6f1 !important; stroke: currentColor; }
+html.forest .dzhd .dzdel, html.forest .dzhd .dzdel *, html.glassd .dzhd .dzdel, html.glassd .dzhd .dzdel * { color: #ffb4a8 !important; }
+html.forest .dzhd .dzback:hover, html.forest .dzhd .dzren:hover, html.forest .dzhd .dzdel:hover, html.forest .dzhd .dzsub:hover, html.forest .dzhd .dzmv:hover,
+html.glassd .dzhd .dzback:hover, html.glassd .dzhd .dzren:hover, html.glassd .dzhd .dzdel:hover, html.glassd .dzhd .dzsub:hover, html.glassd .dzhd .dzmv:hover { background: rgba(255,255,255,.18) !important; }
 </style>
 </head>
 <body>
@@ -3840,7 +3848,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 280;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 281;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3900,7 +3908,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '4eb96ffeb830';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = 'fd903b0baba2';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11522,6 +11530,18 @@ async function cloudPullMissing() {
       if (typeof tooNew === 'function' && tooNew(j)) continue;
       try { lsSet(lsKey(n), j); lsSet('proiect_sync:' + n, new Date().toISOString()); if (cloudD[n] && !lsGet('proiect_data:' + n)) lsSet('proiect_data:' + n, cloudD[n]); n0++; }
       catch (_) { break; }                                                     // memoria e plină: ne oprim, restul se deschid din Drive ca înainte
+    }
+    // 30.12: și proiectele care sunt deja aici, dar s-au schimbat în Drive de pe alt aparat (ex. mutate în alt dosar pe PC).
+    // Doar cele fără modificări netrimise de pe acest aparat și care nu sunt deschise acum.
+    const tm = v => { const x = typeof v === 'number' ? v : Date.parse(v || ''); return isFinite(x) ? x : 0; };
+    const S = projList.filter(n => n && n !== current && n !== cloudPending && !pend.has(n) && !isDirty(n) && lsGet(lsKey(n)) && lsGet('proiect_sync:' + n) && cloudD[n] && tm(cloudD[n]) > tm(lsGet('proiect_sync:' + n)) + 5000);
+    for (const n of S) {
+      if (!online() || !HAS_CLOUD()) break;
+      let j = null; try { j = await api('loadProject', n); } catch (_) { continue; }
+      if (!j || n === current || isDirty(n)) continue;
+      if (typeof tooNew === 'function' && tooNew(j)) continue;
+      try { lsSet(lsKey(n), typeof j === 'string' ? j : JSON.stringify(j)); lsSet('proiect_sync:' + n, new Date().toISOString()); lsSet('proiect_data:' + n, cloudD[n]); n0++; }
+      catch (_) { break; }
     }
   } finally { cloudPullOn = false; }
   if (n0) { try { saveList(); const h = document.getElementById('home'); if (h && h.style.display === 'flex') renderHome(); } catch (_) {} }
