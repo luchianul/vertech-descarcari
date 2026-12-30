@@ -3870,7 +3870,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 283;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 284;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3930,7 +3930,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '8de3205e5655';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '9502c8edba78';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -9888,6 +9888,16 @@ function symBeside(it) {
   };
   paint();
 }
+/* 30.12: în unifilar, simbolurile puse „lângă” (același grup) stau pe același rând cu simbolul lor (ex. lampă + iluminat de siguranță + detector) */
+const bsRows0 = buildRows;
+buildRows = function (dev, edges) {
+  const rows = bsRows0.apply(this, arguments), at = {};
+  rows.forEach((r, i) => r.forEach(d => { if (d.gid && at[d.gid] === undefined) at[d.gid] = i; }));
+  const out = rows.map(r => r.slice());
+  out.forEach((r, i) => { for (let j = r.length - 1; j >= 0; j--) { const d = r[j], t = d.gid !== undefined ? at[d.gid] : undefined; if (t !== undefined && t !== i) { r.splice(j, 1); (out[t].mv = out[t].mv || []).push(d); } } });
+  out.forEach(r => { if (r.mv) { r.mv.sort((p, q) => dev.indexOf(p) - dev.indexOf(q)).forEach(d => r.push(d)); delete r.mv; } });
+  return out.filter(r => r.length);
+};
 const syMode0 = setMode; setMode = function () { symSheetClose(true); return syMode0.apply(this, arguments); };
 const syPage0 = switchPage; switchPage = function () { symSheetClose(true); return syPage0.apply(this, arguments); };
 
