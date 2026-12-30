@@ -3870,7 +3870,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 284;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 285;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3930,7 +3930,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '9502c8edba78';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '0abc53645542';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11791,6 +11791,29 @@ const rzUp = e => {
 };
 window.addEventListener('pointerup', rzUp, true);
 window.addEventListener('pointercancel', e => { rzPtrs.delete(e.pointerId); rzDown = null; rzLast = null; }, true);
+/* ===== 30.12: zoom cu două degete pe tabletă, chiar dacă primul deget a nimerit un simbol.
+   Înainte: primul deget pe o priză → priza începea să se mute, al doilea deget nu mai pornea zoom-ul,
+   iar planul se redesena la fiecare mișcare (lag mare pe Tab S6 Lite) și priza rămânea mutată.
+   La fel când al doilea deget cade pe priza selectată (o „fura” și o muta în loc de zoom).
+   Acum: când vine al doilea deget, orice mutare începută se anulează (priza revine la loc) și pornește zoom-ul normal. ===== */
+const pzPts = new Map();
+window.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || e.target !== cv) return;
+  pzPts.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: 'touch' });
+  if (pzPts.size !== 2 || typeof gest === 'undefined' || gest) return;
+  const a = typeof selAct !== 'undefined' ? selAct : null, rz = typeof resizing !== 'undefined' ? resizing : null;
+  if (a) { const it = a.it;                                 // pune înapoi ce începuse să se miște
+    if (it) { if (a.ow) { it.x1 = a.ow[0]; it.y1 = a.ow[1]; it.x2 = a.ow[2]; it.y2 = a.ow[3]; (a.att || []).forEach(([w, kx, ky, ox, oy]) => { w[kx] = ox; w[ky] = oy; }); }
+      else if (a.o) { it.x = a.o[0]; it.y = a.o[1]; it.a = a.o[2]; if (a.dw0 !== undefined) it.dw = a.dw0; }
+      (a.gm || []).forEach(([o, ox, oy]) => { o.x = ox; o.y = oy; }); }
+    try { cv.releasePointerCapture(a.id); } catch (_) {}
+    selAct = null; }
+  if (rz) { try { resizing = null; } catch (_) {} }
+  try { touches.clear(); down0.clear(); pzPts.forEach((p, id) => { touches.set(id, Object.assign({}, p)); down0.set(id, Object.assign({}, p)); }); clearTimeout(pend); pend = null; startGesture(); } catch (_) { return; }
+  e.stopImmediatePropagation(); e.preventDefault();
+}, true);
+window.addEventListener('pointermove', e => { const p = pzPts.get(e.pointerId); if (p) { p.clientX = e.clientX; p.clientY = e.clientY; } }, true);
+['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => { pzPts.delete(e.pointerId); }, true));
 /* ===== 29.12: bara din stânga în PLAN CASĂ – arată altfel, face exact ce făcea:
    Perete · Cameră ▾ · Ușă ▾ · Fereastră · Scară ▾ · Text · Grosimea pereților · Ascunde.
    Fiecare buton apasă butonul vechi din panoul „Structură” (aceeași unealtă, același comportament).
