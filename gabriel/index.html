@@ -2202,6 +2202,13 @@ html.glassd .dzhd .dzback *, html.glassd .dzhd .dzren *, html.glassd .dzhd .dzsu
 html.forest .dzhd .dzdel, html.forest .dzhd .dzdel *, html.glassd .dzhd .dzdel, html.glassd .dzhd .dzdel * { color: #ffb4a8 !important; }
 html.forest .dzhd .dzback:hover, html.forest .dzhd .dzren:hover, html.forest .dzhd .dzdel:hover, html.forest .dzhd .dzsub:hover, html.forest .dzhd .dzmv:hover,
 html.glassd .dzhd .dzback:hover, html.glassd .dzhd .dzren:hover, html.glassd .dzhd .dzdel:hover, html.glassd .dzhd .dzsub:hover, html.glassd .dzhd .dzmv:hover { background: rgba(255,255,255,.18) !important; }
+/* 30.12: bara de sub simbol – mică, doar iconițe (Editează · Rotește · Adaugă lângă | Șterge) */
+html body #opbar { gap: 2px; padding: 4px; border-radius: 14px; align-items: center; }
+html body #opbar button { min-width: 40px; width: 40px; min-height: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; justify-content: center; background: transparent; }
+html body #opbar button:hover { background: #f1f5fa; }
+html body #opbar svg { width: 20px; height: 20px; }
+html body #opbar .opsep { width: 1px; height: 24px; background: #dbe2ec; margin: 0 3px; }
+@media (pointer: coarse) { html body #opbar button { width: 44px; min-width: 44px; height: 44px; } }
 </style>
 </head>
 <body>
@@ -3848,7 +3855,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 281;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 282;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3908,7 +3915,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = 'fd903b0baba2';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '93d670a877ba';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -9702,11 +9709,13 @@ opBar = function () {
   const on = md === 'nav' && currentPage === 2 && isBarSym(selS) && !(selAct && selAct.moved) && !document.getElementById('symsh');
   if (!on) return syBar0.apply(this, arguments);
   let b = document.getElementById('opbar'); if (!b) { b = document.createElement('div'); b.id = 'opbar'; b.setAttribute('role', 'toolbar'); document.body.appendChild(b); }
-  const it = selS, ICO = { edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', add: '<path d="M12 5v14M5 12h14"/>', del: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>' };
-  const btn = (a, t, cls) => '<button type="button" data-s="' + a + '"' + (cls ? ' class="' + cls + '" aria-label="' + escA(T('Șterge')) + '"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[a] + '</svg>' + (t ? escH(T(t)) : '') + '</button>';
-  b.innerHTML = btn('edit', 'Editează') + (canBeside(it) ? btn('add', 'Adaugă lângă') : '') + btn('del', '', 'del');
+  const it = selS, ICO = { edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', rot: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>', add: '<path d="M12 5v14M5 12h14"/>', del: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>' };
+  // 30.12: bară mică – doar iconițe (numele apare când ții mouse-ul / în cititorul de ecran) + Rotește (90° la fiecare apăsare)
+  const btn = (a, t, cls) => '<button type="button" data-s="' + a + '" title="' + escA(T(t)) + '" aria-label="' + escA(T(t)) + '"' + (cls ? ' class="' + cls + '"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[a] + '</svg></button>';
+  b.innerHTML = btn('edit', 'Editează') + btn('rot', 'Rotește') + (canBeside(it) ? btn('add', 'Adaugă lângă') : '') + '<span class="opsep"></span>' + btn('del', 'Șterge', 'del');
   b.onclick = e => { const t = e.target.closest('[data-s]'); if (!t || !isBarSym(selS)) return; const s = selS, a = t.dataset.s;
-    if (a === 'del') { selDelete(); opBar(); } else if (a === 'edit') symSheet(s); else if (a === 'add') symBeside(s); };
+    if (a === 'del') { selDelete(); opBar(); } else if (a === 'edit') symSheet(s); else if (a === 'add') symBeside(s);
+    else if (a === 'rot') { try { verSnap(current, snap(), true); } catch (_) {} selTap({ act: 'rot', it: s }); try { save(); } catch (_) {} redraw(); } };
   b.style.display = 'flex';
   const rc = cvRect(), kx = rc.width / LW(), ky = rc.height / LH(), R = symR();
   const L = rc.left + (it.x - R) * kx, Rt = rc.left + (it.x + R) * kx, Tp = rc.top + (it.y - R) * ky, Bt = rc.top + (it.y + R) * ky;
