@@ -2213,6 +2213,7 @@ html body #opbar .opsep { width: 1px; height: 24px; background: #dbe2ec; margin:
 html body #opbar button:not([data-s]):not(.del) { width: auto; min-width: 44px; padding: 0 12px 0 9px; gap: 6px; white-space: nowrap; font: 600 13px Inter, system-ui, sans-serif; color: #14304f; }
 html body #opbar button[data-a="fx"].on, html body #opbar button[data-a="fy"].on { background: #e8f1fb; color: #1d5fa8; }
 html body #opbar button[data-a] svg { width: 22px; height: 22px; }
+html body #opbar button[data-s="lnk"] { width: auto; padding: 0 10px 0 8px; gap: 5px; white-space: nowrap; font: 600 12.5px Inter, system-ui, sans-serif; color: #14304f; }
 /* 30.12: Adaugă lângă – previzualizare */
 #symsh .bspv { margin: 12px 0 4px; border: 1px solid #cfe7d8; background: #f3fbf6; border-radius: 16px; padding: 10px 12px; }
 #symsh .bspv h5 { margin: 0 0 6px; font-size: 13px; color: #1e7a48; }
@@ -3874,7 +3875,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 288;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 289;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3934,7 +3935,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '408fd9523024';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '632b23553347';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -9382,9 +9383,10 @@ function opBar() {
   let b = document.getElementById('opbar');
   const show = opMd() && currentPage === 2 && isOpen(selS) && selOk(selS) && !OPE && !(selAct && selAct.moved);
   if (!show) { if (b) b.style.display = 'none'; return; }
-  if (!b) { b = document.createElement('div'); b.id = 'opbar'; b.setAttribute('role', 'toolbar'); document.body.appendChild(b);
-    b.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !isOpen(selS)) return; const it = selS, a = t.dataset.a;
-      if (a === 'del') { selDelete(); opBar(); return; } if (a === 'fx') it.fx = !it.fx; if (a === 'fy') it.fy = !it.fy; redraw(); save(); }); }
+  if (!b) { b = document.createElement('div'); b.id = 'opbar'; b.setAttribute('role', 'toolbar'); document.body.appendChild(b); }
+  // 02.01: legat la fiecare afișare (bara e aceeași pentru simboluri, texte, unifilar – dacă o crea altă bară întâi, Balama/Partea nu făceau nimic)
+  b.onclick = e => { const t = e.target.closest('[data-a]'); if (!t || !isOpen(selS)) return; const it = selS, a = t.dataset.a;
+    if (a === 'del') { selDelete(); opBar(); return; } if (a === 'fx') it.fx = !it.fx; if (a === 'fy') it.fy = !it.fy; redraw(); save(); };
   const it = selS, dt = it.k === 'door' ? (it.dt || 'usa') : 'fer', ICO = { fx: '<path d="M3 20h18"/><path d="M12 20V7"/><path d="M12 7a13 13 0 0 1 9 13" stroke-dasharray="2.5 2.5"/><path d="M12 7a13 13 0 0 0-9 13"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/>', fy: '<path d="M3 12h18"/><path d="M8 12V4a8 8 0 0 1 8 8"/><path d="M8 12v8a8 8 0 0 0 8-8" stroke-dasharray="2.5 2.5"/>', del: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>' };
   const btn = (a, t) => '<button type="button" data-a="' + a + '"' + (a === 'del' ? ' class="del" aria-label="' + escA(T('Șterge')) + '"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[a] + '</svg>' + (t ? escH(T(t)) : '') + '</button>';
   b.innerHTML = (dt === 'usa' ? btn('fx', 'Balama') : dt === 'sl' ? btn('fx', 'Direcția') : '') + (dt === 'usa' || dt === 'sl' || dt === 'gar' ? btn('fy', 'Partea') : '') + (dt === 'fer' ? '' : '<span class="opsep"></span>') + btn('del');
