@@ -3870,7 +3870,7 @@ function saveBlobAs(blob, name) {                      // în aplicația Android
 if (window.trikkerElectron) window.print = () => window.trikkerElectron.printPdf().then(() => { printReady = false; const pa = document.getElementById('pa'); if (pa) pa.innerHTML = ''; }).catch(e => alert('PDF: ' + ((e && e.message) || e)));   // Windows: PDF cu previzualizare
 if (NATIVE && Capacitor.Plugins && Capacitor.Plugins.PrintPlugin) window.print = () => Capacitor.Plugins.PrintPlugin.print({ name:'Unifil' }).catch(e => alert('Tipărire: ' + ((e && e.message) || e)));
 /* ---------- Actualizări: aplicația instalată întreabă GitHub dacă există o versiune mai nouă ---------- */
-const DATA_VER = 285;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
+const DATA_VER = 287;   // versiunea datelor (aceeași pe Windows, Android, iPad); o scrie GitHub la construire
 const APP_BUILD = 0;   // înlocuit automat de GitHub la construire (numărul versiunii instalate)
 const verStr = n => (+n > 0 ? (+n / 100).toFixed(2) : String(n || 'dev'));   // afișare: 202 → „2.02” (numărul intern rămâne 202, pentru actualizări)
 const UPD_REPO = 'luchianul/vertech2';
@@ -3930,7 +3930,7 @@ if (!window.trikkerElectron) { const cu = () => setTimeout(() => checkUpdate(fal
   let last = Date.now(); const again = () => { if (Date.now() - last < 10 * 60 * 1000) return; last = Date.now(); try { if (window.trikkerElectron) { if (window.trikkerElectron.checkUpdate) window.trikkerElectron.checkUpdate(); } else checkUpdate(false); } catch (_) {} try { webVerCheck(); } catch (_) {} };
   setInterval(again, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
-const WEB_VER = '0abc53645542';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
+const WEB_VER = '70ff497f2dd4';                               // versiunea paginii web (iPad / iPhone); o scrie publicarea
 let webVerSaid = '';
 function webVerCheck() {                          // pagina web: dacă pe server e altă versiune, anunțăm și reîncărcăm la „Da”
   if (!WEB_VER || NATIVE || window.trikkerElectron || !/^https?:/.test(location.protocol)) return;
@@ -11791,6 +11791,84 @@ const rzUp = e => {
 };
 window.addEventListener('pointerup', rzUp, true);
 window.addEventListener('pointercancel', e => { rzPtrs.delete(e.pointerId); rzDown = null; rzLast = null; }, true);
+/* ===== Cufăr (tablou): ▾ la fiecare circuit deschide lista punctelor lui (F1, F2…); atingi unul și planul merge direct la el
+   (02.01.2027, testat în artefactul „Unifil – tablou: mergi direct la punct”). Punctele de pe alt nivel: te mută întâi pe nivelul lor. */
+Object.assign(TT, {
+  'Arată tot circuitul {0}': ['Afficher tout le circuit {0}', 'Hele kring {0} tonen', 'Show whole circuit {0}', 'Pokaż cały obwód {0}', 'Ganzen Stromkreis {0} zeigen', 'Mostrar todo el circuito {0}', 'Mostra tutto il circuito {0}'],
+  'Punctele circuitului': ['Points du circuit', 'Punten van de kring', 'Circuit points', 'Punkty obwodu', 'Punkte des Stromkreises', 'Puntos del circuito', 'Punti del circuito'],
+  'Niciun simbol pe plan': ['Aucun symbole sur le plan', 'Geen symbool op het plan', 'No symbol on the plan', 'Brak symbolu na planie', 'Kein Symbol auf dem Plan', 'Ningún símbolo en el plano', 'Nessun simbolo sul piano'],
+});
+let cufOpen = null, cufPtIt = null;
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '#cufar .cr .car{width:30px;height:30px;margin:-6px 0;border-radius:7px;display:grid;place-items:center;font-size:13px;color:#667;flex:none;transition:transform .18s}#cufar .cr .car:hover{background:rgba(0,0,0,.07)}#cufar .cr.on .car{color:#dfeaf5}#cufar .cr.op .car{transform:rotate(180deg)}' +
+    '#cufar .cdd{margin:2px 0 8px 28px;border-left:2px solid #2980b9;padding:2px 0 2px 6px;animation:cddIn .16s}@keyframes cddIn{from{opacity:0;transform:translateY(-4px)}}' +
+    '#cufar .cpt{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:7px;cursor:pointer;font-size:13px}#cufar .cpt:hover{background:#f1f5f9}#cufar .cpt.on{background:#dbeafe}' +
+    '#cufar .cpt .tg{color:#fff;font-weight:bold;border-radius:5px;padding:1px 6px;font-size:11.5px;min-width:30px;text-align:center;flex:none}#cufar .cpt .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#cufar .cpt .lv{font-size:10.5px;background:#fde68a;color:#78350f;border-radius:4px;padding:1px 5px;flex:none}#cufar .call{font-size:12px;color:#2980b9;font-weight:bold;padding:6px 8px;cursor:pointer}#cufar .cnone{font-size:12px;color:#888;padding:6px 8px}';
+  document.head.appendChild(st);
+})();
+function cufPoints(id) {                             // simbolurile circuitului, pe toate nivelurile, o dată fiecare (lampă + detector puse împreună = un punct)
+  const out = [], seenG = new Set();
+  plans.forEach((p, li) => (p.items || []).forEach(it => {
+    if (it.t !== 'sym' || !CAT[it.k] || ((it.id || '').trim()) !== id) return;
+    if (it.gid) { if (seenG.has(it.gid)) return; seenG.add(it.gid); }
+    let L = id; try { L = pointLabel(it); } catch (_) {}
+    out.push({ it, li, L });
+  }));
+  const num = s => { const m = /(\d+)$/.exec(s); return m ? +m[1] : 0; };
+  return out.sort((a, b) => num(a.L) - num(b.L) || a.li - b.li);
+}
+function cufPtGo(it, li) {                          // du-mă la punct: nivelul lui, zoom pe el, cerc albastru
+  if (currentPage !== 2) return;
+  if (typeof PM !== 'undefined' && PM === 'casa' && typeof setPM === 'function') setPM('el');
+  if (li >= 0 && li !== lvl) setLevel(li);
+  cufPtIt = it; try { buildCufar(); } catch (_) {}
+  const w = document.getElementById('canvas-wrap'); if (!w) return;
+  const cp = document.getElementById('cufar'), off = cp && cp.offsetWidth && cp.classList.contains('show') ? Math.max(0, cp.getBoundingClientRect().right - w.getBoundingClientRect().left) : 0;
+  const vw = Math.max(120, w.clientWidth - off), vh = w.clientHeight;
+  const tz = Math.max(.3, Math.min(3, Math.min(vw / 420, vh / 320)));
+  if (typeof rzGo === 'function') rzGo(tz, it.x, it.y, 420, off + vw / 2, vh / 2);
+  else { setZoom(tz); w.scrollLeft = it.x * zoom + cvOX() - (off + vw / 2); w.scrollTop = it.y * zoom + cvOY() - vh / 2; redraw(); }
+  redraw();
+}
+const cufBuild0 = buildCufar;
+buildCufar = function () {
+  if (!cufar || !/^c:/.test(cufar.key)) cufPtIt = null;
+  else if (cufPtIt && ((cufPtIt.id || '').trim()) !== cufar.key.slice(2)) cufPtIt = null;
+  const r = cufBuild0.apply(this, arguments);
+  const el = document.getElementById('cufar'); if (!el) return r;
+  el.querySelectorAll('.cr').forEach(row => {
+    const id = row.dataset.c, k = row.querySelector('.k');
+    const car = document.createElement('span'); car.className = 'car'; car.textContent = '▾'; car.title = T('Punctele circuitului');
+    if (k && k.nextSibling) row.insertBefore(car, k.nextSibling); else row.appendChild(car);
+    car.addEventListener('click', ev => { ev.stopPropagation();
+      if (cufOpen === id) cufOpen = null; else { cufOpen = id; if (!cufar || cufar.key !== 'c:' + id) { cufar = { key: 'c:' + id, ids: [id] }; buildCufar(); redraw(); cufarGo([id]); return; } }
+      buildCufar(); });
+    row.addEventListener('click', ev => { if (ev.target.closest('.e,.ck,.car')) return; cufOpen = (cufar && cufar.key === 'c:' + id) ? id : (cufOpen === id ? null : cufOpen); buildCufar(); });   // atingi circuitul: se colorează și se deschide lista
+    if (cufOpen !== id) return;
+    row.classList.add('op');
+    const P = cufPoints(id), col = typeof circColor === 'function' ? circColor(id) : '#2980b9';
+    const dd = document.createElement('div'); dd.className = 'cdd';
+    dd.innerHTML = (P.length ? P.map((p, i) => '<div class="cpt' + (p.it === cufPtIt ? ' on' : '') + '" data-i="' + i + '"><span class="tg" style="background:' + escA(col) + '">' + escH(p.L) + '</span><span class="nm">' + escH(T((typeof nameOf === 'function' && nameOf(p.it.k)) || p.it.k)) + '</span>' + (p.li !== lvl && plans.length > 1 ? '<span class="lv">' + escH(plans[p.li].name || '') + '</span>' : '') + '</div>').join('') +
+      '<div class="call">⤢ ' + escH(T('Arată tot circuitul {0}', id)) + '</div>' : '<div class="cnone">' + escH(T('Niciun simbol pe plan')) + '</div>');
+    dd.querySelectorAll('.cpt').forEach(n => n.onclick = ev => { ev.stopPropagation(); const p = P[+n.dataset.i]; cufar = { key: 'c:' + id, ids: [id] }; cufPtGo(p.it, p.li); });
+    const al = dd.querySelector('.call'); if (al) al.onclick = ev => { ev.stopPropagation(); cufPtIt = null; cufar = { key: 'c:' + id, ids: [id] }; buildCufar(); redraw(); cufarGo([id]); };
+    row.after(dd);
+  });
+  return r;
+};
+const cufHL0 = drawCufarHL;
+drawCufarHL = function () {
+  const r = cufHL0.apply(this, arguments);
+  const it = cufPtIt; if (!it || !pages[2].includes(it)) return r; let k = 1; try { k = Math.max(.6, symK(it)); } catch (_) {}
+  ct.save(); ct.fillStyle = 'rgba(59,130,246,.14)'; ct.strokeStyle = '#3b82f6'; ct.lineWidth = 3;
+  ct.beginPath(); ct.arc(it.x, it.y, 30 * k, 0, 7); ct.fill(); ct.stroke();
+  ct.globalAlpha = .35; ct.lineWidth = 8; ct.beginPath(); ct.arc(it.x, it.y, 30 * k + 6, 0, 7); ct.stroke(); ct.restore();
+  return r;
+};
+const cufTog0 = toggleCufar;
+toggleCufar = function (on) { const r = cufTog0.apply(this, arguments); const el = document.getElementById('cufar'); if (!el || !el.classList.contains('show')) { cufOpen = null; cufPtIt = null; } return r; };
 /* ===== 30.12: zoom cu două degete pe tabletă, chiar dacă primul deget a nimerit un simbol.
    Înainte: primul deget pe o priză → priza începea să se mute, al doilea deget nu mai pornea zoom-ul,
    iar planul se redesena la fiecare mișcare (lag mare pe Tab S6 Lite) și priza rămânea mutată.
